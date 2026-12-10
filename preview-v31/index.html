@@ -55790,6 +55790,12 @@ function buildTerrain() {
           float camDR = length(cameraPosition - vSnowWorldPos);
           float wR = 1.0 - smoothstep(30.0, 160.0, camDR);
           roughnessFactor = mix(roughnessFactor, mix(rPow, rCord, pSR.r), wR * 0.55);
+          // v36: far-range roughness variation from the coarse powder
+          // octave so the distant sheen keeps structure past 160m
+          // (damped on-piste to protect groomed-snow readability).
+          float rFar = texture2D(uSnowPowNR, vSnowWorldPos.xz * (1.0 / 170.0) + vec2(0.13, 0.41)).b;
+          float wFarR = smoothstep(120.0, 300.0, camDR) * (1.0 - smoothstep(1400.0, 2600.0, camDR));
+          roughnessFactor = mix(roughnessFactor, rFar, wFarR * 0.40 * (1.0 - pSR.r * 0.5));
         }
       `)
       .replace('#include <normal_fragment_maps>', `
@@ -55888,6 +55894,20 @@ function buildTerrain() {
               extraWorldGrad += texGradW * detFade * mix(1.0, 0.8, pisteM);
             }
 
+            // v36: far-range snow detail normals. Two coarse powder octaves
+            // (170m / 433m) keep distant snowfields geometrically structured
+            // after the v34 detail fades at 160m. Broad, low-amplitude
+            // gradient only (no fine grain at range -> no shimmer); fades
+            // in as the near detail fades out and persists until aerial
+            // perspective takes over. Damped on-piste.
+            float farFadeN = smoothstep(110.0, 260.0, camDistN) * (1.0 - smoothstep(1400.0, 2600.0, camDistN));
+            if (farFadeN > 0.002) {
+              vec4 powFar1 = texture2D(uSnowPowNR, vSnowWorldPos.xz * (1.0 / 170.0) + vec2(0.13, 0.41));
+              vec4 powFar2 = texture2D(uSnowPowNR, vSnowWorldPos.xz * (1.0 / 433.0) + vec2(0.57, 0.09));
+              vec2 farGradW = (powFar1.rg * 2.0 - 1.0) * 0.24 + (powFar2.rg * 2.0 - 1.0) * 0.19;
+              extraWorldGrad += farGradW * farFadeN * mix(1.0, 0.55, pisteM);
+            }
+
             vec2 dWorldXZ = slopeDir * gradSlope.x + crossDir * gradSlope.y + extraWorldGrad;
             vec3 dNWorld = vec3(-dWorldXZ.x, 0.0, -dWorldXZ.y) * snowMaskN;
             vec3 dNView = mat3(viewMatrix) * dNWorld;
@@ -55943,6 +55963,19 @@ function buildTerrain() {
               gl_FragColor.rgb *= mix(1.0, clamp(albD, 0.88, 1.12), 0.6 * detFadeA * snowMask);
             }
 
+            // v36: far-range albedo patchiness, sampled at the same UVs as
+            // the far normal octaves so crust patches shade and brighten
+            // together. Mean-preserving around 1.0 and equal on/off piste,
+            // so the piste's relative contrast from the base map (its
+            // readability) is unchanged.
+            float farFadeA = smoothstep(90.0, 240.0, camDist) * (1.0 - smoothstep(1500.0, 2800.0, camDist));
+            if (farFadeA > 0.002) {
+              float albFar1 = dot(texture2D(uSnowPow, vSnowWorldPos.xz * (1.0 / 170.0) + vec2(0.13, 0.41)).rgb, vec3(0.3333)) * 1.1300;
+              float albFar2 = dot(texture2D(uSnowPow, vSnowWorldPos.xz * (1.0 / 433.0) + vec2(0.57, 0.09)).rgb, vec3(0.3333)) * 1.1300;
+              float albFar = mix(albFar1, albFar2, 0.45);
+              gl_FragColor.rgb *= mix(1.0, clamp(albFar, 0.88, 1.12), 0.80 * farFadeA * snowMask);
+            }
+
             // Subtle tangent-aligned corduroy micro-shading on fresh groomed snow so ribs read clearly in bright light
             float cordVisFade = 1.0 - smoothstep(14.0, 72.0, camDist);
             if (freshWT > 0.02 && cordVisFade > 0.002) {
@@ -55991,6 +56024,41 @@ function buildTerrain() {
               float glint = (sp1 * 0.65 + sp2 * 0.55) * glintFade * sunlitSnow * snowMask;
               vec3 glintCol = mix(vec3(0.95, 0.98, 1.0), vec3(1.0, 0.88, 0.74), uSunsetT);
               gl_FragColor.rgb += glintCol * glint * 0.26 * (1.0 - 0.45 * uSunsetT);
+            }
+
+            // v36: distance snow sparkle. The glint above only reaches
+            // 52m; two coarser hashed-facet bands carry the sparkle across
+            // the mid field. Each cell owns a random micro-facet, so the
+            // specular alignment (and the glint) changes as the camera
+            // moves — the twinkle. Color follows the sun (warm at dusk)
+            // and is pulled toward the fog color with range so distant
+            // sparkle never stays paper-white. Amplitudes are low and
+            // each band fades by distance to avoid shimmer/aliasing.
+            if (sunlitSnow > 0.01 && camDist > 24.0) {
+              vec3 Hv = normalize(L + V);
+              vec3 sparkCol = mix(vec3(0.95, 0.98, 1.0), vec3(1.0, 0.88, 0.74), uSunsetT);
+              sparkCol = mix(sparkCol, uFogHorizon, clamp((camDist - 150.0) / 900.0, 0.0, 0.45));
+              float sparkDim = 1.0 - 0.45 * uSunsetT;
+              // band 1: ~0.45m cells, effective 26..150m
+              float band1 = smoothstep(26.0, 60.0, camDist) * (1.0 - smoothstep(90.0, 150.0, camDist));
+              if (band1 > 0.002) {
+                vec2 cell1 = floor(vSnowWorldPos.xz * 2.2);
+                vec2 rnd1 = snowVHash2(cell1 + vec2(3.7, 8.9));
+                float gate1f = step(0.88, snowVHash(cell1 + vec2(11.3, 4.1)));
+                vec3 mN1f = normalize(N + vec3((rnd1.x - 0.5) * 1.15, 0.32, (rnd1.y - 0.5) * 1.15));
+                float sp1f = pow(max(dot(mN1f, Hv), 0.0), 240.0) * gate1f;
+                gl_FragColor.rgb += sparkCol * (sp1f * 0.22 * band1 * sunlitSnow * snowMask * sparkDim);
+              }
+              // band 2: ~2.2m cells, effective 100..780m
+              float band2 = smoothstep(100.0, 220.0, camDist) * (1.0 - smoothstep(480.0, 780.0, camDist));
+              if (band2 > 0.002) {
+                vec2 cell2 = floor(vSnowWorldPos.xz * 0.45);
+                vec2 rnd2 = snowVHash2(cell2 + vec2(23.9, 14.7));
+                float gate2f = step(0.86, snowVHash(cell2 + vec2(6.3, 17.9)));
+                vec3 mN2f = normalize(N + vec3((rnd2.x - 0.5) * 1.35, 0.30, (rnd2.y - 0.5) * 1.35));
+                float sp2f = pow(max(dot(mN2f, Hv), 0.0), 200.0) * gate2f;
+                gl_FragColor.rgb += sparkCol * (sp2f * 0.18 * band2 * sunlitSnow * snowMask * sparkDim);
+              }
             }
           }
           float nonSnow = 1.0 - snowMask;
