@@ -489,6 +489,55 @@
     vertical-align: middle; margin-right: 4px;
   }
   #linemap-stats { margin-top: 6px; font-size: 12px; line-height: 1.65; color: #eef7ff; }
+  /* v52 (BACKLOG #21): postcard overlay. Shown only after a
+     postcard is composed; the image itself is a 1200x630 PNG
+     data URL produced on a 2D canvas. */
+  #postcard-overlay {
+    display: none; position: fixed; inset: 0; z-index: 70;
+    background: rgba(4, 8, 16, 0.74); align-items: center; justify-content: center;
+    padding: 18px; box-sizing: border-box;
+  }
+  #postcard-overlay.visible { display: flex; }
+  #postcard-box { text-align: center; width: min(920px, 94vw); }
+  #postcard-img {
+    width: 100%; height: auto; display: block; border-radius: 12px;
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.5); background: #0e1826;
+  }
+  #postcard-hint { margin-top: 10px; font-size: 13px; line-height: 1.6; color: rgba(230, 242, 252, 0.92); }
+  #postcard-box .res-actions { margin-top: 10px; display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+
+  /* v51 (BACKLOG #20 second half): 3D overhead replay overlay.
+     Hidden unless body.replay-on; while replaying, the in-run
+     HUD chrome is hidden and only this bar is shown. */
+  #replay-hud {
+    display: none; position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%);
+    z-index: 60; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center;
+    width: min(860px, calc(100vw - 24px)); box-sizing: border-box;
+    background: rgba(10, 20, 34, 0.88); border: 1px solid rgba(140, 190, 240, 0.35);
+    border-radius: 14px; padding: 10px 14px; color: #eef7ff;
+    font-size: 13px; line-height: 1.4; backdrop-filter: blur(4px);
+  }
+  body.replay-on #replay-hud { display: flex; }
+  body.replay-on #hud-tl, body.replay-on #hud-bottom, body.replay-on #hud-stall-hint,
+  body.replay-on #touch-controls, body.replay-on #top-controls,
+  body.replay-on #title-card, body.replay-on #demo-cta-pill { display: none !important; }
+  #replay-title { font-weight: 700; white-space: nowrap; }
+  #replay-drop { font-weight: 400; color: rgba(210, 230, 250, 0.85); margin-left: 6px; }
+  .replay-btn {
+    background: rgba(46, 84, 128, 0.65); color: #eef7ff; border: 1px solid rgba(140, 190, 240, 0.4);
+    border-radius: 9px; padding: 6px 11px; font-size: 13px; cursor: pointer; white-space: nowrap;
+  }
+  .replay-btn:hover { background: rgba(66, 112, 164, 0.8); }
+  #replay-scrub-wrap { position: relative; flex: 1 1 180px; min-width: 140px; padding-bottom: 7px; }
+  #replay-scrub { width: 100%; margin: 0; accent-color: #ffd76a; cursor: pointer; }
+  #replay-ticks { position: absolute; left: 0; right: 0; bottom: 0; height: 7px; pointer-events: none; }
+  .replay-tick {
+    position: absolute; bottom: 0; width: 7px; height: 7px; margin-left: -3.5px;
+    border-radius: 50%; background: #ff5340; border: 1px solid rgba(255, 255, 255, 0.65);
+  }
+  #replay-meta { white-space: nowrap; color: rgba(225, 240, 255, 0.95); }
+  #replay-kmh { margin-left: 9px; color: #ffd76a; font-weight: 700; }
+  #replay-station { margin-right: 9px; color: rgba(160, 210, 255, 0.95); }
   /* v49 (BACKLOG #19): section-practice title card + result card */
   #practice-card {
     pointer-events: auto;
@@ -54095,9 +54144,36 @@ window.__bootWatchdog = setInterval(function () {
       <button id="btn-result-title" class="res-btn" type="button">タイトルへ</button>
       <a id="btn-share-x" class="res-btn" href="https://twitter.com/intent/tweet" target="_blank" rel="noopener noreferrer">Xシェア</a>
       <button id="btn-linemap" class="res-btn" type="button">ライン振り返り</button>
+      <button id="btn-replay3d" class="res-btn" type="button">3Dリプレイ</button>
+      <button id="btn-postcard" class="res-btn" type="button">絵葉書</button>
     </div>
   </div>
 
+  <div id="replay-hud" role="dialog" aria-label="3Dリプレイ">
+    <div id="replay-title">3Dリプレイ<span id="replay-drop"></span></div>
+    <button id="replay-play" class="replay-btn" type="button">⏸ 一時停止</button>
+    <button id="replay-restart" class="replay-btn" type="button">最初から</button>
+    <button id="replay-speed" class="replay-btn" type="button">1×</button>
+    <button id="replay-cam" class="replay-btn" type="button">カメラ: 俯瞰</button>
+    <div id="replay-scrub-wrap">
+      <input id="replay-scrub" type="range" min="0" max="1000" value="0" aria-label="リプレイ位置">
+      <div id="replay-ticks"></div>
+    </div>
+    <div id="replay-meta"><span id="replay-station"></span><span id="replay-time">0:00.00 / 0:00.00</span><span id="replay-kmh"></span></div>
+    <button id="replay-exit" class="replay-btn" type="button">リプレイ終了</button>
+  </div>
+
+
+  <div id="postcard-overlay" role="dialog" aria-label="滑走絵葉書">
+    <div id="postcard-box">
+      <img id="postcard-img" alt="滑走絵葉書（完走記録のポストカード画像）">
+      <div id="postcard-hint">画像を保存して、リザルトの「Xシェア」の投稿に添付できます。</div>
+      <div class="res-actions">
+        <a id="postcard-save" class="res-btn" download="tomamu-postcard.png">画像を保存</a>
+        <button id="postcard-close" class="res-btn" type="button">閉じる</button>
+      </div>
+    </div>
+  </div>
   <div id="practice-result" role="dialog" aria-modal="false" aria-label="区間練習リザルト">
     <div class="pr-kicker">区間練習</div>
     <h2 id="pr-title"></h2>
@@ -67906,6 +67982,658 @@ window.__linemap = {
   bands: LINEMAP_BANDS
 };
 
+// ============================================================
+// v51 (BACKLOG #20, second half): 3D俯瞰リプレイ — the run that
+// just finished, played back in the 3D world from a high oblique
+// follow camera. The data is the same runRecorder.samples the
+// v50 line map reads ([x, y, z, heading, carve] every 3 steps =
+// 0.1 s); the figure is a dedicated mannequin built and posed
+// exactly like the race ghost (position lerp, heading wrap-lerp,
+// roll from carve), but opaque warm red with a ground ring, so
+// "you" reads differently from the translucent ghost. Playback
+// advances in the post-finish branch of stepSimulation, so it
+// is deterministic under the frozen-rAF test harness. Limits,
+// stated plainly: the mannequin has no limb articulation, and
+// there is no spray or track behind it — this is a line-reading
+// replay, not a re-simulation. Display only: physics, scoring
+// and records never read any of this.
+// ============================================================
+const REPLAY_SAMPLE_DT = 0.1;
+const REPLAY_CAM_BACK = 30;
+const REPLAY_CAM_UP = 40;
+const replayState = {
+  active: false, playing: false, t: 0, speed: 1,
+  duration: 0, wasMapOpen: false,
+  camMode: 'follow', stations: [], fixedIdx: -1
+};
+const replayPose = { x: 0, y: 0, z: 0, heading: 0, carve: 0, kmh: 0 };
+let replayGroup = null;
+let replayScrubbing = false;
+let replayHudCache = '';
+let replayStationCache = '';
+
+function buildReplayFigure() {
+  const g = new THREE.Group();
+  const mat = new THREE.MeshStandardMaterial({
+    color: 0xe2483d, emissive: new THREE.Color(0x8f1d12), emissiveIntensity: 0.35,
+    roughness: 0.55
+  });
+  const parts = [];
+  const sL = new THREE.BoxGeometry(0.11, 0.04, 1.65); sL.translate(0.16, 0.03, 0.04); fillVertexColor(sL, 0xffffff); parts.push(sL);
+  const sR = new THREE.BoxGeometry(0.11, 0.04, 1.65); sR.translate(-0.16, 0.03, 0.04); fillVertexColor(sR, 0xffffff); parts.push(sR);
+  const legL = new THREE.CylinderGeometry(0.08, 0.07, 0.85, 6); legL.translate(0.15, 0.48, -0.02); fillVertexColor(legL, 0xffffff); parts.push(legL);
+  const legR = new THREE.CylinderGeometry(0.08, 0.07, 0.85, 6); legR.translate(-0.15, 0.48, -0.02); fillVertexColor(legR, 0xffffff); parts.push(legR);
+  const torso = new THREE.BoxGeometry(0.44, 0.56, 0.26); torso.rotateX(0.24); torso.translate(0, 1.15, 0.04); fillVertexColor(torso, 0xffffff); parts.push(torso);
+  const head = new THREE.SphereGeometry(0.15, 8, 6); head.translate(0, 1.56, 0.12); fillVertexColor(head, 0xffffff); parts.push(head);
+  const mesh = new THREE.Mesh(mergeGeometries(parts), mat);
+  mesh.castShadow = true;
+  g.add(mesh);
+  const ring = new THREE.Mesh(
+    new THREE.RingGeometry(0.95, 1.3, 40),
+    new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.5, depthWrite: false, side: THREE.DoubleSide })
+  );
+  ring.rotation.x = -Math.PI / 2;
+  ring.position.y = 0.06;
+  ring.renderOrder = 2;
+  g.add(ring);
+  g.visible = false;
+  scene.add(g);
+  replayGroup = g;
+}
+
+function replaySamplePose(t) {
+  const samps = runRecorder.samples;
+  const n = samps.length;
+  if (n === 0) return { x: 0, y: 0, z: 0, heading: 0, carve: 0, kmh: 0 };
+  const idxF = clamp(t / REPLAY_SAMPLE_DT, 0, n - 1);
+  const i0 = Math.min(n - 1, Math.floor(idxF));
+  const i1 = Math.min(n - 1, i0 + 1);
+  const f = idxF - i0;
+  const a = samps[i0], b = samps[i1];
+  return {
+    x: lerp(a[0], b[0], f),
+    y: lerp(a[1], b[1], f),
+    z: lerp(a[2], b[2], f),
+    heading: wrapAngle(a[3] + wrapAngle(b[3] - a[3]) * f),
+    carve: lerp(a[4], b[4], f),
+    kmh: (Math.hypot(b[0] - a[0], b[2] - a[2]) / REPLAY_SAMPLE_DT) * 3.6
+  };
+}
+
+function setRealSkierVisible(v) {
+  if (typeof skierFigure !== 'undefined' && skierFigure) skierFigure.visible = v;
+  if (typeof leftSkiMesh !== 'undefined' && leftSkiMesh) leftSkiMesh.visible = v;
+  if (typeof rightSkiMesh !== 'undefined' && rightSkiMesh) rightSkiMesh.visible = v;
+}
+
+function syncReplayHud() {
+  const timeEl = document.getElementById('replay-time');
+  if (!timeEl) return;
+  const txt = `${formatRunTimeMs(replayState.t * 1000)} / ${formatRunTimeMs(replayState.duration * 1000)}`;
+  if (txt !== replayHudCache) { timeEl.textContent = txt; replayHudCache = txt; }
+  const kmhEl = document.getElementById('replay-kmh');
+  if (kmhEl) kmhEl.textContent = `${Math.round(replayPose.kmh)} km/h`;
+  const playBtn = document.getElementById('replay-play');
+  if (playBtn) playBtn.textContent = replayState.playing ? '⏸ 一時停止' : '▶ 再生';
+  const spdBtn = document.getElementById('replay-speed');
+  if (spdBtn) spdBtn.textContent = `${replayState.speed}×`;
+  const camBtn = document.getElementById('replay-cam');
+  if (camBtn) camBtn.textContent = replayState.camMode === 'fixed' ? 'カメラ: 固定' : 'カメラ: 俯瞰';
+  const stEl = document.getElementById('replay-station');
+  if (stEl) {
+    let stTxt = '';
+    if (replayState.camMode === 'fixed' && replayState.stations.length > 0) {
+      const k = replayActiveStationIdx(replayState.t);
+      const st = replayState.stations[k];
+      stTxt = `固定カメラ ${k + 1}/${replayState.stations.length}${st && st.label ? ' ' + st.label : ''}`;
+    }
+    if (stTxt !== replayStationCache) { stEl.textContent = stTxt; replayStationCache = stTxt; }
+  }
+  const scrub = document.getElementById('replay-scrub');
+  if (scrub && !replayScrubbing && replayState.duration > 0) {
+    scrub.value = String(Math.round((replayState.t / replayState.duration) * 1000));
+  }
+}
+
+function buildReplayFallTicks() {
+  const wrap = document.getElementById('replay-ticks');
+  if (!wrap) return;
+  wrap.innerHTML = '';
+  const samps = runRecorder.samples;
+  const marks = manualRun.fallMarks || [];
+  for (const m of marks) {
+    let bestI = 0, bestD = Infinity;
+    for (let i = 0; i < samps.length; i++) {
+      const dx = samps[i][0] - m.x, dz = samps[i][2] - m.z;
+      const d = dx * dx + dz * dz;
+      if (d < bestD) { bestD = d; bestI = i; }
+    }
+    const tick = document.createElement('span');
+    tick.className = 'replay-tick';
+    tick.style.left = `${(bestI / Math.max(1, samps.length - 1)) * 100}%`;
+    tick.title = '転倒地点';
+    wrap.appendChild(tick);
+  }
+}
+
+function updateReplayFigure(dt) {
+  if (!replayState.active) return;
+  const samps = runRecorder.samples;
+  if (!Array.isArray(samps) || samps.length < 2) { exitReplay(false); return; }
+  setRealSkierVisible(false);
+  if (replayState.playing) {
+    replayState.t += dt * replayState.speed;
+    if (replayState.t >= replayState.duration) {
+      replayState.t = replayState.duration;
+      replayState.playing = false;
+    }
+  }
+  const p = replaySamplePose(replayState.t);
+  replayPose.x = p.x; replayPose.y = p.y; replayPose.z = p.z;
+  replayPose.heading = p.heading; replayPose.carve = p.carve; replayPose.kmh = p.kmh;
+  if (!replayGroup) buildReplayFigure();
+  replayGroup.position.set(p.x, p.y + 0.02, p.z);
+  replayGroup.rotation.set(0, p.heading, -p.carve * 0.28, 'YXZ');
+  replayGroup.visible = true;
+  syncReplayHud();
+}
+
+// ============================================================
+// v53 (BACKLOG #21 remainder): fixed roadside cameras for the
+// 3D replay. Stations are derived at replay entry from the
+// finished run's own samples — an anchor every
+// REPLAY_STATION_SPACING metres of travelled distance, offset
+// REPLAY_STATION_SIDE metres to alternating sides of the
+// skied line, pushed out of buildings, REPLAY_STATION_UP
+// metres over the local terrain; if the run continues more
+// than 75 m past the last anchor, the finish gets its own
+// station at the final sample. The active station is the
+// first one the figure has not yet passed (a station counts
+// as passed REPLAY_STATION_PASS seconds after its anchor
+// time): the viewer watches the figure approach, pass about
+// 24 m away, then the view cuts to the next camera ahead.
+// Placement and selection are pure functions of the samples
+// and the replay clock, so scrubbing is exact and playback
+// stays deterministic. Display only: physics, scoring and
+// records never read any of this.
+// ============================================================
+const REPLAY_STATION_SPACING = 150;
+const REPLAY_STATION_SIDE = 24;
+const REPLAY_STATION_UP = 4.5;
+const REPLAY_STATION_PASS = 1.5;
+
+function buildReplayStations() {
+  const samps = runRecorder.samples;
+  const stations = [];
+  if (!Array.isArray(samps) || samps.length < 2) return stations;
+  let hint = 0;
+  const mk = (i) => {
+    const p = samps[i];
+    const side = (stations.length % 2 === 0) ? 1 : -1;
+    const rx = -Math.cos(p[3]), rz = Math.sin(p[3]);
+    let x = p[0] + rx * side * REPLAY_STATION_SIDE;
+    let z = p[2] + rz * side * REPLAY_STATION_SIDE;
+    const pushed = pushPointOutOfBuildings(x, z, 4.0);
+    x = pushed[0]; z = pushed[1];
+    const ci = findNearestCourseIndex(p[0], p[2], hint);
+    hint = ci;
+    const s = courseSamples[ci] ? courseSamples[ci].s : 0;
+    let label = '';
+    let bestD = Infinity;
+    for (const j of COURSE_JUNCTIONS) {
+      const d = Math.abs(j.s - s);
+      if (d < bestD) { bestD = d; label = j.label; }
+    }
+    if (bestD > 160) label = '';
+    return { i, t: i * REPLAY_SAMPLE_DT, s, x, y: terrainMeshHeightAt(x, z) + REPLAY_STATION_UP, z, label };
+  };
+  let acc = 0;
+  stations.push(mk(0));
+  for (let i = 1; i < samps.length; i++) {
+    const a = samps[i - 1], b = samps[i];
+    acc += Math.hypot(b[0] - a[0], b[2] - a[2]);
+    if (acc >= REPLAY_STATION_SPACING) { stations.push(mk(i)); acc = 0; }
+  }
+  const last = stations[stations.length - 1];
+  let tail = 0;
+  for (let i = last.i + 1; i < samps.length; i++) {
+    tail += Math.hypot(samps[i][0] - samps[i - 1][0], samps[i][2] - samps[i - 1][2]);
+  }
+  if (tail > 75) stations.push(mk(samps.length - 1));
+  return stations;
+}
+
+function replayActiveStationIdx(t) {
+  const sts = replayState.stations;
+  if (!sts || sts.length === 0) return -1;
+  for (let k = 0; k < sts.length; k++) {
+    if (sts[k].t >= t - REPLAY_STATION_PASS) return k;
+  }
+  return sts.length - 1;
+}
+
+function setReplayCamMode(mode) {
+  if (!replayState.active) return false;
+  replayState.camMode = (mode === 'fixed') ? 'fixed' : 'follow';
+  replayState.fixedIdx = -1; // force a snap on the next camera update
+  syncReplayHud();
+  return true;
+}
+
+function startReplay() {
+  const samps = runRecorder.samples;
+  if (!Array.isArray(samps) || samps.length < 2) return false;
+  if (!replayGroup) buildReplayFigure();
+  replayState.duration = (samps.length - 1) * REPLAY_SAMPLE_DT;
+  replayState.t = 0;
+  replayState.speed = 1;
+  replayState.camMode = 'follow';
+  replayState.stations = buildReplayStations();
+  replayState.fixedIdx = -1;
+  replayState.playing = true;
+  replayState.active = true;
+  const card = document.getElementById('result-card');
+  replayState.wasMapOpen = !!(card && card.classList.contains('map-open'));
+  if (card) card.classList.remove('visible');
+  document.body.classList.add('replay-on');
+  const dropEl = document.getElementById('replay-drop');
+  if (dropEl) {
+    const dp = getActiveDrop();
+    dropEl.textContent = dp ? ` — ${dp.label}` : '';
+  }
+  buildReplayFallTicks();
+  updateReplayFigure(0);
+  // Snap the camera straight to the start framing (no long
+  // flight across the map from the goal camera).
+  if (typeof camState !== 'undefined' && camState) {
+    const hx = Math.sin(replayPose.heading), hz = Math.cos(replayPose.heading);
+    const cx = replayPose.x - hx * REPLAY_CAM_BACK, cz = replayPose.z - hz * REPLAY_CAM_BACK;
+    camState.pos.set(cx, replayPose.y + REPLAY_CAM_UP, cz);
+    camState.look.set(replayPose.x + hx * 14, replayPose.y + 1.0, replayPose.z + hz * 14);
+    camState.initialized = true;
+  }
+  syncReplayHud();
+  return true;
+}
+
+function exitReplay(restoreCard) {
+  if (!replayState.active) return false;
+  replayState.active = false;
+  replayState.playing = false;
+  if (replayGroup) replayGroup.visible = false;
+  setRealSkierVisible(true);
+  document.body.classList.remove('replay-on');
+  if (restoreCard) {
+    const card = document.getElementById('result-card');
+    if (card) {
+      card.classList.add('visible');
+      if (replayState.wasMapOpen) {
+        card.classList.add('map-open');
+        drawLineMap();
+      }
+    }
+  }
+  return true;
+}
+
+{
+  const btn = document.getElementById('btn-replay3d');
+  if (btn) {
+    btn.addEventListener('pointerdown', (e) => { e.stopPropagation(); });
+    btn.addEventListener('click', (e) => { e.stopPropagation(); startReplay(); });
+  }
+  const playBtn = document.getElementById('replay-play');
+  if (playBtn) playBtn.addEventListener('click', () => {
+    if (!replayState.active) return;
+    if (!replayState.playing && replayState.t >= replayState.duration) replayState.t = 0;
+    replayState.playing = !replayState.playing;
+    syncReplayHud();
+  });
+  const restartBtn = document.getElementById('replay-restart');
+  if (restartBtn) restartBtn.addEventListener('click', () => {
+    if (!replayState.active) return;
+    replayState.t = 0;
+    replayState.playing = true;
+    updateReplayFigure(0);
+    syncReplayHud();
+  });
+  const speedBtn = document.getElementById('replay-speed');
+  if (speedBtn) speedBtn.addEventListener('click', () => {
+    if (!replayState.active) return;
+    replayState.speed = replayState.speed >= 4 ? 1 : replayState.speed * 2;
+    syncReplayHud();
+  });
+  const camModeBtn = document.getElementById('replay-cam');
+  if (camModeBtn) camModeBtn.addEventListener('click', () => {
+    if (!replayState.active) return;
+    setReplayCamMode(replayState.camMode === 'fixed' ? 'follow' : 'fixed');
+  });
+  const exitBtn = document.getElementById('replay-exit');
+  if (exitBtn) exitBtn.addEventListener('click', () => { exitReplay(true); });
+  const scrub = document.getElementById('replay-scrub');
+  if (scrub) {
+    scrub.addEventListener('pointerdown', () => { replayScrubbing = true; });
+    scrub.addEventListener('pointerup', () => { replayScrubbing = false; });
+    scrub.addEventListener('input', () => {
+      if (!replayState.active || replayState.duration <= 0) return;
+      replayState.t = (Number(scrub.value) / 1000) * replayState.duration;
+      updateReplayFigure(0);
+      syncReplayHud();
+    });
+  }
+}
+
+// ---------- test hook (window.__linemap precedent) ----------
+window.__replay = {
+  state: () => ({
+    active: replayState.active, playing: replayState.playing,
+    t: replayState.t, speed: replayState.speed, duration: replayState.duration,
+    camMode: replayState.camMode, fixedIdx: replayState.fixedIdx,
+    pose: { ...replayPose },
+    figureVisible: !!(replayGroup && replayGroup.visible),
+    figurePos: replayGroup ? [replayGroup.position.x, replayGroup.position.y, replayGroup.position.z] : null,
+    cardVisible: document.getElementById('result-card').classList.contains('visible'),
+    bodyClass: document.body.classList.contains('replay-on')
+  }),
+  start: () => startReplay(),
+  exit: () => exitReplay(true),
+  seek: (t) => { replayState.t = clamp(Number(t) || 0, 0, replayState.duration); updateReplayFigure(0); },
+  setPlaying: (b) => { replayState.playing = !!b; },
+  setSpeed: (v) => { replayState.speed = Number(v) || 1; },
+  camMode: () => replayState.camMode,
+  setCamMode: (m) => setReplayCamMode(m),
+  stations: () => replayState.stations.map((s) => ({
+    i: s.i, t: s.t, s: Math.round(s.s),
+    x: Number(s.x.toFixed(2)), y: Number(s.y.toFixed(2)), z: Number(s.z.toFixed(2)),
+    label: s.label
+  })),
+  activeStation: () => replayActiveStationIdx(replayState.t),
+  expectedPose: (t) => replaySamplePose(t)
+};
+
+
+// ============================================================
+// v52 (BACKLOG #21, panel 案15): 滑走絵葉書 (run postcard).
+// After a finished run, compose a 1200x630 share card on a
+// 2D canvas: the actual finish-moment frame as the photo,
+// course + date, the big finish time, medal and style
+// titles, top speed / distance / falls, and a mini trace of
+// the run's own line. Display/composition layer only —
+// nothing here reads or writes physics, inputs, records,
+// medals or the funnel. The X intent button cannot attach
+// images, so the overlay's flow is: save the PNG, attach it
+// to the Xシェア post (the hint says exactly that).
+// ============================================================
+const POSTCARD_W = 1200;
+const POSTCARD_H = 630;
+const postcardState = { open: false, dataUrl: '', stats: null };
+
+function postcardDateParts() {
+  try {
+    const parts = new Intl.DateTimeFormat('ja-JP', {
+      timeZone: 'Asia/Tokyo', year: 'numeric', month: 'numeric', day: 'numeric'
+    }).formatToParts(new Date());
+    const g = (t) => { const p = parts.find((q) => q.type === t); return p ? p.value : ''; };
+    const y = g('year'), m = g('month'), d = g('day');
+    return {
+      label: `${y}年${Number(m)}月${Number(d)}日`,
+      file: `${y}${String(m).padStart(2, '0')}${String(d).padStart(2, '0')}`
+    };
+  } catch (_) {
+    const now = new Date();
+    return {
+      label: `${now.getFullYear()}年${now.getMonth() + 1}月${now.getDate()}日`,
+      file: `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}`
+    };
+  }
+}
+
+function gatherPostcardStats() {
+  const dp = getActiveDrop();
+  const honors = computeRunHonors();
+  let medalLabel = '';
+  const tiers = PATROL_RUNS[manualRun.dropId];
+  if (tiers) {
+    const earned = medalForTime(manualRun.dropId, manualRun.elapsedMs);
+    if (earned) {
+      const def = medalTierDef(earned);
+      if (def) medalLabel = def.label;
+    }
+  }
+  const dt = postcardDateParts();
+  return {
+    dropLabel: dp.label,
+    timeStr: formatRunTimeMs(manualRun.elapsedMs || Math.round(manualRun.elapsed * 1000)),
+    isNewBest: !!manualRun.isNewBest,
+    medalLabel,
+    titles: honors.titles.slice(),
+    maxKmh: Math.round(manualRun.maxSpeedMs * 3.6),
+    distKm: (manualRun.distM / 1000).toFixed(2),
+    crashes: manualRun.crashes || 0,
+    dateLabel: dt.label,
+    fileDate: dt.file,
+    samples: (runRecorder.samples || []).map((s) => [s[0], s[2]]),
+    falls: (manualRun.fallMarks || []).map((f) => [f.x, f.z]),
+    startS: dp.startS,
+    goalS: getActiveDropGoalS()
+  };
+}
+
+// The renderer keeps no drawing buffer, so the frame must be
+// read in the same synchronous task right after a render —
+// proven on unmodified v51 by harness/probe_v52_postcard.js.
+function capturePostcardBackground() {
+  renderFrame();
+  const src = renderer.domElement;
+  const cv = document.createElement('canvas');
+  cv.width = src.width;
+  cv.height = src.height;
+  cv.getContext('2d').drawImage(src, 0, 0);
+  return cv;
+}
+
+function drawPostcardTrace(ctx, st, bx, by, bw, bh) {
+  ctx.save();
+  ctx.beginPath();
+  if (typeof ctx.roundRect === 'function') ctx.roundRect(bx, by, bw, bh, 14);
+  else ctx.rect(bx, by, bw, bh);
+  ctx.fillStyle = 'rgba(8, 16, 28, 0.68)';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+  ctx.clip();
+  const FONT = '"Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", sans-serif';
+  ctx.font = `600 15px ${FONT}`;
+  ctx.fillStyle = 'rgba(238, 247, 255, 0.95)';
+  ctx.fillText('今回のライン', bx + 14, by + 24);
+  if (!st.samples || st.samples.length < 2) {
+    ctx.font = `400 14px ${FONT}`;
+    ctx.fillStyle = 'rgba(238, 247, 255, 0.75)';
+    ctx.fillText('軌跡記録がありません', bx + 14, by + 52);
+    ctx.restore();
+    return;
+  }
+  // Fit-bounds projection, the v50 line map's approach:
+  // centerline points inside the drop's S range plus the
+  // player's own points, 30 m pad, one uniform scale.
+  let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
+  const eat = (x, z) => {
+    if (x < minX) minX = x;
+    if (x > maxX) maxX = x;
+    if (z < minZ) minZ = z;
+    if (z > maxZ) maxZ = z;
+  };
+  for (const cs of courseSamples) {
+    if (cs.s >= st.startS - 60 && cs.s <= st.goalS + 60) eat(cs.x, cs.z);
+  }
+  for (const p of st.samples) eat(p[0], p[1]);
+  minX -= 30; maxX += 30; minZ -= 30; maxZ += 30;
+  const ix = bx + 14, iy = by + 36, iw = bw - 28, ih = bh - 50;
+  const sc = Math.min(iw / Math.max(1, maxX - minX), ih / Math.max(1, maxZ - minZ));
+  const ox = ix + (iw - (maxX - minX) * sc) / 2;
+  const oy = iy + (ih - (maxZ - minZ) * sc) / 2;
+  const X = (x) => ox + (x - minX) * sc;
+  const Y = (z) => oy + (z - minZ) * sc;
+  ctx.lineJoin = 'round';
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = 'rgba(220, 238, 255, 0.45)';
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  let started = false;
+  for (const cs of courseSamples) {
+    if (cs.s < st.startS - 60 || cs.s > st.goalS + 60) continue;
+    const x = X(cs.x), y = Y(cs.z);
+    if (!started) { ctx.moveTo(x, y); started = true; } else ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+  ctx.strokeStyle = '#ffd76a';
+  ctx.lineWidth = 2.4;
+  ctx.beginPath();
+  st.samples.forEach((p, i) => {
+    const x = X(p[0]), y = Y(p[1]);
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  });
+  ctx.stroke();
+  ctx.strokeStyle = '#ff5340';
+  ctx.lineWidth = 2.2;
+  for (const f of st.falls) {
+    const x = X(f[0]), y = Y(f[1]);
+    ctx.beginPath();
+    ctx.moveTo(x - 5, y - 5); ctx.lineTo(x + 5, y + 5);
+    ctx.moveTo(x + 5, y - 5); ctx.lineTo(x - 5, y + 5);
+    ctx.stroke();
+  }
+  const first = st.samples[0];
+  const last = st.samples[st.samples.length - 1];
+  ctx.fillStyle = '#7ce48a';
+  ctx.beginPath(); ctx.arc(X(first[0]), Y(first[1]), 3.6, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath(); ctx.arc(X(last[0]), Y(last[1]), 3.6, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+}
+
+// Pure composition: same (bg, st) in -> same PNG out. The
+// date is part of st (gathered by gatherPostcardStats), so
+// nothing in here reads the clock.
+function composePostcard(bg, st) {
+  const cv = document.createElement('canvas');
+  cv.width = POSTCARD_W;
+  cv.height = POSTCARD_H;
+  const ctx = cv.getContext('2d');
+  const s = Math.max(POSTCARD_W / bg.width, POSTCARD_H / bg.height);
+  const dw = bg.width * s, dh = bg.height * s;
+  ctx.drawImage(bg, (POSTCARD_W - dw) / 2, (POSTCARD_H - dh) / 2, dw, dh);
+  const gTop = ctx.createLinearGradient(0, 0, 0, 170);
+  gTop.addColorStop(0, 'rgba(5, 10, 20, 0.52)');
+  gTop.addColorStop(1, 'rgba(5, 10, 20, 0)');
+  ctx.fillStyle = gTop;
+  ctx.fillRect(0, 0, POSTCARD_W, 170);
+  const gBot = ctx.createLinearGradient(0, 380, 0, POSTCARD_H);
+  gBot.addColorStop(0, 'rgba(5, 10, 20, 0)');
+  gBot.addColorStop(1, 'rgba(5, 10, 20, 0.85)');
+  ctx.fillStyle = gBot;
+  ctx.fillRect(0, 380, POSTCARD_W, POSTCARD_H - 380);
+  const FONT = '"Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", sans-serif';
+  ctx.shadowColor = 'rgba(0, 0, 0, 0.45)';
+  ctx.shadowBlur = 6;
+  ctx.fillStyle = '#ffffff';
+  ctx.font = `700 40px ${FONT}`;
+  ctx.fillText('トマム スキーシミュレーター', 44, 66);
+  ctx.font = `400 19px ${FONT}`;
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+  ctx.fillText('非公式ファンメイド作品 — 実地形（国土地理院DEM）で再現したトマム', 46, 100);
+  ctx.shadowBlur = 0;
+  drawPostcardTrace(ctx, st, POSTCARD_W - 44 - 308, 30, 308, 216);
+  ctx.fillStyle = '#ffffff';
+  ctx.font = `700 30px ${FONT}`;
+  ctx.fillText(st.dropLabel + (st.isNewBest ? ' ★ 自己ベスト更新' : ''), 44, 478);
+  ctx.font = `700 68px ${FONT}`;
+  ctx.fillText(st.timeStr, 42, 554);
+  const sub = [];
+  if (st.medalLabel) sub.push(`メダル ${st.medalLabel}`);
+  for (const t of st.titles) sub.push(t);
+  if (sub.length) {
+    ctx.font = `600 22px ${FONT}`;
+    ctx.fillStyle = '#ffd76a';
+    ctx.fillText(sub.join(' ・ '), 46, 594);
+  }
+  ctx.textAlign = 'right';
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.96)';
+  ctx.font = `600 22px ${FONT}`;
+  ctx.fillText(`最高速度 ${st.maxKmh} km/h`, POSTCARD_W - 44, 486);
+  ctx.fillText(`滑走距離 ${st.distKm} km`, POSTCARD_W - 44, 520);
+  ctx.fillText(`転倒 ${st.crashes} 回`, POSTCARD_W - 44, 554);
+  ctx.font = `400 20px ${FONT}`;
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
+  ctx.fillText(st.dateLabel, POSTCARD_W - 44, 594);
+  ctx.textAlign = 'left';
+  return cv;
+}
+
+function closePostcard() {
+  const ov = document.getElementById('postcard-overlay');
+  if (ov) ov.classList.remove('visible');
+  postcardState.open = false;
+  return true;
+}
+
+function makePostcard() {
+  if (isReplayingGhost) return false;
+  if (!manualRun.finished || !runRecorder.samples || runRecorder.samples.length < 2) return false;
+  const st = gatherPostcardStats();
+  const bg = capturePostcardBackground();
+  const cv = composePostcard(bg, st);
+  const url = cv.toDataURL('image/png');
+  postcardState.dataUrl = url;
+  postcardState.stats = st;
+  const img = document.getElementById('postcard-img');
+  if (img) img.src = url;
+  const save = document.getElementById('postcard-save');
+  if (save) {
+    save.href = url;
+    save.setAttribute('download', `tomamu-postcard-${st.fileDate}.png`);
+  }
+  const ov = document.getElementById('postcard-overlay');
+  if (ov) ov.classList.add('visible');
+  postcardState.open = true;
+  return true;
+}
+
+const btnPostcardEl = document.getElementById('btn-postcard');
+if (btnPostcardEl) {
+  btnPostcardEl.addEventListener('click', (e) => {
+    e.stopPropagation();
+    makePostcard();
+  });
+}
+const btnPostcardCloseEl = document.getElementById('postcard-close');
+if (btnPostcardCloseEl) {
+  btnPostcardCloseEl.addEventListener('click', (e) => {
+    e.stopPropagation();
+    closePostcard();
+  });
+}
+const postcardOverlayEl = document.getElementById('postcard-overlay');
+if (postcardOverlayEl) {
+  postcardOverlayEl.addEventListener('click', (e) => {
+    if (e.target === postcardOverlayEl) closePostcard();
+  });
+}
+
+// ---------- test hook (window.__linemap / __replay precedent) ----------
+window.__postcard = {
+  make: () => makePostcard(),
+  compose: (bg, st) => composePostcard(bg, st).toDataURL('image/png'),
+  close: () => closePostcard(),
+  state: () => ({
+    open: postcardState.open,
+    hasImage: !!postcardState.dataUrl,
+    dataUrlLen: postcardState.dataUrl.length,
+    stats: postcardState.stats
+  })
+};
+
 function showResultCard() {
   const card = document.getElementById('result-card');
   if (!card) return;
@@ -68019,6 +68747,8 @@ function showResultCard() {
     const tweetText = `トマム スキーシミュレーター（非公式・${dpLabel}）を ${timeStr} で完走！（${crashTag}・最高 ${maxKmh} km/h・平均 ${avgKmh} km/h・${distKm} km）\nhttps://kitunezaki.github.io/`;
     elShare.href = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(tweetText);
   }
+  const elPostcardBtn = document.getElementById('btn-postcard');
+  if (elPostcardBtn) elPostcardBtn.style.display = isReplayingGhost ? 'none' : '';
   if (!isCleanMode && !isReplayingGhost) card.classList.add('visible');
 }
 
@@ -70446,6 +71176,7 @@ function stepSimulation(dt) {
     updateAvalanche(dt);
     updateCourseGuidance(simTime);
     if (typeof updateNpcSkiers === 'function') updateNpcSkiers(simTime);
+    updateReplayFigure(dt);
     updateCameraAndSkis(dt);
     return;
   }
@@ -71224,6 +71955,9 @@ function stepSimulation(dt) {
   }
 
   updateCameraAndSkis(dt);
+  // v51: if a run restart / DEMO switch pulled the game out of
+  // the post-finish state mid-replay, leave the replay silently.
+  if (replayState.active) exitReplay(false);
   if (lessonModeOn) lessonObserveStep(dt);
 }
 
@@ -71399,7 +72133,47 @@ function updateCameraAndSkis(dt, advancePose = true) {
   let posLerpRate = 9.0;
   let lookLerpRate = 11.0;
 
-  if (cameraMode === 'fp') {
+  if (replayState.active && replayState.camMode === 'fixed' && replayState.stations.length > 0) {
+    // v53 (BACKLOG #21 remainder): fixed roadside camera. The
+    // camera body is planted at the active station and never
+    // moves inside a segment: on a cut (station change) the
+    // position/look/FOV snap straight to the new station, and
+    // between cuts the position target is constant while the
+    // look target tracks the figure (a panning broadcast
+    // camera). Terrain clearance at the station is by
+    // construction (station y = local terrain + 4.5 m).
+    const fxIdx = replayActiveStationIdx(replayState.t);
+    const fxSt = replayState.stations[fxIdx];
+    desiredPos.set(fxSt.x, fxSt.y, fxSt.z);
+    desiredLook.set(replayPose.x, replayPose.y + 1.0, replayPose.z);
+    desiredRoll = 0;
+    desiredFov = 36;
+    posLerpRate = 40;
+    lookLerpRate = 40;
+    if (fxIdx !== replayState.fixedIdx) {
+      replayState.fixedIdx = fxIdx;
+      camState.pos.copy(desiredPos);
+      camState.look.copy(desiredLook);
+      camState.fov = 36;
+    }
+  } else if (replayState.active) {
+    // v51 (BACKLOG #20): replay camera — a high oblique follow
+    // behind/above the replay figure: the figure sits low in the
+    // frame and the course ahead stays readable. The camera
+    // clears the terrain at its own position and is pushed out
+    // of buildings (the 121 m Tower stands beside the goal).
+    const rpHx = Math.sin(replayPose.heading), rpHz = Math.cos(replayPose.heading);
+    const rpCamX0 = replayPose.x - rpHx * REPLAY_CAM_BACK;
+    const rpCamZ0 = replayPose.z - rpHz * REPLAY_CAM_BACK;
+    const [rpCamX, rpCamZ] = pushPointOutOfBuildings(rpCamX0, rpCamZ0, 6.0);
+    const rpGround = terrainMeshHeightAt(rpCamX, rpCamZ);
+    desiredPos.set(rpCamX, Math.max(rpGround + 7.0, replayPose.y + REPLAY_CAM_UP), rpCamZ);
+    desiredLook.set(replayPose.x + rpHx * 14, replayPose.y + 1.0, replayPose.z + rpHz * 14);
+    desiredRoll = 0;
+    desiredFov = 52;
+    posLerpRate = 3.2;
+    lookLerpRate = 4.5;
+  } else if (cameraMode === 'fp') {
     // First-person skier view (drops & rolls onto snow during falls, recovers smoothly)
     const baseEyeUp = skier.tuck ? 1.24 : 1.50;
     const eyeUp = lerp(baseEyeUp, 0.42, fallCamBlend) - camState.landDip * 0.6;
@@ -71582,7 +72356,8 @@ function updateCameraAndSkis(dt, advancePose = true) {
     camera.position.y += Math.cos(simTime * 59.1) * sMag * 0.85;
     renderRoll += Math.sin(simTime * 53.0) * sMag * 0.18;
   }
-  updateSunShadowCamera(skier.x, skier.y, skier.z);
+  if (replayState.active) updateSunShadowCamera(replayPose.x, replayPose.y, replayPose.z);
+  else updateSunShadowCamera(skier.x, skier.y, skier.z);
   camera.lookAt(renderLook);
   camera.rotateZ(renderRoll);
 }
