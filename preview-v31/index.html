@@ -294,6 +294,7 @@
   #title-card {
     position: fixed; top: 24px; left: 50%; transform: translateX(-50%); z-index: 12;
     text-align: center; pointer-events: none;
+    max-height: calc(100vh - 48px); overflow-y: auto;
     padding: 12px 22px 13px; border-radius: 14px;
     background: linear-gradient(180deg, rgba(16, 24, 44, 0.64), rgba(16, 24, 44, 0.38));
     backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
@@ -469,6 +470,60 @@
   }
   #res-challenge.visible { display: block; }
   #res-challenge.achieved { color: #ffd76a; }
+  /* v49 (BACKLOG #19): section-practice title card + result card */
+  #practice-card {
+    pointer-events: auto;
+    margin: 10px auto 0; max-width: 440px;
+    padding: 8px 12px 10px; border-radius: 12px;
+    background: rgba(10, 24, 44, 0.55);
+    border: 1px solid rgba(164, 224, 255, 0.35);
+  }
+  #title-card.lesson-on #practice-card { display: none; }
+  .practice-head { font-size: 12px; font-weight: 800; letter-spacing: 0.06em; color: #ffe9b8; }
+  .practice-note { font-size: 11px; color: rgba(178, 208, 238, 0.88); margin-top: 2px; line-height: 1.5; white-space: normal; }
+  .practice-row {
+    display: flex; align-items: center; gap: 8px;
+    margin-top: 7px; padding-top: 7px;
+    border-top: 1px solid rgba(164, 224, 255, 0.16);
+  }
+  .practice-info { flex: 1; min-width: 0; }
+  .practice-name { font-size: 12px; font-weight: 700; color: #eef7ff; line-height: 1.45; }
+  .practice-meta { font-size: 11px; color: rgba(178, 208, 238, 0.88); font-variant-numeric: tabular-nums; line-height: 1.45; }
+  .practice-btn {
+    pointer-events: auto; flex: none;
+    padding: 5px 14px; border-radius: 999px;
+    border: 1px solid rgba(255, 214, 140, 0.6);
+    background: rgba(150, 96, 30, 0.55);
+    color: #fff4e0; font-size: 12px; font-weight: 800; letter-spacing: 0.04em;
+    cursor: pointer; touch-action: manipulation;
+    transition: background 0.14s ease, border-color 0.14s ease;
+  }
+  .practice-btn:hover { background: rgba(196, 128, 40, 0.7); border-color: rgba(255, 226, 168, 0.9); }
+  #practice-result {
+    position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    z-index: 45;
+    width: min(360px, calc(100vw - 28px));
+    padding: 20px 20px 18px; border-radius: 16px;
+    background: rgba(12, 20, 36, 0.86);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 224, 178, 0.42);
+    box-shadow: 0 16px 42px rgba(0, 0, 0, 0.55);
+    color: #fffaf2; text-align: center;
+    display: none;
+  }
+  #practice-result.visible { display: block; }
+  #practice-result .pr-kicker {
+    font-size: 11px; font-weight: 700; letter-spacing: 0.12em;
+    color: #ffd9a0; margin-bottom: 4px;
+  }
+  #practice-result h2 {
+    font-size: 17px; font-weight: 800; letter-spacing: 0.04em;
+    margin-bottom: 14px; line-height: 1.45;
+  }
+  #pr-status { font-size: 13px; font-weight: 700; color: #ffd76a; margin: 0 0 12px; }
+  #btn-practice-retry { background: rgba(96, 192, 255, 0.28); border: 1px solid rgba(146, 218, 255, 0.65); color: #eef9ff; }
+  #btn-practice-next { background: rgba(150, 96, 30, 0.55); border: 1px solid rgba(255, 214, 140, 0.6); color: #fff4e0; }
+  #btn-practice-title { background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.3); color: #ffffff; }
   #drop-medal-info {
     margin-top: 10px; font-size: 11px; font-weight: 600; letter-spacing: 0.02em;
     color: rgba(255, 233, 201, 0.92); font-variant-numeric: tabular-nums;
@@ -53934,6 +53989,11 @@ window.__bootWatchdog = setInterval(function () {
         <button id="btn-weekly-start" class="daily-btn" type="button">今週のお題で滑る</button>
       </div>
     </div>
+    <div id="practice-card">
+      <div class="practice-head">区間練習<span class="daily-date">山頂フル</span></div>
+      <div class="practice-note">苦手な区間だけを繰り返し滑れます。入口は達人パトロールの通過速度に合わせたローリングスタートで、記録は練習専用に保存されます（本編のベスト記録には入りません）。</div>
+      <div id="practice-list"></div>
+    </div>
 <div id="mode-segment" role="group" aria-label="モード切替">
   <button id="mode-main-btn" class="active" type="button">通常モード</button>
   <button id="mode-lesson-btn" type="button">レッスンモード</button>
@@ -54010,6 +54070,25 @@ window.__bootWatchdog = setInterval(function () {
       <button id="btn-retry" class="res-btn" type="button">もう1回 (R)</button>
       <button id="btn-result-title" class="res-btn" type="button">タイトルへ</button>
       <a id="btn-share-x" class="res-btn" href="https://twitter.com/intent/tweet" target="_blank" rel="noopener noreferrer">Xシェア</a>
+    </div>
+  </div>
+
+  <div id="practice-result" role="dialog" aria-modal="false" aria-label="区間練習リザルト">
+    <div class="pr-kicker">区間練習</div>
+    <h2 id="pr-title"></h2>
+    <div class="res-grid">
+      <div class="res-cell"><div class="res-label">区間タイム</div><div id="pr-time" class="res-val">0:00.00</div></div>
+      <div class="res-cell"><div class="res-label">自己ベスト</div><div id="pr-best" class="res-val">—</div></div>
+      <div class="res-cell"><div class="res-label">達人パトロール</div><div id="pr-master" class="res-val">—</div></div>
+      <div class="res-cell"><div class="res-label">金パトロール</div><div id="pr-gold" class="res-val">—</div></div>
+      <div class="res-cell"><div class="res-label">最高速度</div><div id="pr-max-speed" class="res-val">0 km/h</div></div>
+      <div class="res-cell"><div class="res-label">転倒回数</div><div id="pr-crashes" class="res-val">0回</div></div>
+    </div>
+    <div id="pr-status"></div>
+    <div class="res-actions">
+      <button id="btn-practice-retry" class="res-btn" type="button">もう一度 (R)</button>
+      <button id="btn-practice-next" class="res-btn" type="button">次の区間へ</button>
+      <button id="btn-practice-title" class="res-btn" type="button">タイトルへ</button>
     </div>
   </div>
 
@@ -67352,6 +67431,212 @@ window.__daily = {
   render: () => renderDailyCards()
 };
 
+// ============================================================
+// v49 (BACKLOG #19): 区間練習 — section practice on summit_full.
+// The five sections are exactly the v45 split segments (the same
+// section vocabulary the split toasts, the result card's section
+// rows and the v47 next-step advice use), so a section the game
+// tells you to fix is a section you can immediately drill. A
+// practice run spawns at the section start with a rolling start:
+// the entry speed is the master patrol's measured crossing speed
+// at that S, which is what makes the patrol section times below
+// honest references rather than numbers a standing start could
+// never reach. Provenance of every baked number (measured
+// 2026-12-11 on UNMODIFIED v48 through the real
+// generatePatrolRun path plus a replicated stepping loop;
+// reports/v49-diagnosis/probe.json): section durations are
+// differences of consecutive patrol splitsMs (all six splits),
+// entry speeds are skier.speed at the first step whose course S
+// reached the section start. The verify harness re-derives both
+// on this build and fails on any drift. Quarantine (the v38
+// lesson-mode precedent): while a practice run is armed,
+// suppressBestSave is true, the comparison ghost is not picked,
+// and the finish routes to finishPracticeRun instead of
+// completeManualRun — practice results NEVER touch the main
+// best-run records, medals, or the v48 challenge. Practice
+// bests live only under tomamu_practice_v1.
+// ============================================================
+const PRACTICE_STORAGE_KEY = 'tomamu_practice_v1';
+const PRACTICE_SECTIONS = [
+  { id: 'sec1', fromLabel: '霧氷テラス脇', toLabel: 'ノーグラビティ合流', startS: 205, endS: 515, entrySpeed: 26.2, refMasterMs: 11733, refGoldMs: 12667 },
+  { id: 'sec2', fromLabel: 'ノーグラビティ合流', toLabel: 'ドラゴンリッジ合流', startS: 515, endS: 875, entrySpeed: 26.2, refMasterMs: 13934, refGoldMs: 15233 },
+  { id: 'sec3', fromLabel: 'ドラゴンリッジ合流', toLabel: 'シルバーベル大カーブ', startS: 875, endS: 2175, entrySpeed: 26.2, refMasterMs: 59800, refGoldMs: 65667 },
+  { id: 'sec4', fromLabel: 'シルバーベル大カーブ', toLabel: 'Mt.CAFE SOL合流', startS: 2175, endS: 2845, entrySpeed: 15.586, refMasterMs: 65866, refGoldMs: 66366 },
+  { id: 'sec5', fromLabel: 'Mt.CAFE SOL合流', toLabel: 'ゴール', startS: 2845, endS: null, entrySpeed: 9.025, refMasterMs: 71634, refGoldMs: 72934 }
+];
+let practiceState = null;   // { def, endS } while a practice run is armed
+let practiceSpawnS = null;  // read by resetSkier (spawn override)
+let practiceSpawnSpeed = 0;
+
+function practiceSectionDef(id) { return PRACTICE_SECTIONS.find((x) => x.id === id) || null; }
+function loadPracticeStore() {
+  try {
+    const raw = window.localStorage && window.localStorage.getItem(PRACTICE_STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.schema === 1 && parsed.sections) return parsed;
+    }
+  } catch (_) {}
+  return { schema: 1, sections: {} };
+}
+function savePracticeStore(store) {
+  try { if (window.localStorage) window.localStorage.setItem(PRACTICE_STORAGE_KEY, JSON.stringify(store)); } catch (_) {}
+}
+function practiceDeltaText(ms, refMs) {
+  const d = ms - refMs;
+  const sign = d <= 0 ? '-' : '+';
+  return `${sign}${(Math.abs(d) / 1000).toFixed(2)}s`;
+}
+function renderPracticeCard() {
+  const list = document.getElementById('practice-list');
+  if (!list) return;
+  const store = loadPracticeStore();
+  list.innerHTML = '';
+  for (const def of PRACTICE_SECTIONS) {
+    const rec = store.sections[def.id];
+    const dist = (def.endS === null ? Math.round(getActiveDropGoalS()) : def.endS) - def.startS;
+    const best = rec && typeof rec.bestMs === 'number' ? `自己ベスト ${formatRunTimeMs(rec.bestMs)}（${rec.attempts} 本）` : '自己ベスト —';
+    const row = document.createElement('div');
+    row.className = 'practice-row';
+    const info = document.createElement('div');
+    info.className = 'practice-info';
+    const name = document.createElement('div');
+    name.className = 'practice-name';
+    name.textContent = `${def.fromLabel} → ${def.toLabel}`;
+    const meta = document.createElement('div');
+    meta.className = 'practice-meta';
+    meta.textContent = `${dist} m ／ 達人 ${formatRunTimeMs(def.refMasterMs)}・金 ${formatRunTimeMs(def.refGoldMs)} ／ ${best}`;
+    info.appendChild(name);
+    info.appendChild(meta);
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'practice-btn';
+    btn.dataset.section = def.id;
+    btn.textContent = '練習する';
+    btn.addEventListener('pointerdown', (e) => { e.stopPropagation(); });
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      unlockAudioOnGesture(e);
+      startPracticeSection(def.id);
+    });
+    row.appendChild(info);
+    row.appendChild(btn);
+    list.appendChild(row);
+  }
+}
+function hidePracticeCard() {
+  const el = document.getElementById('practice-result');
+  if (el) el.classList.remove('visible');
+}
+function startPracticeSection(id) {
+  if (lessonModeOn) return null;
+  const def = practiceSectionDef(id);
+  if (!def) return null;
+  clearActiveChallenge();
+  activeDropId = 'summit_full';
+  syncDropButtonsUI();
+  const endS = def.endS === null ? getActiveDropGoalS() : def.endS;
+  practiceState = { def, endS };
+  practiceSpawnS = def.startS;
+  practiceSpawnSpeed = def.entrySpeed;
+  suppressBestSave = true;
+  restartManualRun();
+  // Splits at or before the section start are the start line,
+  // not crossings of this run: pre-mark them so their toasts do
+  // not fire at spawn (a full run is never past a split at
+  // telemetry start, so this only ever applies to practice).
+  for (const sp of SPLIT_POINTS) {
+    if (sp.id !== 'goal' && sp.getS() <= def.startS) manualRun.splitsMs[sp.id] = 0;
+  }
+  if (def.startS >= 1000) manualRun.passed1km = true;
+  showChallengePill(`区間練習：${def.fromLabel} → ${def.toLabel}（達人基準 ${formatRunTimeMs(def.refMasterMs)}）`);
+  return def;
+}
+function clearPracticeRun() {
+  practiceState = null;
+  practiceSpawnS = null;
+  practiceSpawnSpeed = 0;
+  suppressBestSave = false;
+  hidePracticeCard();
+}
+// Called from the step loop INSTEAD of completeManualRun while a
+// practice run is armed. Mirrors completeManualRun's skier
+// finalization, but the record goes to the practice store only.
+function finishPracticeRun() {
+  if (!practiceState || manualRun.finished) return;
+  manualRun.active = false;
+  manualRun.finished = true;
+  manualRun.elapsedMs = Math.round(manualRun.stepCount * (1000 / 30));
+  const def = practiceState.def;
+  const ms = manualRun.elapsedMs;
+  const store = loadPracticeStore();
+  const prev = store.sections[def.id] || { bestMs: null, attempts: 0 };
+  const prevBest = typeof prev.bestMs === 'number' ? prev.bestMs : null;
+  const isBest = prevBest === null || ms < prevBest;
+  prev.attempts = (prev.attempts || 0) + 1;
+  if (isBest) prev.bestMs = ms;
+  store.sections[def.id] = prev;
+  savePracticeStore(store);
+  skier.phase = 'finished';
+  skier.holdTimer = 0;
+  skier.stallTimer = 0;
+  skier.stallHintVisible = false;
+  skier.poling = 0;
+  skier.autoPoling = false;
+  skier.airborne = false;
+  skier.vy = 0;
+  showPracticeResult(def, ms, prevBest, isBest);
+}
+function showPracticeResult(def, ms, prevBest, isBest) {
+  const card = document.getElementById('practice-result');
+  if (!card) return;
+  const set = (id, text) => { const el = document.getElementById(id); if (el) el.textContent = text; };
+  set('pr-title', `${def.fromLabel} → ${def.toLabel}`);
+  set('pr-time', formatRunTimeMs(ms));
+  set('pr-best', prevBest === null ? '初記録' : `${formatRunTimeMs(prevBest)}（今回 ${practiceDeltaText(ms, prevBest)}）`);
+  set('pr-master', `${formatRunTimeMs(def.refMasterMs)}（${practiceDeltaText(ms, def.refMasterMs)}）`);
+  set('pr-gold', `${formatRunTimeMs(def.refGoldMs)}（${practiceDeltaText(ms, def.refGoldMs)}）`);
+  set('pr-max-speed', `${Math.round(manualRun.maxSpeedMs * 3.6)} km/h`);
+  set('pr-crashes', `${manualRun.crashes}回`);
+  set('pr-status', isBest ? (prevBest === null ? '区間ベストを記録しました' : '自己ベスト更新！') : '');
+  const nextBtn = document.getElementById('btn-practice-next');
+  if (nextBtn) {
+    const idx = PRACTICE_SECTIONS.indexOf(def);
+    nextBtn.style.display = idx >= 0 && idx < PRACTICE_SECTIONS.length - 1 ? '' : 'none';
+  }
+  card.classList.add('visible');
+}
+for (const [btnId, fn] of [
+  ['btn-practice-retry', () => { hidePracticeCard(); restartManualRun(); }],
+  ['btn-practice-next', () => {
+    if (!practiceState) return;
+    const idx = PRACTICE_SECTIONS.indexOf(practiceState.def);
+    if (idx >= 0 && idx < PRACTICE_SECTIONS.length - 1) startPracticeSection(PRACTICE_SECTIONS[idx + 1].id);
+  }],
+  ['btn-practice-title', () => { returnToTitle(); }]
+]) {
+  const btn = document.getElementById(btnId);
+  if (btn) {
+    btn.addEventListener('pointerdown', (e) => { e.stopPropagation(); });
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      unlockAudioOnGesture(e);
+      fn();
+    });
+  }
+}
+renderPracticeCard();
+
+// ---------- test hook (window.__patrol / __daily precedent) ----------
+window.__practice = {
+  sections: () => PRACTICE_SECTIONS,
+  start: (id) => startPracticeSection(id),
+  clear: () => clearPracticeRun(),
+  state: () => practiceState,
+  store: () => loadPracticeStore(),
+  render: () => renderPracticeCard()
+};
+
 function showResultCard() {
   const card = document.getElementById('result-card');
   if (!card) return;
@@ -67526,7 +67811,7 @@ function startManualRunTelemetry() {
   runRecorder.reset();
   activeBestRun = isReplayingGhost ? null : loadBestRun(activeDropId);
   prevBestBeforeFinish = activeBestRun;
-  if (isReplayingGhost || patrolGenParams) {
+  if (isReplayingGhost || patrolGenParams || practiceState) {
     activeGhostRun = null;
     activeGhostMeta = null;
   } else {
@@ -67593,6 +67878,7 @@ function enterManualMode() {
 function restartManualRun() {
   dismissTitleOverlay();
   skipGondolaIntro();
+  hidePracticeCard();
   demoMode = false;
   simTime = 0;
   runTime = 0;
@@ -67608,6 +67894,7 @@ function restartManualRun() {
 
 function selectDropPoint(dropId) {
   if (!DROP_POINTS[dropId]) return;
+  clearPracticeRun(); // v49: choosing a drop manually disarms section practice
   activeDropId = dropId;
   syncDropButtonsUI();
   restartManualRun();
@@ -67627,10 +67914,12 @@ function returnToTitle() {
   pointerActive = false; pointerSteer = 0; steerPointerId = null;
   touchAccelHeld = false; touchBrakeHeld = false;
   hideResultCard();
+  clearPracticeRun();
   resetSkier(true);
   updateLightingArc(0);
   titleDismissed = false;
   clearActiveChallenge();
+  renderPracticeCard();
   renderDailyCards();
   if (typeof elTitle !== 'undefined' && elTitle) {
     elTitle.style.opacity = '1';
@@ -69346,12 +69635,16 @@ function cycleCameraMode() {
 function resetSkier(snapCamera = false) {
   // Start/respawn at active drop point (DEMO always starts at summit START_ARC_S = 18m clear of Powder Express OBB)
   const dp = demoMode ? DROP_POINTS.summit_full : getActiveDrop();
-  const start = sampleCourseAtS(dp.startS);
+  // v49 (BACKLOG #19): section-practice spawn override — the
+  // skier starts at the section start with the master patrol's
+  // measured entry speed (rolling start). practiceSpawnS is
+  // null on every non-practice path, so this is a no-op there.
+  const start = sampleCourseAtS(practiceSpawnS !== null ? practiceSpawnS : dp.startS);
   skier.x = start.x;
   skier.z = start.z;
   skier.y = terrainMeshHeightAt(skier.x, skier.z);
   skier.heading = Math.atan2(start.tx, start.tz);
-  skier.speed = dp.id === 'base_night' ? 4.5 : 7.5;
+  skier.speed = practiceSpawnS !== null ? practiceSpawnSpeed : (dp.id === 'base_night' ? 4.5 : 7.5);
   skier.vx = Math.sin(skier.heading) * skier.speed;
   skier.vz = Math.cos(skier.heading) * skier.speed;
   skier.vy = 0;
@@ -70430,8 +70723,13 @@ function stepSimulation(dt) {
         if (!isReplayingGhost) bumpFunnel('passed_1km');
       }
       const activeDp = getActiveDrop();
-      if (!activeDp.freeRoam && skier.phase === 'skiing' && postSample.s >= getActiveDropGoalS()) {
-        completeManualRun();
+      // v49 (BACKLOG #19): a practice run finishes at its
+      // section end instead of the drop goal. practiceState is
+      // null on every non-practice path, so finishS is the
+      // drop goal there and this routes exactly as before.
+      const finishS = practiceState ? practiceState.endS : getActiveDropGoalS();
+      if (!activeDp.freeRoam && skier.phase === 'skiing' && postSample.s >= finishS) {
+        if (practiceState) finishPracticeRun(); else completeManualRun();
       }
     }
   }
