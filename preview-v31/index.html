@@ -154,6 +154,88 @@
   body.hud-hidden #touch-controls,
   body.hud-hidden #debug-overlay,
   body.hud-hidden #title-card { display: none !important; }
+  /* v54 (BACKLOG #21 remainder): photo mode — every HUD
+     element hides so the frame is clean; only the photo bar
+     remains. The selector list mirrors body.hud-hidden plus
+     #top-controls. */
+  body.photo-on #hud-tl,
+  body.photo-on #hud-stall-hint,
+  body.photo-on #demo-cta-pill,
+  body.photo-on #impact-toast,
+  body.photo-on #split-toast,
+  body.photo-on #air-toast,
+  body.photo-on #gondola-intro-pill,
+  body.photo-on #challenge-pill,
+  body.photo-on #hud-bottom,
+  body.photo-on #hud-bl,
+  body.photo-on #hud-br,
+  body.photo-on #touch-controls,
+  body.photo-on #debug-overlay,
+  body.photo-on #title-card,
+  body.photo-on #top-controls { display: none !important; }
+  #photo-bar {
+    position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%);
+    z-index: 40; display: none; align-items: center; gap: 8px;
+    padding: 8px 10px; border-radius: 999px;
+    background: rgba(10, 16, 28, 0.62);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    max-width: 94vw; flex-wrap: wrap; justify-content: center;
+  }
+  body.photo-on #photo-bar { display: flex; }
+  #photo-hint {
+    color: rgba(230, 238, 248, 0.85); font-size: 11px;
+    letter-spacing: 0.03em; padding: 0 4px;
+  }
+  .photo-btn {
+    padding: 7px 13px; border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.30);
+    background: rgba(14, 22, 36, 0.52);
+    color: #f4f7fb; font-size: 12px; font-weight: 600;
+    cursor: pointer; letter-spacing: 0.04em;
+    touch-action: manipulation;
+  }
+  .photo-btn:hover { background: rgba(28, 42, 68, 0.72); }
+  /* v55 (BACKLOG #22): night stamp pill + zen chip + title rally block */
+  #night-pill {
+    position: fixed; bottom: 118px; left: 50%; transform: translate(-50%, 6px);
+    z-index: 25; pointer-events: none;
+    max-width: min(92vw, 620px); text-align: center;
+    padding: 8px 18px; border-radius: 14px;
+    background: rgba(10, 16, 34, 0.82);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(168, 196, 255, 0.5);
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.4);
+    color: #dfe9ff; font-size: 13px; font-weight: 600; letter-spacing: 0.02em;
+    line-height: 1.55; font-variant-numeric: tabular-nums;
+    opacity: 0; transition: opacity 0.35s ease, transform 0.35s ease;
+  }
+  #night-pill.visible { opacity: 1; transform: translate(-50%, 0); }
+  #night-pill .np-name { font-weight: 800; color: #ffffff; }
+  #night-pill .np-count { color: rgba(190, 208, 245, 0.85); font-size: 11.5px; }
+  #zen-chip {
+    position: fixed; bottom: 26px; left: 50%; transform: translateX(-50%);
+    z-index: 46; display: none;
+    padding: 7px 16px; border-radius: 999px;
+    background: rgba(10, 16, 34, 0.55); color: rgba(223, 233, 255, 0.85);
+    border: 1px solid rgba(168, 196, 255, 0.35);
+    font-size: 12px; font-weight: 700; letter-spacing: 0.03em;
+    cursor: pointer; touch-action: manipulation;
+  }
+  body.zen-on #zen-chip.visible { display: block; }
+  body.zen-on #hud-tl, body.zen-on #hud-stall-hint, body.zen-on #demo-cta-pill,
+  body.zen-on #impact-toast, body.zen-on #split-toast, body.zen-on #air-toast,
+  body.zen-on #gondola-intro-pill, body.zen-on #challenge-pill, body.zen-on #night-pill,
+  body.zen-on #photo-bar, body.zen-on #hud-bottom, body.zen-on #hud-bl, body.zen-on #hud-br,
+  body.zen-on #touch-controls, body.zen-on #debug-overlay, body.zen-on #title-card,
+  body.zen-on #top-controls { display: none !important; }
+  #night-rally { margin: 2px 0 10px; font-size: 11.5px; line-height: 1.65; color: rgba(214, 228, 255, 0.88); }
+  #night-rally .nr-head { font-weight: 800; color: rgba(235, 242, 255, 0.95); letter-spacing: 0.03em; }
+  #night-rally .nr-row { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #night-rally .nr-got { color: #ffd98a; font-weight: 800; }
+  #night-rally .nr-yet { color: rgba(190, 205, 235, 0.55); }
+  #night-rally .nr-hint { color: rgba(190, 205, 235, 0.6); font-size: 11px; }
+
 
   /* Subtle impact / crash toast pill */
   #impact-toast {
@@ -430,6 +512,91 @@
     display: flex; flex-direction: column; gap: 8px;
   }
   #title-card.lesson-on #daily-card { display: none; }
+
+  /* v57 (BACKLOG #27): lift sightseeing card + tour HUD */
+  #tour-card {
+    pointer-events: none;
+    margin: 10px auto 0; max-width: 440px;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  #title-card.lesson-on #tour-card { display: none; }
+  #tour-list { display: flex; flex-direction: column; gap: 6px; }
+  .tour-btn {
+    pointer-events: auto;
+    background: rgba(46, 84, 128, 0.55); color: #eef7ff;
+    border: 1px solid rgba(140, 190, 240, 0.35); border-radius: 9px;
+    padding: 7px 11px; font-size: 12.5px; cursor: pointer; text-align: left;
+    touch-action: manipulation;
+  }
+  .tour-btn:hover { background: rgba(66, 112, 164, 0.75); }
+  body.tour-on #hud-tl, body.tour-on #hud-bottom, body.tour-on #hud-stall-hint,
+  body.tour-on #touch-controls, body.tour-on #top-controls,
+  body.tour-on #title-card, body.tour-on #demo-cta-pill,
+  body.tour-on #gondola-intro-pill, body.tour-on #challenge-pill,
+  body.tour-on #night-pill, body.tour-on #day-pill, body.tour-on #air-toast,
+  body.tour-on #split-toast, body.tour-on #impact-toast,
+  body.tour-on #photo-bar, body.tour-on #zen-chip { display: none !important; }
+  #tour-hud {
+    display: none; position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%);
+    z-index: 60; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center;
+    width: min(860px, calc(100vw - 24px)); box-sizing: border-box;
+    background: rgba(10, 20, 34, 0.88); border: 1px solid rgba(140, 190, 240, 0.35);
+    border-radius: 14px; padding: 10px 14px; color: #eef7ff;
+    font-size: 13px; line-height: 1.4; backdrop-filter: blur(4px);
+  }
+  body.tour-on #tour-hud { display: flex; }
+  #tour-title { font-weight: 700; white-space: nowrap; }
+  #tour-summary { color: rgba(210, 230, 250, 0.9); white-space: nowrap; }
+  #tour-meta { display: flex; gap: 10px; color: rgba(210, 230, 250, 0.9); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  /* v56 (BACKLOG #23): one-day stay campaign card, pill, verdict, summary */
+  #day-card {
+    pointer-events: none;
+    margin: 10px auto 0; max-width: 440px;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  #title-card.lesson-on #day-card { display: none; }
+  .day-leg-row { font-size: 12.5px; line-height: 1.55; color: rgba(226, 242, 255, 0.92); }
+  .day-leg-row .day-done { color: #9fe8b1; font-weight: 700; }
+  .day-leg-row .day-next { color: #ffe9b8; font-weight: 700; }
+  #day-pill {
+    position: fixed; top: 150px; left: 50%; transform: translate(-50%, -6px);
+    z-index: 25; pointer-events: none;
+    max-width: min(92vw, 600px);
+    padding: 7px 16px; border-radius: 999px;
+    background: rgba(12, 24, 42, 0.86);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(164, 224, 255, 0.66);
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.38);
+    color: #eaf6ff; font-size: 13px; font-weight: 700; letter-spacing: 0.03em;
+    font-variant-numeric: tabular-nums;
+    opacity: 0;
+    transition: opacity 0.22s ease, transform 0.22s ease;
+  }
+  #day-pill.visible { opacity: 1; transform: translate(-50%, 0); }
+  #res-day {
+    display: none; margin-top: 8px; padding: 8px 12px; border-radius: 10px;
+    background: rgba(16, 42, 74, 0.55); border: 1px solid rgba(164, 224, 255, 0.5);
+    color: #dff2ff; font-size: 13px; font-weight: 700; line-height: 1.5;
+    font-variant-numeric: tabular-nums;
+  }
+  #res-day.visible { display: block; }
+  #day-summary {
+    display: none; position: fixed; inset: 0; z-index: 70;
+    background: rgba(4, 8, 16, 0.74); align-items: center; justify-content: center;
+    padding: 18px; box-sizing: border-box;
+  }
+  #day-summary.visible { display: flex; }
+  .day-summary-card {
+    width: min(92vw, 430px); max-height: 86vh; overflow: auto;
+    background: rgba(10, 22, 40, 0.96); border: 1px solid rgba(164, 224, 255, 0.45);
+    border-radius: 16px; padding: 18px 18px 14px; color: #eaf6ff;
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.5);
+  }
+  .day-summary-title { font-size: 17px; font-weight: 800; letter-spacing: 0.04em; color: #ffe9b8; margin-bottom: 10px; }
+  .day-summary-row { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; line-height: 1.5; padding: 5px 0; border-bottom: 1px solid rgba(164, 224, 255, 0.16); font-variant-numeric: tabular-nums; }
+  .day-summary-total { font-size: 13.5px; font-weight: 700; line-height: 1.6; padding-top: 9px; font-variant-numeric: tabular-nums; }
+  .day-summary-actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+
   .daily-block {
     padding: 8px 12px 10px; border-radius: 12px;
     background: rgba(10, 24, 44, 0.55);
@@ -470,6 +637,43 @@
   }
   #res-challenge.visible { display: block; }
   #res-challenge.achieved { color: #ffd76a; }
+  /* v58 (BACKLOG #5): share-ghost verdict line on the result card */
+  #res-shareghost {
+    display: none; margin: 0 0 12px; font-size: 13px; font-weight: 700; line-height: 1.55;
+    color: rgba(255, 214, 240, 0.95); font-variant-numeric: tabular-nums;
+  }
+  #res-shareghost.visible { display: block; }
+  #res-shareghost.achieved { color: #ffd76a; }
+  /* v58: challenge card on the title screen + link overlay.
+     Hidden unless a challenge is stored; the default title view is
+     unchanged for everyone without one. */
+  #shareghost-card {
+    pointer-events: none;
+    margin: 10px auto 0; max-width: 440px;
+    display: none; flex-direction: column; gap: 8px;
+  }
+  #shareghost-card.visible { display: flex; }
+  #title-card.lesson-on #shareghost-card { display: none; }
+  #shareghost-overlay {
+    position: fixed; inset: 0; z-index: 60; display: none;
+    align-items: center; justify-content: center;
+    background: rgba(4, 10, 20, 0.72);
+  }
+  #shareghost-overlay.visible { display: flex; }
+  #shareghost-box {
+    width: min(92vw, 560px); max-height: 86vh; overflow: auto;
+    background: rgba(10, 22, 40, 0.97); border: 1px solid rgba(255, 93, 162, 0.5);
+    border-radius: 16px; padding: 18px; color: #eaf6ff;
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.5);
+  }
+  #shareghost-link-note { font-size: 12.5px; line-height: 1.6; margin: 8px 0; }
+  #shareghost-link-text {
+    width: 100%; box-sizing: border-box; resize: vertical;
+    background: rgba(6, 14, 26, 0.9); color: #ffe3f1;
+    border: 1px solid rgba(164, 224, 255, 0.35); border-radius: 9px;
+    font-size: 11px; line-height: 1.5; padding: 8px;
+  }
+  #shareghost-box .res-actions { margin-top: 10px; display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
   /* v50 (BACKLOG #20): line-review map inside the result card.
      Collapsed by default (card keeps its v49 size); .map-open
      widens the card and reveals the map block. */
@@ -54033,6 +54237,7 @@ window.__bootWatchdog = setInterval(function () {
       <button class="drop-btn" data-drop="base_night" type="button">麓ナイト探索</button>
     </div>
     <div id="drop-medal-info"></div>
+    <div id="night-rally"></div>
     <button id="btn-keyvisual" class="kv-btn" type="button" aria-pressed="false">夕景キービジュアル</button>
     <div id="weather-row" role="group" aria-label="天候選択">
       <button class="wx-btn active" data-weather="clear" type="button" aria-pressed="true">晴天</button>
@@ -54055,6 +54260,32 @@ window.__bootWatchdog = setInterval(function () {
         <div class="daily-head">今週のお題<span id="weekly-date" class="daily-date"></span></div>
         <div id="weekly-body" class="daily-body"></div>
         <button id="btn-weekly-start" class="daily-btn" type="button">今週のお題で滑る</button>
+      </div>
+    </div>
+    <div id="shareghost-card">
+      <div class="daily-block">
+        <div class="daily-head">⚔ 挑戦状ゴースト<span id="shareghost-state" class="daily-date"></span></div>
+        <div id="shareghost-body" class="daily-body"></div>
+        <button id="btn-shareghost-start" class="daily-btn" type="button">この挑戦で滑る</button>
+        <button id="btn-shareghost-clear" class="daily-btn" type="button">挑戦状を破棄する</button>
+        <div class="daily-note">リンクで受け取った相手の滑り（ゴースト）と競えます。挑戦状はこの端末にだけ保存されます。</div>
+      </div>
+    </div>
+    <div id="day-card">
+      <div class="daily-block">
+        <div class="daily-head">🗓 トマム1日滞在（朝・昼・夕・夜）</div>
+        <div id="day-body" class="daily-body"></div>
+        <button id="btn-day-start" class="daily-btn" type="button">▶ 次の滑走を始める</button>
+        <button id="btn-day-summary" class="daily-btn" type="button" style="display:none">まとめを見る</button>
+        <button id="btn-day-reset" class="daily-btn" type="button" style="display:none">最初からやり直す</button>
+        <div class="daily-note">朝→昼→夕→夜の4本を巡る小さなキャンペーン。途中保存・中断可（この端末に記録されます）。夜は麓ゴールへの到達で記録されます。</div>
+      </div>
+    </div>
+    <div id="tour-card">
+      <div class="daily-block">
+        <div class="daily-head">🚡 リフト観光（乗って眺める）</div>
+        <div id="tour-list"></div>
+        <div class="daily-note">リフト・ゴンドラに乗って景色を眺めるだけのモード。滑走記録には影響しません。途中でいつでも終了でき、倍速もできます。</div>
       </div>
     </div>
     <div id="practice-card">
@@ -54104,6 +54335,9 @@ window.__bootWatchdog = setInterval(function () {
   <div id="split-toast" aria-live="polite"></div>
   <div id="air-toast" aria-live="polite"></div>
   <div id="challenge-pill" aria-live="polite"></div>
+  <div id="day-pill" aria-live="polite"></div>
+  <div id="night-pill" aria-live="polite"></div>
+  <button id="zen-chip" type="button">禅を出る</button>
   <div id="gondola-intro-pill" aria-live="polite">雲海ゴンドラ乗車中 — 霧氷テラス 1,088m へ（タップ／キーでスキップ）</div>
   <div id="demo-cta-pill">タップ／キー入力で自分で滑れます</div>
   <div id="hud-stall-hint" aria-live="polite"><kbd>W</kbd> / <kbd>↑</kbd> 長押しで漕いで進めます</div>
@@ -54134,6 +54368,8 @@ window.__bootWatchdog = setInterval(function () {
     <div id="res-next"></div>
     <div id="res-advice"></div>
     <div id="res-challenge"></div>
+    <div id="res-day"></div>
+    <div id="res-shareghost"></div>
     <div id="res-linemap-wrap">
       <canvas id="linemap" width="920" height="640"></canvas>
       <div id="linemap-legend"></div>
@@ -54146,6 +54382,8 @@ window.__bootWatchdog = setInterval(function () {
       <button id="btn-linemap" class="res-btn" type="button">ライン振り返り</button>
       <button id="btn-replay3d" class="res-btn" type="button">3Dリプレイ</button>
       <button id="btn-postcard" class="res-btn" type="button">絵葉書</button>
+      <button id="btn-tour" class="res-btn" type="button">🚡 ゴンドラで余韻</button>
+      <button id="btn-shareghost" class="res-btn" type="button">⚔ 挑戦状リンク</button>
     </div>
   </div>
 
@@ -54164,6 +54402,16 @@ window.__bootWatchdog = setInterval(function () {
   </div>
 
 
+  <div id="tour-hud" role="dialog" aria-label="リフト観光">
+    <div id="tour-title">🚡 リフト観光</div>
+    <div id="tour-summary"></div>
+    <button id="tour-play" class="replay-btn" type="button">⏸ 一時停止</button>
+    <button id="tour-speed" class="replay-btn" type="button">1×</button>
+    <button id="tour-skip" class="replay-btn" type="button">山頂へ</button>
+    <div id="tour-meta"><span id="tour-alt"></span><span id="tour-prog"></span></div>
+    <button id="tour-exit" class="replay-btn" type="button">終了</button>
+  </div>
+
   <div id="postcard-overlay" role="dialog" aria-label="滑走絵葉書">
     <div id="postcard-box">
       <img id="postcard-img" alt="滑走絵葉書（完走記録のポストカード画像）">
@@ -54171,6 +54419,27 @@ window.__bootWatchdog = setInterval(function () {
       <div class="res-actions">
         <a id="postcard-save" class="res-btn" download="tomamu-postcard.png">画像を保存</a>
         <button id="postcard-close" class="res-btn" type="button">閉じる</button>
+      </div>
+    </div>
+  </div>
+  <div id="shareghost-overlay" role="dialog" aria-label="挑戦状リンク">
+    <div id="shareghost-box">
+      <div class="daily-head">⚔ 挑戦状リンク</div>
+      <p id="shareghost-link-note"></p>
+      <textarea id="shareghost-link-text" readonly rows="4" aria-label="挑戦状リンク"></textarea>
+      <div class="res-actions">
+        <button id="btn-shareghost-copy" class="res-btn" type="button">コピーする</button>
+        <button id="btn-shareghost-close" class="res-btn" type="button">閉じる</button>
+      </div>
+    </div>
+  </div>
+  <div id="day-summary" role="dialog" aria-modal="false" aria-label="1日のまとめ">
+    <div class="day-summary-card">
+      <div class="day-summary-title">🗓 1日のまとめ</div>
+      <div id="day-summary-body"></div>
+      <div class="day-summary-actions">
+        <button id="btn-day-next" class="daily-btn" type="button">次の1日を始める</button>
+        <button id="btn-day-close" class="daily-btn" type="button">閉じる</button>
       </div>
     </div>
   </div>
@@ -54243,10 +54512,18 @@ window.__bootWatchdog = setInterval(function () {
   <div id="top-controls">
     <button id="btn-title" class="top-btn" title="スタート地点選択・タイトルへ戻る">タイトル</button>
     <button id="btn-cam" class="top-btn" title="視点切替 (C)">🎥 追尾</button>
+    <button id="btn-photo" class="top-btn" title="フォトモード (P)">📸 フォト</button>
+    <button id="btn-zen" class="top-btn" title="禅モード (Z) — 麓ナイト探索のみ">🌙 禅</button>
     <button id="btn-hud" class="top-btn" title="HUD表示切替 (H)">HUD</button>
     <button id="btn-audio" class="top-btn">🔇 音 OFF</button>
   </div>
   <div id="fade"></div>
+  <div id="photo-bar" role="group" aria-label="フォトモード">
+    <span id="photo-hint">ドラッグで回転 · ホイール／ピンチで距離 · ダブルクリックで背後へ</span>
+    <button id="photo-shutter" class="photo-btn" type="button">📸 撮影</button>
+    <button id="photo-reset" class="photo-btn" type="button">背後に戻す</button>
+    <button id="photo-exit" class="photo-btn" type="button">滑走に戻る</button>
+  </div>
 
 <script>
 
@@ -67091,6 +67368,11 @@ function applyGhostAppearance() {
       return;
     }
   }
+  if (activeGhostMeta && activeGhostMeta.kind === 'shareghost') {
+    ghostMaterial.color.setHex(0xff5da2);
+    ghostMaterial.emissive.setHex(0xc2187a);
+    return;
+  }
   ghostMaterial.color.setHex(0x7ce4ff);
   ghostMaterial.emissive.setHex(0x2eb6ff);
 }
@@ -67464,6 +67746,7 @@ function challengeHeadline(ch) {
 }
 function startChallenge(kind, keyOverride) {
   if (lessonModeOn) return null;
+  clearActiveDayLeg(); // v56: mutual exclusion with the one-day campaign
   const now = Date.now();
   const key = keyOverride || (kind === 'weekly' ? weeklyKeyFor(now) : dailyKeyFor(now));
   const ch = challengeFor(kind, key);
@@ -67537,6 +67820,289 @@ window.__daily = {
 };
 
 // ============================================================
+
+// ============================================================
+// v56 (BACKLOG #23): トマム1日滞在 — one-day stay campaign.
+// Four legs in fixed order (morning / noon / dusk / night),
+// each a NORMAL run under a session preset built from the
+// v41 weather and v42 time-of-day presets (this item's named
+// prerequisites). Timed legs settle through the result card
+// like the v48 challenges; the night leg is freeRoam, so it
+// completes on arrival — the same course-S crossing of the
+// drop goal the other drops finish by, checked read-only
+// beside the v55 stamp check (dayCheckNightArrival).
+// Display/session layer only: writes only its own storage
+// key, DOM, and the same preset calls the v48 arm makes.
+// Progress persists on-device and a day can be interrupted
+// and resumed (the item's premise); the campaign is NOT
+// bound to the real calendar — one "day" is one pass
+// through the four legs, and finishing increments a days
+// counter. Legs count in the normal bests/medals like any
+// run under a preset (the v48 precedent); the campaign
+// bookkeeping is separate. Arming a leg disarms any v48
+// challenge and vice versa.
+const DAY_STORAGE_KEY = 'tomamu_day_v1';
+const DAY_LEGS = [
+  { id: 'morning', label: '朝', drop: 'summit_full', weather: 'clear', tod: 'morning', timed: true },
+  { id: 'noon', label: '昼', drop: 'muhyo_60s', weather: 'clear', tod: 'day', timed: true },
+  { id: 'dusk', label: '夕', drop: 'sunset_tower', weather: 'clear', tod: 'evening', timed: true },
+  { id: 'night', label: '夜', drop: 'base_night', weather: 'clear', tod: 'night', timed: false }
+];
+let activeDayLeg = null; // DAY_LEGS index or null
+let dayPillTimer = 0;
+// Labels mirror the title weather / time-of-day buttons
+// (the preset tables themselves carry no labels).
+const DAY_WEATHER_LABELS = { clear: '晴天', snow: '降雪', blizzard: '吹雪' };
+const DAY_TOD_LABELS = { morning: '朝', day: '昼', evening: '夕方', night: 'ナイター' };
+
+function loadDayRec() {
+  const fresh = { schema: 1, legs: { morning: null, noon: null, dusk: null, night: null }, days: 0, last: null, lastKey: '' };
+  try {
+    const raw = window.localStorage.getItem(DAY_STORAGE_KEY);
+    if (!raw) return fresh;
+    const rec = JSON.parse(raw);
+    if (!rec || rec.schema !== 1 || typeof rec.legs !== 'object' || !rec.legs) return fresh;
+    for (const leg of DAY_LEGS) if (!(leg.id in rec.legs)) rec.legs[leg.id] = null;
+    if (typeof rec.days !== 'number') rec.days = 0;
+    return rec;
+  } catch (_) { return fresh; }
+}
+let dayRecCache = loadDayRec();
+function saveDayRec() {
+  try { window.localStorage.setItem(DAY_STORAGE_KEY, JSON.stringify(dayRecCache)); } catch (_) { /* storage full/blocked: campaign keeps running in-memory */ }
+}
+function dayNextIndex(rec) {
+  return DAY_LEGS.findIndex((l) => !rec.legs[l.id]);
+}
+function dayMaybeComplete(rec) {
+  if (!DAY_LEGS.every((l) => rec.legs[l.id])) return null;
+  const key = DAY_LEGS.map((l) => rec.legs[l.id].ms).join('/');
+  if (rec.lastKey === key) return rec.last;
+  let totalMs = 0, totalFalls = 0;
+  for (const l of DAY_LEGS) { totalMs += rec.legs[l.id].ms || 0; totalFalls += rec.legs[l.id].falls || 0; }
+  rec.days = (rec.days || 0) + 1;
+  rec.last = { n: rec.days, legs: JSON.parse(JSON.stringify(rec.legs)), totalMs, totalFalls };
+  rec.lastKey = key;
+  return rec.last;
+}
+function showDayPill(text, ms) {
+  const el = document.getElementById('day-pill');
+  if (!el) return;
+  el.textContent = text;
+  el.classList.add('visible');
+  if (dayPillTimer) clearTimeout(dayPillTimer);
+  dayPillTimer = setTimeout(hideDayPill, ms || 6000);
+}
+function hideDayPill() {
+  if (dayPillTimer) { clearTimeout(dayPillTimer); dayPillTimer = 0; }
+  const el = document.getElementById('day-pill');
+  if (el) el.classList.remove('visible');
+}
+function startDayLeg(idx) {
+  if (lessonModeOn) return null;
+  const leg = DAY_LEGS[idx];
+  if (!leg) return null;
+  const rec = loadDayRec();
+  if (rec.legs[leg.id]) return null; // recorded legs are not re-runnable in this day
+  clearActiveChallenge(); // mutual exclusion with the v48 challenges
+  activeDayLeg = idx;
+  setWeather(leg.weather);
+  setTimeOfDay(leg.tod);
+  updateLightingArc(_lightingState.progress);
+  selectDropPoint(leg.drop);
+  const dp = DROP_POINTS[leg.drop];
+  showDayPill('🗓 1日滞在 ' + leg.label + ' — ' + dp.label +
+    '（' + DAY_WEATHER_LABELS[leg.weather] + '／' + DAY_TOD_LABELS[leg.tod] + '）' +
+    (leg.timed ? '' : ' — 麓ゴールへの到達で記録されます'));
+  renderDayCard();
+  return { leg: leg.id, drop: leg.drop, weather: leg.weather, tod: leg.tod };
+}
+function dayStartNext() {
+  const rec = loadDayRec();
+  const idx = dayNextIndex(rec);
+  if (idx < 0) { showDaySummary(); return null; }
+  return startDayLeg(idx);
+}
+function clearActiveDayLeg() {
+  activeDayLeg = null;
+  hideDayPill();
+}
+// Timed legs settle inside showResultCard, mirroring
+// settleChallengeOnFinish's guards and quarantine.
+function settleDayCampaignOnFinish() {
+  if (activeDayLeg === null) return null;
+  if (isReplayingGhost || lessonModeOn || patrolGenParams || practiceState) return null;
+  if (!manualRun || !manualRun.finished) return null;
+  const leg = DAY_LEGS[activeDayLeg];
+  if (!leg || !leg.timed) return null;
+  if (manualRun.dropId !== leg.drop) return null;
+  const rec = loadDayRec();
+  rec.legs[leg.id] = { ms: manualRun.elapsedMs, medal: medalForTime(leg.drop, manualRun.elapsedMs), falls: manualRun.crashes || 0 };
+  activeDayLeg = null;
+  hideDayPill();
+  const summary = dayMaybeComplete(rec);
+  dayRecCache = rec;
+  saveDayRec();
+  renderDayCard();
+  return { leg: leg.id, ms: rec.legs[leg.id].ms, medal: rec.legs[leg.id].medal, complete: !!summary };
+}
+// Night leg: base_night is freeRoam (no finish event), so
+// completion is arrival — postSample.s crossing the drop
+// goal, the same rule the timed drops finish by (diagnosis:
+// goalArcS 3746.91, patrol crossing at 38.0 s, 0.9 m from
+// the goal point). Read-only w.r.t. physics: reads S, writes
+// only campaign bookkeeping + DOM.
+function dayCheckNightArrival(s) {
+  if (activeDayLeg === null) return;
+  const leg = DAY_LEGS[activeDayLeg];
+  if (!leg || leg.timed) return;
+  if (demoMode || isReplayingGhost || lessonModeOn || practiceState || patrolGenParams) return;
+  if (!manualRun.active || manualRun.finished) return;
+  if (activeDropId !== leg.drop) return;
+  if (s < getActiveDropGoalS()) return;
+  const rec = loadDayRec();
+  rec.legs[leg.id] = { ms: manualRun.elapsedMs, medal: null, falls: manualRun.crashes || 0 };
+  activeDayLeg = null;
+  hideDayPill();
+  const summary = dayMaybeComplete(rec);
+  dayRecCache = rec;
+  saveDayRec();
+  renderDayCard();
+  if (summary) showDaySummary();
+  else showDayPill('🗓 夜の到達を記録しました', 6000);
+}
+function startNextDay() {
+  const rec = loadDayRec();
+  for (const leg of DAY_LEGS) rec.legs[leg.id] = null;
+  dayRecCache = rec;
+  saveDayRec();
+  hideDaySummary();
+  renderDayCard();
+}
+function resetDayCampaign() {
+  const rec = loadDayRec();
+  for (const leg of DAY_LEGS) rec.legs[leg.id] = null;
+  activeDayLeg = null;
+  hideDayPill();
+  dayRecCache = rec;
+  saveDayRec();
+  renderDayCard();
+}
+function renderDayCard() {
+  const body = document.getElementById('day-body');
+  if (!body) return;
+  const rec = loadDayRec();
+  dayRecCache = rec;
+  const nextIdx = dayNextIndex(rec);
+  let html = '';
+  if (rec.days > 0) html += '<div class="day-leg-row">これまで ' + rec.days + ' 日完走</div>';
+  DAY_LEGS.forEach((leg, i) => {
+    const dp = DROP_POINTS[leg.drop];
+    const r = rec.legs[leg.id];
+    let status;
+    if (r) {
+      status = '<span class="day-done">✓ ' + formatRunTimeMs(r.ms) +
+        (r.medal ? ' ' + medalTierDef(r.medal).label : '') +
+        '（転倒' + (r.falls || 0) + '）</span>';
+    } else if (i === nextIdx) {
+      status = '<span class="day-next">▶ 次はこれ</span>';
+    } else {
+      status = '・ 未';
+    }
+    html += '<div class="day-leg-row">' + leg.label + ' ' + dp.label + ' — ' + status + '</div>';
+  });
+  body.innerHTML = html;
+  const startBtn = document.getElementById('btn-day-start');
+  if (startBtn) {
+    if (nextIdx < 0) {
+      startBtn.textContent = '🎉 1日コンプリート！ まとめを見る';
+    } else {
+      const leg = DAY_LEGS[nextIdx];
+      startBtn.textContent = '▶ ' + leg.label + 'の滑走を始める（' + DROP_POINTS[leg.drop].label + '）';
+    }
+  }
+  const sumBtn = document.getElementById('btn-day-summary');
+  if (sumBtn) sumBtn.style.display = rec.last ? '' : 'none';
+  const resetBtn = document.getElementById('btn-day-reset');
+  if (resetBtn) {
+    const anyDone = DAY_LEGS.some((l) => rec.legs[l.id]);
+    resetBtn.style.display = (anyDone && nextIdx >= 0) ? '' : 'none';
+    if (resetBtn.dataset.armed !== '1') resetBtn.textContent = '最初からやり直す';
+  }
+}
+function showDaySummary() {
+  const overlay = document.getElementById('day-summary');
+  const bodyEl = document.getElementById('day-summary-body');
+  if (!overlay || !bodyEl) return;
+  const rec = loadDayRec();
+  // A stored summary (rec.last) is always viewable, even
+  // after the next day has begun; otherwise fall back to
+  // the current legs when they are all recorded.
+  const sum = rec.last || null;
+  const legs = sum ? sum.legs : rec.legs;
+  if (!DAY_LEGS.every((l) => legs[l.id])) return;
+  let totalMs = 0, totalFalls = 0;
+  let html = '';
+  for (const leg of DAY_LEGS) {
+    const r = legs[leg.id];
+    totalMs += r.ms || 0; totalFalls += r.falls || 0;
+    html += '<div class="day-summary-row"><span>' + leg.label + ' ' + DROP_POINTS[leg.drop].label + '</span><span>' +
+      formatRunTimeMs(r.ms) + (leg.timed ? (r.medal ? ' ' + medalTierDef(r.medal).label : '') : '（到達）') +
+      ' ・ 転倒' + (r.falls || 0) + '</span></div>';
+  }
+  html += '<div class="day-summary-total">合計タイム ' + formatRunTimeMs(totalMs) + ' ・ 転倒合計 ' + totalFalls +
+    (sum ? ' ・ ' + sum.n + ' 日目の記録' : '') + '</div>';
+  bodyEl.innerHTML = html;
+  overlay.classList.add('visible');
+}
+function hideDaySummary() {
+  const overlay = document.getElementById('day-summary');
+  if (overlay) overlay.classList.remove('visible');
+}
+(function wireDayUi() {
+  const guard = (el) => { if (el) el.addEventListener('pointerdown', (e) => { e.stopPropagation(); }); };
+  const startBtn = document.getElementById('btn-day-start');
+  guard(startBtn);
+  if (startBtn) startBtn.addEventListener('click', () => { dayStartNext(); });
+  const sumBtn = document.getElementById('btn-day-summary');
+  guard(sumBtn);
+  if (sumBtn) sumBtn.addEventListener('click', () => { showDaySummary(); });
+  const resetBtn = document.getElementById('btn-day-reset');
+  guard(resetBtn);
+  if (resetBtn) resetBtn.addEventListener('click', () => {
+    if (resetBtn.dataset.armed === '1') {
+      delete resetBtn.dataset.armed;
+      resetDayCampaign();
+    } else {
+      resetBtn.dataset.armed = '1';
+      resetBtn.textContent = '本当に最初から？ もう一度押すとリセット';
+      setTimeout(() => { delete resetBtn.dataset.armed; renderDayCard(); }, 3000);
+    }
+  });
+  const nextBtn = document.getElementById('btn-day-next');
+  guard(nextBtn);
+  if (nextBtn) nextBtn.addEventListener('click', () => { startNextDay(); });
+  const closeBtn = document.getElementById('btn-day-close');
+  guard(closeBtn);
+  if (closeBtn) closeBtn.addEventListener('click', () => { hideDaySummary(); });
+})();
+
+// ---------- test hook (window.__daily precedent) ----------
+window.__day = {
+  legs: () => DAY_LEGS.map((l) => ({ id: l.id, drop: l.drop, weather: l.weather, tod: l.tod, timed: l.timed })),
+  rec: () => loadDayRec(),
+  active: () => activeDayLeg,
+  start: (i) => startDayLeg(i),
+  startNext: () => dayStartNext(),
+  clear: () => clearActiveDayLeg(),
+  nextDay: () => startNextDay(),
+  reset: () => resetDayCampaign(),
+  render: () => renderDayCard(),
+  summaryVisible: () => { const el = document.getElementById('day-summary'); return !!el && el.classList.contains('visible'); },
+  summaryText: () => { const el = document.getElementById('day-summary-body'); return el ? el.textContent : null; },
+  cardText: () => { const el = document.getElementById('day-body'); return el ? el.textContent : null; }
+};
+
 // v49 (BACKLOG #19): 区間練習 — section practice on summit_full.
 // The five sections are exactly the v45 split segments (the same
 // section vocabulary the split toasts, the result card's section
@@ -68220,7 +68786,293 @@ function setReplayCamMode(mode) {
   return true;
 }
 
+
+// ============================================================
+// v57 (BACKLOG #27): lift / gondola sightseeing & afterglow.
+// Ride any of the 6 lifts up its own cable and just look.
+// Entry: the title-card list (any lift) or the result card's
+// afterglow button (the Unkai Gondola, with the finished
+// run's summary riding along in the tour HUD). Display layer
+// only: the tour is a camera branch inside
+// updateCameraAndSkis; the simulation keeps stepping
+// untouched underneath (the demo skis on, the lifts keep
+// turning), no run state, record or storage is written, and
+// the ride can be paused, sped up, skipped to the top or
+// exited at any moment (the item's premise). The camera path
+// is the lift's own UP cable polyline from
+// builtLiftsTelemetry, at seat-eye height, dodged toward the
+// line centre by the per-type amount the v57 probe measured
+// against terrain, tower poles and passing chairs/cabins
+// (reports/v57-diagnosis/probe.json).
+// ============================================================
+const TOUR_PARAMS = {
+  gondola: { dodge: 1.6, hang: 3.1, speed: 5.0 },
+  quad:    { dodge: 1.5, hang: 1.8, speed: 5.0 },
+  pair:    { dodge: 1.0, hang: 1.8, speed: 2.5 }
+};
+const TOUR_TRIM_M = 12;        // stay out of the station houses
+const TOUR_LOOK_AHEAD_M = 30;
+const TOUR_LOOK_SIDE_M = 13;   // gaze bias toward the resort basin
+const TOUR_FOV = 55;
+const tourState = {
+  active: false, lift: null, curve: null, length: 0,
+  perpX: 0, perpZ: 0, dodge: 0, hang: 0, liftSpeed: 0,
+  dist: 0, endDist: 0, speedMul: 1, playing: false,
+  arrived: false, fromResult: false, wasMapOpen: false,
+  elapsed: 0, snap: false, goalX: 0, goalZ: 0, altY: 0
+};
+const _tourPos = new THREE.Vector3();
+const _tourLook = new THREE.Vector3();
+const _tourPt = new THREE.Vector3();
+const _tourTan = new THREE.Vector3();
+
+function tourParamFor(type) { return TOUR_PARAMS[type] || TOUR_PARAMS.quad; }
+
+function buildTourRide(t) {
+  const curve = new THREE.CatmullRomCurve3(t.cablePts.map((p) => new THREE.Vector3(p.x, p.y, p.z)));
+  const dx = t.top.x - t.base.x, dz = t.top.z - t.base.z;
+  const hl = Math.hypot(dx, dz) || 1;
+  return { curve, length: curve.getLength(), perpX: -dz / hl, perpZ: dx / hl };
+}
+
+// Camera seat position + gaze for a ride distance. The seat
+// hangs below the up cable, dodged toward the line centre;
+// the gaze runs 30 m ahead and leans toward the resort basin
+// (the goal point) by the perpendicular component of the
+// goal direction, so the course and the resort stay in frame
+// instead of the empty back slope.
+function tourPointAt(dist, outPos, outLook) {
+  const L = tourState.length;
+  const u = clamp(dist / L, 0, 1);
+  const p = tourState.curve.getPointAt(u, _tourPt);
+  const cx = p.x - tourState.perpX * tourState.dodge;
+  const cz = p.z - tourState.perpZ * tourState.dodge;
+  const cy = Math.max(p.y - tourState.hang, terrainMeshHeightAt(cx, cz) + 1.2);
+  outPos.set(cx, cy, cz);
+  const ahead = tourState.curve.getPointAt(clamp((dist + TOUR_LOOK_AHEAD_M) / L, 0, 1), _tourPt);
+  const ax = ahead.x - tourState.perpX * tourState.dodge;
+  const ay = ahead.y - tourState.hang - 2.0;
+  const az = ahead.z - tourState.perpZ * tourState.dodge;
+  const tan = tourState.curve.getTangentAt(u, _tourTan);
+  tan.y = 0;
+  const tl = Math.hypot(tan.x, tan.z) || 1;
+  tan.x /= tl; tan.z /= tl;
+  const gx = tourState.goalX - cx, gz = tourState.goalZ - cz;
+  const along = gx * tan.x + gz * tan.z;
+  let sx = gx - along * tan.x, sz = gz - along * tan.z;
+  const sl = Math.hypot(sx, sz);
+  if (sl > 1e-6) { sx = sx / sl * TOUR_LOOK_SIDE_M; sz = sz / sl * TOUR_LOOK_SIDE_M; }
+  else { sx = 0; sz = 0; }
+  outLook.set(ax + sx, ay, az + sz);
+}
+
+function fmtTourTime(sec) {
+  const m = Math.floor(sec / 60);
+  const s = Math.floor(sec % 60);
+  return m + ':' + String(s).padStart(2, '0');
+}
+
+function syncTourHud() {
+  const t = tourState.lift;
+  const titleEl = document.getElementById('tour-title');
+  if (titleEl && t) titleEl.textContent = '🚡 ' + t.name + (tourState.arrived ? ' — 山頂に到着' : ' 乗車中');
+  const playEl = document.getElementById('tour-play');
+  if (playEl) playEl.textContent = tourState.arrived ? '▶ もう一度乗る' : (tourState.playing ? '⏸ 一時停止' : '▶ 再開');
+  const spdEl = document.getElementById('tour-speed');
+  if (spdEl) spdEl.textContent = tourState.speedMul + '×';
+  const altEl = document.getElementById('tour-alt');
+  if (altEl) altEl.textContent = '標高 ' + Math.round(tourState.altY) + ' m';
+  const progEl = document.getElementById('tour-prog');
+  if (progEl) progEl.textContent = Math.round(tourState.dist) + ' / ' + Math.round(tourState.length) + ' m ・ ' + fmtTourTime(tourState.elapsed);
+}
+
+function canEnterTour() {
+  return !tourState.active && !replayState.active && !photoState.active && !zenState.active
+    && !lessonModeOn
+    && (demoMode || (manualRun.finished && !manualRun.active));
+}
+
+function enterTour(liftId, fromResult) {
+  if (!canEnterTour()) return false;
+  // The title attract arms the 4.2 s gondola intro at boot;
+  // a ride request cancels it (the game's own skip) instead
+  // of being refused by it.
+  skipGondolaIntro();
+  const t = builtLiftsTelemetry.find((x) => x.id === liftId);
+  if (!t || !Array.isArray(t.cablePts) || t.cablePts.length < 2) return false;
+  const ride = buildTourRide(t);
+  const prm = tourParamFor(t.type);
+  tourState.lift = t;
+  tourState.curve = ride.curve;
+  tourState.length = ride.length;
+  tourState.perpX = ride.perpX;
+  tourState.perpZ = ride.perpZ;
+  tourState.dodge = prm.dodge;
+  tourState.hang = prm.hang;
+  tourState.liftSpeed = prm.speed;
+  tourState.dist = TOUR_TRIM_M;
+  tourState.endDist = Math.max(TOUR_TRIM_M + 1, ride.length - TOUR_TRIM_M);
+  tourState.speedMul = 1;
+  tourState.playing = true;
+  tourState.arrived = false;
+  tourState.elapsed = 0;
+  tourState.snap = true;
+  tourState.fromResult = !!fromResult;
+  const gp = sampleCourseAtS(goalArcS);
+  tourState.goalX = gp.x;
+  tourState.goalZ = gp.z;
+  const sumEl = document.getElementById('tour-summary');
+  if (fromResult) {
+    const card = document.getElementById('result-card');
+    tourState.wasMapOpen = !!(card && card.classList.contains('map-open'));
+    if (card) card.classList.remove('visible');
+    const rt = document.getElementById('res-time');
+    const rm = document.getElementById('res-medal');
+    const dp = getActiveDrop();
+    if (sumEl) sumEl.textContent = '⛷ ' + (dp ? dp.label : '') + ' ' + (rt ? rt.textContent : '')
+      + (rm && rm.textContent ? ' ・ ' + rm.textContent : '');
+  } else {
+    tourState.wasMapOpen = false;
+    if (sumEl) sumEl.textContent = '';
+    dismissTitleOverlay();
+  }
+  tourState.active = true;
+  document.body.classList.add('tour-on');
+  tourPointAt(tourState.dist, _tourPos, _tourLook);
+  tourState.altY = _tourPos.y;
+  syncTourHud();
+  return true;
+}
+
+function exitTour() {
+  if (!tourState.active) return false;
+  tourState.active = false;
+  tourState.playing = false;
+  document.body.classList.remove('tour-on');
+  if (tourState.fromResult) {
+    const card = document.getElementById('result-card');
+    if (card) {
+      card.classList.add('visible');
+      if (tourState.wasMapOpen) {
+        card.classList.add('map-open');
+        drawLineMap();
+      }
+    }
+  } else {
+    titleDismissed = false;
+    if (typeof elTitle !== 'undefined' && elTitle) {
+      elTitle.style.opacity = '1';
+      elTitle.style.display = 'block';
+    }
+    syncKeyVisual();
+  }
+  tourState.fromResult = false;
+  tourState.wasMapOpen = false;
+  return true;
+}
+
+function toggleTourPlay() {
+  if (!tourState.active) return false;
+  if (tourState.arrived) {
+    tourState.dist = TOUR_TRIM_M;
+    tourState.arrived = false;
+    tourState.elapsed = 0;
+    tourState.playing = true;
+    tourState.snap = true;
+  } else {
+    tourState.playing = !tourState.playing;
+  }
+  syncTourHud();
+  return true;
+}
+
+function cycleTourSpeed() {
+  if (!tourState.active) return false;
+  tourState.speedMul = tourState.speedMul >= 4 ? 1 : tourState.speedMul * 2;
+  syncTourHud();
+  return true;
+}
+
+function tourSkipToTop() {
+  if (!tourState.active) return false;
+  tourState.dist = tourState.endDist;
+  tourState.arrived = true;
+  tourState.playing = false;
+  syncTourHud();
+  return true;
+}
+
+function renderTourCard() {
+  const list = document.getElementById('tour-list');
+  if (!list) return;
+  list.innerHTML = '';
+  for (const t of builtLiftsTelemetry) {
+    if (!t || !Array.isArray(t.cablePts) || t.cablePts.length < 2) continue;
+    const prm = tourParamFor(t.type);
+    const approxLen = t.len3D || t.officialLen || 0;
+    const mins = Math.max(1, Math.round((approxLen - TOUR_TRIM_M * 2) / prm.speed / 60));
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'tour-btn';
+    btn.textContent = '🚡 ' + t.name + '（' + t.officialLen + 'm ・ 約' + mins + '分）';
+    btn.addEventListener('pointerdown', (e) => { e.stopPropagation(); });
+    btn.addEventListener('click', (e) => { e.stopPropagation(); enterTour(t.id, false); });
+    list.appendChild(btn);
+  }
+}
+
+{
+  const btn = document.getElementById('btn-tour');
+  if (btn) {
+    btn.addEventListener('pointerdown', (e) => { e.stopPropagation(); });
+    btn.addEventListener('click', (e) => { e.stopPropagation(); enterTour('unkai_gondola', true); });
+  }
+  const playBtn = document.getElementById('tour-play');
+  if (playBtn) playBtn.addEventListener('click', () => { toggleTourPlay(); });
+  const spdBtn = document.getElementById('tour-speed');
+  if (spdBtn) spdBtn.addEventListener('click', () => { cycleTourSpeed(); });
+  const skipBtn = document.getElementById('tour-skip');
+  if (skipBtn) skipBtn.addEventListener('click', () => { tourSkipToTop(); });
+  const exitBtn = document.getElementById('tour-exit');
+  if (exitBtn) exitBtn.addEventListener('click', () => { exitTour(); });
+}
+
+// ---- test hook (window.__replay / __photo precedent) ----
+window.__tour = {
+  active: () => tourState.active,
+  liftId: () => (tourState.lift ? tourState.lift.id : null),
+  dist: () => tourState.dist,
+  length: () => tourState.length,
+  endDist: () => tourState.endDist,
+  arrived: () => tourState.arrived,
+  playing: () => tourState.playing,
+  fromResult: () => tourState.fromResult,
+  speedMul: () => tourState.speedMul,
+  altY: () => tourState.altY,
+  list: () => builtLiftsTelemetry.map((t) => t.id),
+  camPos: () => ({ x: camera.position.x, y: camera.position.y, z: camera.position.z }),
+  expectPos: () => {
+    const v = new THREE.Vector3(); const w = new THREE.Vector3();
+    tourPointAt(tourState.dist, v, w);
+    return { x: v.x, y: v.y, z: v.z };
+  },
+  start: (id, fromResult) => enterTour(id, !!fromResult),
+  exit: () => exitTour(),
+  seek: (d) => {
+    if (!tourState.active) return false;
+    tourState.dist = clamp(Number(d) || 0, TOUR_TRIM_M, tourState.endDist);
+    tourState.arrived = tourState.dist >= tourState.endDist;
+    if (tourState.arrived) tourState.playing = false;
+    syncTourHud();
+    return true;
+  },
+  skipToTop: () => tourSkipToTop(),
+  togglePlay: () => toggleTourPlay(),
+  cycleSpeed: () => cycleTourSpeed()
+};
+
 function startReplay() {
+  if (tourState.active) return false;
   const samps = runRecorder.samples;
   if (!Array.isArray(samps) || samps.length < 2) return false;
   if (!replayGroup) buildReplayFigure();
@@ -68324,6 +69176,405 @@ function exitReplay(restoreCard) {
 }
 
 // ---------- test hook (window.__linemap precedent) ----------
+// ============================================================
+// v54 (BACKLOG #21 remainder): in-run free photo mode. During
+// a live manual run the player can freeze the run, hide every
+// HUD element, orbit a free camera around the skier and save
+// the clean frame as a PNG.
+//
+// Why a pause cannot perturb the run (probe-verified on v53,
+// reports/v54-diagnosis/): the simulation advances ONLY in
+// fixed steps from animate()'s accumulator, inputs are
+// sampled inside each step, and the rendered camera is
+// applied inside the step. Photo mode (a) stops the
+// accumulation in animate (see the photo branch there),
+// (b) never calls stepSimulation, (c) writes its own camera
+// straight to `camera`, and (d) restores the exact
+// snapshotted camera (position/quaternion/fov) on exit, so
+// the first resumed frame is the frame the player paused on.
+// Entering resets the live input state with the window-blur
+// idiom, so nothing held or dragged leaks into the first
+// resumed step.
+//
+// Scope: main-mode manual runs and section practice (both
+// flow through manualRun). DEMO, ghost replays, the 3D
+// replay, finished runs and lesson-mode runs are refused
+// (the lesson layer owns its run flow; see build_v54.py).
+// ============================================================
+const photoState = {
+  active: false,
+  yaw: 0, pitch: 0.30, dist: 8,
+  fov: 58,
+  camPos: new THREE.Vector3(),
+  camQuat: new THREE.Quaternion(),
+  frames: 0,
+  shots: 0,
+  lastShot: null
+};
+const PHOTO_PITCH_MIN = -0.05, PHOTO_PITCH_MAX = 1.30;
+const PHOTO_DIST_MIN = 3, PHOTO_DIST_MAX = 90;
+
+function canEnterPhoto() {
+  return !photoState.active && !demoMode && !replayState.active && !isReplayingGhost
+    && !zenState.active && !lessonModeOn && manualRun.active && !manualRun.finished
+    && skier.phase !== 'finished' && introDiveTimer <= 0;
+}
+
+function resetPhotoOrbit() {
+  photoState.yaw = skier.heading + Math.PI;
+  photoState.pitch = 0.30;
+  photoState.dist = 8;
+}
+
+function enterPhotoMode() {
+  if (!canEnterPhoto()) return false;
+  photoState.camPos.copy(camera.position);
+  photoState.camQuat.copy(camera.quaternion);
+  photoState.fov = camera.fov;
+  resetPhotoOrbit();
+  // Input reset, mirroring the window-blur handler exactly.
+  keys.clear();
+  pointerActive = false; pointerSteer = 0; steerPointerId = null; steerStartX = 0;
+  touchAccelIds.clear(); touchBrakeIds.clear();
+  touchAccelHeld = false; touchBrakeHeld = false;
+  const aBtn = document.getElementById('touch-accel');
+  const bBtn = document.getElementById('touch-brake');
+  if (aBtn) aBtn.classList.remove('active');
+  if (bBtn) bBtn.classList.remove('active');
+  photoState.active = true;
+  document.body.classList.add('photo-on');
+  applyPhotoCamera();
+  return true;
+}
+
+function exitPhotoMode() {
+  if (!photoState.active) return false;
+  photoState.active = false;
+  document.body.classList.remove('photo-on');
+  photoOrbitPointers.clear();
+  photoPinchDist = 0;
+  camera.position.copy(photoState.camPos);
+  camera.quaternion.copy(photoState.camQuat);
+  camera.fov = photoState.fov;
+  camera.updateProjectionMatrix();
+  return true;
+}
+
+function applyPhotoCamera() {
+  const ps = photoState;
+  const cp = Math.cos(ps.pitch);
+  let cx = skier.x + Math.sin(ps.yaw) * cp * ps.dist;
+  let cz = skier.z + Math.cos(ps.yaw) * cp * ps.dist;
+  const pushed = pushPointOutOfBuildings(cx, cz, 1.45);
+  cx = pushed[0]; cz = pushed[1];
+  const cy = Math.max(
+    skier.y + 1.2 + Math.sin(ps.pitch) * ps.dist,
+    terrainMeshHeightAt(cx, cz) + 0.5
+  );
+  camera.position.set(cx, cy, cz);
+  camera.lookAt(skier.x, skier.y + 1.2, skier.z);
+  if (camera.fov !== ps.fov) { camera.fov = ps.fov; camera.updateProjectionMatrix(); }
+}
+
+function capturePhoto() {
+  if (!photoState.active) return null;
+  applyPhotoCamera();
+  renderFrame();
+  const src = renderer.domElement;
+  const cv = document.createElement('canvas');
+  cv.width = src.width; cv.height = src.height;
+  cv.getContext('2d').drawImage(src, 0, 0);
+  const url = cv.toDataURL('image/png');
+  photoState.shots++;
+  photoState.lastShot = { len: url.length, w: cv.width, h: cv.height };
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `tomamu-photo-${new Date().toISOString().slice(0, 10)}-t${simTime.toFixed(1)}.png`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  return url;
+}
+
+// ---- orbit input (pointer drag / wheel / pinch) ----
+const photoOrbitPointers = new Map();
+let photoPinchDist = 0;
+function photoOrbitTargetOk(e) {
+  return !(e.target && e.target.closest && e.target.closest('#photo-bar, #top-controls, #touch-controls, #result-card, #debug-overlay, #loading-overlay, .drop-btn, .kv-btn, #lesson-panel, #lesson-debrief, #lesson-history, #lesson-hud, #mode-segment'));
+}
+window.addEventListener('pointerdown', (e) => {
+  if (!photoState.active || !photoOrbitTargetOk(e)) return;
+  photoOrbitPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (photoOrbitPointers.size === 2) {
+    const pq = [...photoOrbitPointers.values()];
+    photoPinchDist = Math.hypot(pq[0].x - pq[1].x, pq[0].y - pq[1].y);
+  }
+});
+window.addEventListener('pointermove', (e) => {
+  if (!photoState.active || !photoOrbitPointers.has(e.pointerId)) return;
+  const prev = photoOrbitPointers.get(e.pointerId);
+  const dx = e.clientX - prev.x, dy = e.clientY - prev.y;
+  photoOrbitPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (photoOrbitPointers.size === 2) {
+    const pq = [...photoOrbitPointers.values()];
+    const d = Math.hypot(pq[0].x - pq[1].x, pq[0].y - pq[1].y);
+    if (photoPinchDist > 0 && d > 0) {
+      photoState.dist = clamp(photoState.dist * (photoPinchDist / d), PHOTO_DIST_MIN, PHOTO_DIST_MAX);
+    }
+    photoPinchDist = d;
+    return;
+  }
+  photoState.yaw -= dx * 0.0052;
+  photoState.pitch = clamp(photoState.pitch + dy * 0.0052, PHOTO_PITCH_MIN, PHOTO_PITCH_MAX);
+});
+const photoOrbitRelease = (e) => {
+  photoOrbitPointers.delete(e.pointerId);
+  if (photoOrbitPointers.size < 2) photoPinchDist = 0;
+};
+window.addEventListener('pointerup', photoOrbitRelease);
+window.addEventListener('pointercancel', photoOrbitRelease);
+window.addEventListener('wheel', (e) => {
+  if (!photoState.active || !photoOrbitTargetOk(e)) return;
+  photoState.dist = clamp(photoState.dist * Math.exp(e.deltaY * 0.0011), PHOTO_DIST_MIN, PHOTO_DIST_MAX);
+}, { passive: true });
+window.addEventListener('dblclick', (e) => {
+  if (!photoState.active || !photoOrbitTargetOk(e)) return;
+  resetPhotoOrbit();
+});
+
+// ---- buttons ----
+const btnPhotoEl = document.getElementById('btn-photo');
+if (btnPhotoEl) btnPhotoEl.addEventListener('click', (e) => { e.stopPropagation(); enterPhotoMode(); });
+const btnPhotoShutterEl = document.getElementById('photo-shutter');
+if (btnPhotoShutterEl) btnPhotoShutterEl.addEventListener('click', (e) => { e.stopPropagation(); capturePhoto(); });
+const btnPhotoResetEl = document.getElementById('photo-reset');
+if (btnPhotoResetEl) btnPhotoResetEl.addEventListener('click', (e) => { e.stopPropagation(); if (photoState.active) resetPhotoOrbit(); });
+const btnPhotoExitEl = document.getElementById('photo-exit');
+if (btnPhotoExitEl) btnPhotoExitEl.addEventListener('click', (e) => { e.stopPropagation(); exitPhotoMode(); });
+
+// ---------- test hook (window.__replay / __postcard precedent) ----------
+window.__photo = {
+  state: () => ({
+    active: photoState.active,
+    yaw: Number(photoState.yaw.toFixed(4)), pitch: Number(photoState.pitch.toFixed(4)),
+    dist: Number(photoState.dist.toFixed(2)), fov: photoState.fov,
+    frames: photoState.frames, shots: photoState.shots,
+    lastShot: photoState.lastShot
+  }),
+  canEnter: () => canEnterPhoto(),
+  enter: () => enterPhotoMode(),
+  exit: () => exitPhotoMode(),
+  orbit: (dYaw, dPitch, distMul) => {
+    if (!photoState.active) return false;
+    photoState.yaw += Number(dYaw) || 0;
+    photoState.pitch = clamp(photoState.pitch + (Number(dPitch) || 0), PHOTO_PITCH_MIN, PHOTO_PITCH_MAX);
+    if (distMul) photoState.dist = clamp(photoState.dist * distMul, PHOTO_DIST_MIN, PHOTO_DIST_MAX);
+    applyPhotoCamera();
+    return true;
+  },
+  apply: () => { if (photoState.active) applyPhotoCamera(); },
+  shutter: () => capturePhoto(),
+  camPos: () => [camera.position.x, camera.position.y, camera.position.z],
+  camQuat: () => [camera.quaternion.x, camera.quaternion.y, camera.quaternion.z, camera.quaternion.w],
+  terrainAtCam: () => Number(terrainMeshHeightAt(camera.position.x, camera.position.z).toFixed(2))
+};
+
+
+// ---------- v55 (BACKLOG #22): night stamp rally + zen mode ----------
+// Checkpoints are derived from the world's real geometry:
+// building OBBs registered in worldColliders.buildings (centre
+// + half-diagonal) and DATA.iceVillage via normToWorld.
+// Trigger radius = footprint half-diagonal + a plaza margin,
+// because the skier is pushed out of the OBB and can only
+// arrive at its edge. Hotaru Street is a row of cabins under
+// one label, so its trigger is the min distance over cabins.
+const NIGHT_STORAGE_KEY = 'tomamu_night_v1';
+const NIGHT_POI_DEFS = [
+  { id: 'gondola_base', name: '雲海ゴンドラ麓駅', line: '雲海テラス行きゴンドラの麓駅。夜の散策はここから', from: 'building', label: 'リゾートセンター', margin: 29 },
+  { id: 'chapel', name: '水の教会', line: '安藤忠雄の教会。水盤の上に十字架が立つ', from: 'building', label: '水の教会', margin: 26 },
+  { id: 'ice_village', name: 'アイスビレッジ', line: '冬の夜に現れる氷の街。ドームが青白く光る', from: 'data', key: 'iceVillage', radius: 60 },
+  { id: 'tower', name: 'ザ・タワー', line: '高さ121m・36階建てのツインタワー（緑とグレーの2棟）', from: 'building', label: 'ザ・タワー', margin: 24 },
+  { id: 'hotaru', name: 'ホタルストリート', line: '全長約250mの木製デッキの街。スキーのまま入れる店が並ぶ', from: 'buildingMulti', label: 'ホタルストリート', radius: 30 },
+  { id: 'risonare', name: 'リゾナーレトマム', line: '高さ112.5m、オールスイートのツインタワー', from: 'building', label: 'リゾナーレトマム', margin: 24 }
+];
+const nightState = { pois: null, rec: null, pillTimer: 0 };
+const zenState = { active: false, chipTimer: 0 };
+const elNightPill = document.getElementById('night-pill');
+const elZenChip = document.getElementById('zen-chip');
+const elNightRally = document.getElementById('night-rally');
+
+function nightPois() {
+  if (nightState.pois) return nightState.pois;
+  const out = [];
+  for (const def of NIGHT_POI_DEFS) {
+    if (def.from === 'building') {
+      const b = worldColliders.buildings.find((x) => x.label === def.label);
+      if (!b) continue;
+      out.push({ id: def.id, name: def.name, line: def.line, pts: [[b.cx, b.cz]], radius: Math.hypot(b.hx, b.hz) + def.margin });
+    } else if (def.from === 'buildingMulti') {
+      const bs = worldColliders.buildings.filter((x) => x.label === def.label);
+      if (!bs.length) continue;
+      out.push({ id: def.id, name: def.name, line: def.line, pts: bs.map((b) => [b.cx, b.cz]), radius: def.radius });
+    } else if (def.from === 'data') {
+      const w = normToWorld(DATA[def.key][0], DATA[def.key][1]);
+      out.push({ id: def.id, name: def.name, line: def.line, pts: [[w[0], w[1]]], radius: def.radius });
+    }
+  }
+  // Cache only a COMPLETE resolution: the boot-time render
+  // runs before the world builders register their OBBs, so a
+  // partial list must stay uncached and re-derive later.
+  if (out.length === NIGHT_POI_DEFS.length) nightState.pois = out;
+  return out;
+}
+
+function loadNightRec() {
+  if (nightState.rec) return nightState.rec;
+  let rec = { stamps: {}, celebrated: false };
+  try {
+    const raw = localStorage.getItem(NIGHT_STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === 'object' && parsed.stamps && typeof parsed.stamps === 'object') {
+        rec = { stamps: parsed.stamps, celebrated: !!parsed.celebrated };
+      }
+    }
+  } catch (_) { /* storage unavailable: session-only stamps */ }
+  nightState.rec = rec;
+  return rec;
+}
+function saveNightRec() {
+  try { localStorage.setItem(NIGHT_STORAGE_KEY, JSON.stringify(loadNightRec())); } catch (_) { /* ignore */ }
+}
+
+function showNightPill(html, ms) {
+  if (!elNightPill) return;
+  elNightPill.innerHTML = html;
+  elNightPill.classList.add('visible');
+  if (nightState.pillTimer) clearTimeout(nightState.pillTimer);
+  nightState.pillTimer = setTimeout(() => { elNightPill.classList.remove('visible'); nightState.pillTimer = 0; }, ms || 6000);
+}
+function hideNightPill() {
+  if (nightState.pillTimer) { clearTimeout(nightState.pillTimer); nightState.pillTimer = 0; }
+  if (elNightPill) elNightPill.classList.remove('visible');
+}
+
+// Read-only w.r.t. physics: reads skier position, writes only
+// night bookkeeping + DOM. Self-guards to freeRoam manual runs.
+function nightCheckStamps() {
+  if (demoMode || isReplayingGhost || lessonModeOn) return;
+  const dp = getActiveDrop();
+  if (!dp || !dp.freeRoam) return;
+  if (!manualRun.active || manualRun.finished) return;
+  const pois = nightPois();
+  if (!pois.length) return;
+  const rec = loadNightRec();
+  for (const poi of pois) {
+    if (rec.stamps[poi.id]) continue;
+    let best = Infinity;
+    for (const p of poi.pts) {
+      const d = Math.hypot(skier.x - p[0], skier.z - p[1]);
+      if (d < best) best = d;
+    }
+    if (best > poi.radius) continue;
+    rec.stamps[poi.id] = Date.now();
+    const count = Object.keys(rec.stamps).filter((k) => pois.some((p) => p.id === k)).length;
+    const complete = count >= pois.length && !rec.celebrated;
+    if (complete) rec.celebrated = true;
+    saveNightRec();
+    if (!zenState.active) {
+      if (complete) {
+        showNightPill('<span class="np-name">🌙 ' + poi.name + '</span> — ' + poi.line +
+          '<br><span class="np-count">夜景スタンプ ' + count + '/' + pois.length +
+          ' — 麓の名所をすべて巡りました。静かな夜を、ありがとうございました</span>', 9000);
+      } else {
+        showNightPill('<span class="np-name">🌙 ' + poi.name + '</span> — ' + poi.line +
+          '<br><span class="np-count">夜景スタンプ ' + count + '/' + pois.length + '</span>', 6000);
+      }
+    }
+    renderNightRally();
+  }
+}
+
+function renderNightRally() {
+  if (!elNightRally) return;
+  const pois = nightPois();
+  const rec = loadNightRec();
+  const count = pois.filter((p) => rec.stamps[p.id]).length;
+  let html = '<div class="nr-head">🌙 夜景スタンプ ' + count + '/' + pois.length + '（麓ナイト探索）</div>';
+  for (const poi of pois) {
+    if (rec.stamps[poi.id]) {
+      html += '<div class="nr-row"><span class="nr-got">✓</span> ' + poi.name + ' — ' + poi.line + '</div>';
+    } else {
+      html += '<div class="nr-row"><span class="nr-yet">・ ' + poi.name + '</span></div>';
+    }
+  }
+  html += '<div class="nr-hint">名所に近づくと静かにスタンプが押されます。滑走中は Z キー／🌙 禅ボタンで禅モード（時計もUIもなし）</div>';
+  elNightRally.innerHTML = html;
+}
+
+// ---------- zen mode (base_night manual runs only) ----------
+function canEnterZen() {
+  if (zenState.active || photoState.active || demoMode || replayState.active || isReplayingGhost) return false;
+  if (lessonModeOn || practiceState) return false;
+  if (!manualRun.active || manualRun.finished) return false;
+  const dp = getActiveDrop();
+  if (!dp || !dp.freeRoam) return false;
+  return introDiveTimer <= 0;
+}
+function enterZenMode() {
+  if (!canEnterZen()) return false;
+  zenState.active = true;
+  document.body.classList.add('zen-on');
+  hideNightPill();
+  hideZenChip();
+  return true;
+}
+function exitZenMode() {
+  if (!zenState.active) return false;
+  zenState.active = false;
+  document.body.classList.remove('zen-on');
+  hideZenChip();
+  return true;
+}
+function showZenChip() {
+  if (!elZenChip) return;
+  elZenChip.classList.add('visible');
+  if (zenState.chipTimer) clearTimeout(zenState.chipTimer);
+  zenState.chipTimer = setTimeout(() => hideZenChip(), 3500);
+}
+function hideZenChip() {
+  if (zenState.chipTimer) { clearTimeout(zenState.chipTimer); zenState.chipTimer = 0; }
+  if (elZenChip) elZenChip.classList.remove('visible');
+}
+if (elZenChip) elZenChip.addEventListener('click', () => { exitZenMode(); });
+const elBtnZen = document.getElementById('btn-zen');
+if (elBtnZen) elBtnZen.addEventListener('click', () => { if (!enterZenMode()) exitZenMode(); });
+window.addEventListener('pointerdown', (e) => {
+  if (!zenState.active) return;
+  if (e.target === elZenChip) return;
+  showZenChip();
+}, true);
+
+window.__night = {
+  pois: () => nightPois().map((p) => ({ id: p.id, name: p.name, pts: p.pts, radius: Number(p.radius.toFixed(1)) })),
+  rec: () => JSON.parse(JSON.stringify(loadNightRec())),
+  checkNow: () => nightCheckStamps(),
+  pillVisible: () => !!(elNightPill && elNightPill.classList.contains('visible')),
+  pillText: () => (elNightPill ? elNightPill.textContent : ''),
+  showPillFor: (id) => {
+    const poi = nightPois().find((p) => p.id === id);
+    if (poi) showNightPill('<span class="np-name">🌙 ' + poi.name + '</span> — ' + poi.line, 60000);
+  },
+  zen: {
+    active: () => zenState.active,
+    canEnter: () => canEnterZen(),
+    enter: () => enterZenMode(),
+    exit: () => exitZenMode(),
+    chipVisible: () => !!(elZenChip && elZenChip.classList.contains('visible'))
+  },
+  rallyText: () => (elNightRally ? elNightRally.textContent : '')
+};
+
 window.__replay = {
   state: () => ({
     active: replayState.active, playing: replayState.playing,
@@ -68709,6 +69960,32 @@ function showResultCard() {
       elChallenge.classList.remove('achieved');
     }
   }
+  const elShareGhost = document.getElementById('res-shareghost');
+  if (elShareGhost) {
+    const sgVerdict = settleShareGhostOnFinish();
+    if (sgVerdict) {
+      elShareGhost.textContent = sgVerdict.text;
+      elShareGhost.classList.add('visible');
+      elShareGhost.classList.toggle('achieved', !!sgVerdict.won);
+    } else {
+      elShareGhost.classList.remove('visible');
+      elShareGhost.classList.remove('achieved');
+    }
+  }
+  const dayVerdict = settleDayCampaignOnFinish();
+  const elDay = document.getElementById('res-day');
+  if (elDay) {
+    if (dayVerdict) {
+      const legDef = DAY_LEGS.find((l) => l.id === dayVerdict.leg);
+      elDay.textContent = '🗓 1日滞在 ' + (legDef ? legDef.label : '') + ' を記録 — ' + formatRunTimeMs(dayVerdict.ms) +
+        (dayVerdict.medal ? '（' + medalTierDef(dayVerdict.medal).label + '）' : '') +
+        (dayVerdict.complete ? ' — 1日コンプリート！タイトルでまとめが見られます' : '。タイトルの「トマム1日滞在」から次へ進めます');
+      elDay.classList.add('visible');
+    } else {
+      elDay.textContent = '';
+      elDay.classList.remove('visible');
+    }
+  }
   const elMedal = document.getElementById('res-medal');
   const elNext = document.getElementById('res-next');
   if (elMedal && elNext) {
@@ -68749,6 +70026,8 @@ function showResultCard() {
   }
   const elPostcardBtn = document.getElementById('btn-postcard');
   if (elPostcardBtn) elPostcardBtn.style.display = isReplayingGhost ? 'none' : '';
+  const elShareGhostBtn = document.getElementById('btn-shareghost');
+  if (elShareGhostBtn) elShareGhostBtn.style.display = (isReplayingGhost || lessonModeOn || practiceState || !manualRun.finished || runRecorder.samples.length < 2 || getActiveDrop().freeRoam) ? 'none' : '';
   if (!isCleanMode && !isReplayingGhost) card.classList.add('visible');
 }
 
@@ -68811,9 +70090,17 @@ function startManualRunTelemetry() {
   runRecorder.reset();
   activeBestRun = isReplayingGhost ? null : loadBestRun(activeDropId);
   prevBestBeforeFinish = activeBestRun;
+  sgActive = null;
   if (isReplayingGhost || patrolGenParams || practiceState) {
     activeGhostRun = null;
     activeGhostMeta = null;
+  } else if (!lessonModeOn && sgArm && sgArm.dropId === activeDropId) {
+    // v58: an armed challenge link takes the comparison-ghost slot
+    // for this run only. pickGhostForRun itself is untouched.
+    activeGhostRun = sgArm.run;
+    activeGhostMeta = { kind: 'shareghost', label: `挑戦状ゴースト ${formatRunTimeMs(sgArm.run.finishTimeMs)}` };
+    sgActive = sgArm;
+    sgArm = null;
   } else {
     const pick = pickGhostForRun(activeDropId);
     activeGhostRun = pick.run;
@@ -68876,6 +70163,7 @@ function enterManualMode() {
 }
 
 function restartManualRun() {
+  exitZenMode();
   dismissTitleOverlay();
   skipGondolaIntro();
   hidePracticeCard();
@@ -68901,6 +70189,7 @@ function selectDropPoint(dropId) {
 }
 
 function returnToTitle() {
+  exitZenMode();
   skipGondolaIntro();
   activeDropId = 'summit_full';
   syncDropButtonsUI();
@@ -68919,8 +70208,11 @@ function returnToTitle() {
   updateLightingArc(0);
   titleDismissed = false;
   clearActiveChallenge();
+  clearActiveDayLeg();
   renderPracticeCard();
   renderDailyCards();
+  renderDayCard();
+  renderNightRally();
   if (typeof elTitle !== 'undefined' && elTitle) {
     elTitle.style.opacity = '1';
     elTitle.style.display = 'block';
@@ -70523,6 +71815,8 @@ function lessonInitUi() {
 }
 lessonInitUi();
 renderDailyCards();
+renderNightRally();
+renderDayCard();
 
 // ---------- test hook (window.__patrol precedent) ----------
 window.__lesson = {
@@ -71724,6 +73018,8 @@ function stepSimulation(dt) {
       const postIdx = findNearestCourseIndex(skier.x, skier.z, skier.courseIdx);
       const postSample = courseSamples[postIdx];
       recordSplitIfCrossed(postSample.s);
+      nightCheckStamps();
+      dayCheckNightArrival(postSample.s);
       if (!manualRun.passed1km && (manualRun.distM >= 1000 || postSample.s >= 1000)) {
         manualRun.passed1km = true;
         if (!isReplayingGhost) bumpFunnel('passed_1km');
@@ -72133,7 +73429,36 @@ function updateCameraAndSkis(dt, advancePose = true) {
   let posLerpRate = 9.0;
   let lookLerpRate = 11.0;
 
-  if (replayState.active && replayState.camMode === 'fixed' && replayState.stations.length > 0) {
+  if (tourState.active) {
+    // v57 (BACKLOG #27): lift sightseeing camera — ride the
+    // lift's own up-cable at seat-eye height (see the tour
+    // module). The simulation keeps stepping underneath;
+    // only the camera is borrowed. The ride advances on real
+    // steps only (advancePose), never on the pose=false
+    // settle calls.
+    if (advancePose && tourState.playing && !tourState.arrived) {
+      tourState.dist += tourState.liftSpeed * tourState.speedMul * dt;
+      tourState.elapsed += dt;
+      if (tourState.dist >= tourState.endDist) {
+        tourState.dist = tourState.endDist;
+        tourState.arrived = true;
+        tourState.playing = false;
+      }
+    }
+    tourPointAt(tourState.dist, desiredPos, desiredLook);
+    tourState.altY = desiredPos.y;
+    desiredRoll = 0;
+    desiredFov = TOUR_FOV;
+    posLerpRate = 40;
+    lookLerpRate = 40;
+    if (tourState.snap) {
+      tourState.snap = false;
+      camState.pos.copy(desiredPos);
+      camState.look.copy(desiredLook);
+      camState.fov = TOUR_FOV;
+    }
+    syncTourHud();
+  } else if (replayState.active && replayState.camMode === 'fixed' && replayState.stations.length > 0) {
     // v53 (BACKLOG #21 remainder): fixed roadside camera. The
     // camera body is planted at the active station and never
     // moves inside a segment: on a cut (station change) the
@@ -72300,7 +73625,7 @@ function updateCameraAndSkis(dt, advancePose = true) {
     camState.prevSkierZ = skier.z;
     const k = 1 - Math.exp(-dt * posLerpRate);
     camState.pos.lerp(desiredPos, k);
-    if (cameraMode === 'chase') {
+    if (cameraMode === 'chase' && !tourState.active) {
       const [sx, sz] = pushPointOutOfBuildings(camState.pos.x, camState.pos.z, 1.45);
       camState.pos.x = sx;
       camState.pos.z = sz;
@@ -72562,6 +73887,31 @@ function toggleHudVisibility() {
 
 window.addEventListener('keydown', (e) => {
   if (introDiveTimer > 0) skipGondolaIntro();
+  if (tourState.active) {
+    // v57: while the lift tour is up, Esc leaves it and
+    // Space pauses/resumes; every other key is swallowed
+    // so no run can start under the tour camera.
+    if (e.code === 'Escape') { e.preventDefault(); exitTour(); }
+    else if (e.code === 'Space') { e.preventDefault(); toggleTourPlay(); }
+    return;
+  }
+  if (photoState.active) {
+    // v54: while photo mode is up, P / Esc leave it and every
+    // other key is swallowed — nothing may reach the run's
+    // input set or the DEMO / restart shortcuts mid-pause.
+    if (e.code === 'KeyP' || e.code === 'Escape') { e.preventDefault(); exitPhotoMode(); }
+    return;
+  }
+  if (zenState.active) {
+    // v55: in zen mode, Z / Esc leave zen; the UI shortcuts
+    // (camera, HUD, DEMO, restart, photo) are swallowed, but
+    // movement keys fall through to keys.add below — the
+    // stroll stays fully skiable with no UI at all.
+    if (e.code === 'KeyZ' || e.code === 'Escape') { e.preventDefault(); exitZenMode(); return; }
+    if (['KeyC', 'KeyH', 'Space', 'KeyR', 'KeyP'].includes(e.code)) { e.preventDefault(); return; }
+  }
+  if (e.code === 'KeyZ') { e.preventDefault(); enterZenMode(); return; }
+  if (e.code === 'KeyP') { e.preventDefault(); enterPhotoMode(); return; }
   if (lessonModeOn && lessonKeyGuard(e)) return;
   if (e.code === 'KeyC') {
     e.preventDefault();
@@ -72627,8 +73977,10 @@ window.addEventListener('blur', () => {
 
 // Relative-drag pointer/touch steering: steering is offset from initial touch-down X
 window.addEventListener('pointerdown', (e) => {
-  if (e.target && e.target.closest && e.target.closest('#top-controls, #touch-controls, #result-card, #debug-overlay, #loading-overlay, .drop-btn, .kv-btn, #lesson-panel, #lesson-debrief, #lesson-history, #lesson-hud, #mode-segment')) return;
+  if (e.target && e.target.closest && e.target.closest('#zen-chip, #photo-bar, #top-controls, #touch-controls, #result-card, #debug-overlay, #loading-overlay, .drop-btn, .kv-btn, #lesson-panel, #lesson-debrief, #lesson-history, #lesson-hud, #mode-segment')) return;
   if (lessonModeOn && lessonState.phase !== 'run' && lessonState.phase !== 'demo') return;
+  if (photoState.active) return;
+  if (tourState.active) return;
   skipGondolaIntro();
   dismissTitleOverlay();
   if (demoMode) enterManualMode();
@@ -72810,6 +74162,296 @@ if (btnHudEl) {
   });
 }
 
+
+// ============================================================
+// v58 (BACKLOG #5): ゴースト共有 — 挑戦状リンク (challenge-link
+// ghost sharing). A finished run is encoded into a URL hash
+// (#c=<base64url>): [ver][drop][finishTimeMs][sampleEvery]
+// [splits][samples], delta + zigzag varint, quantized at
+// 0.05 m / 0.002 rad / 0.01 (round-trip measured in
+// reports/v58-diagnosis: pos err <= 0.02 m). Samples are
+// subsampled x2 (sampleEvery 3 -> 6, the patrol cadence), so a
+// summit payload stays near 8 KB. Whoever opens the link races
+// that run as the comparison ghost: mid-run split deltas and the
+// goal delta read activeGhostRun, exactly like patrol/best
+// ghosts. No server — the link is the transport, the challenge
+// lives only in this device's localStorage
+// (tomamu_shareghost_v1). Display/data layer only.
+// ============================================================
+const SG_DROP_IDS = ['summit_full', 'muhyo_60s', 'sunset_tower', 'base_night'];
+const SG_SPLIT_IDS = ['muhyo', 'nogravity', 'dragon', 'silverbell', 'sol', 'goal'];
+const SG_STORE_KEY = 'tomamu_shareghost_v1';
+const SG_POS_Q = 0.05, SG_HDG_Q = 0.002, SG_CARVE_Q = 0.01;
+const SG_MAX_SAMPLES = 2600, SG_MAX_PAYLOAD = 20000;
+let sgArm = null;    // { dropId, payload, run } — armed by the title card; consumed by startManualRunTelemetry
+let sgActive = null; // the challenge the current run is racing (verdict at finish)
+
+function sgUvarint(out, n) {
+  n = Math.floor(n);
+  while (n >= 0x80) { out.push((n & 0x7f) | 0x80); n = Math.floor(n / 128); }
+  out.push(n);
+}
+function sgZig(out, n) { sgUvarint(out, n >= 0 ? n * 2 : -n * 2 - 1); }
+
+function sgEncodeRun(dropId, finishTimeMs, splitsMs, samples) {
+  const dropIdx = SG_DROP_IDS.indexOf(dropId);
+  if (dropIdx < 0 || !Array.isArray(samples) || samples.length < 2) return null;
+  if ((DROP_POINTS[dropId] || {}).freeRoam) return null;
+  if (!(finishTimeMs > 0)) return null;
+  // Subsample x2 (first + every 2nd + last) -> sampleEvery 6.
+  const sub = [samples[0]];
+  for (let i = 2; i < samples.length; i += 2) sub.push(samples[i]);
+  if (sub[sub.length - 1] !== samples[samples.length - 1]) sub.push(samples[samples.length - 1]);
+  const bytes = [];
+  sgUvarint(bytes, 1);
+  sgUvarint(bytes, dropIdx);
+  sgUvarint(bytes, Math.round(finishTimeMs));
+  sgUvarint(bytes, 6);
+  const splitEntries = [];
+  if (splitsMs) {
+    for (let i = 0; i < SG_SPLIT_IDS.length; i++) {
+      const ms = splitsMs[SG_SPLIT_IDS[i]];
+      if (typeof ms === 'number' && ms > 0) splitEntries.push([i, Math.round(ms)]);
+    }
+  }
+  sgUvarint(bytes, splitEntries.length);
+  for (const [i, ms] of splitEntries) { sgUvarint(bytes, i); sgUvarint(bytes, ms); }
+  sgUvarint(bytes, sub.length);
+  let prev = null;
+  for (const s of sub) {
+    const q = [Math.round(s[0] / SG_POS_Q), Math.round(s[1] / SG_POS_Q), Math.round(s[2] / SG_POS_Q),
+               Math.round(s[3] / SG_HDG_Q), Math.round(s[4] / SG_CARVE_Q)];
+    if (!prev) { for (const v of q) sgZig(bytes, v); }
+    else { for (let i = 0; i < 5; i++) sgZig(bytes, q[i] - prev[i]); }
+    prev = q;
+  }
+  let bin = '';
+  for (const b of bytes) bin += String.fromCharCode(b);
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+function sgDecodePayload(str) {
+  try {
+    if (typeof str !== 'string' || str.length < 8 || str.length > SG_MAX_PAYLOAD) return null;
+    if (!/^[A-Za-z0-9_-]+$/.test(str)) return null;
+    const bin = atob(str.replace(/-/g, '+').replace(/_/g, '/'));
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    let pos = 0;
+    const rdU = () => {
+      let n = 0, mul = 1;
+      for (let k = 0; k < 6; k++) {
+        if (pos >= bytes.length) throw new Error('eof');
+        const b = bytes[pos++];
+        n += (b & 0x7f) * mul;
+        if (!(b & 0x80)) return n;
+        mul *= 128;
+      }
+      throw new Error('varint too long');
+    };
+    const rdZ = () => { const n = rdU(); return (n % 2 === 0) ? n / 2 : -(n + 1) / 2; };
+    if (rdU() !== 1) return null; // payload version
+    const dropId = SG_DROP_IDS[rdU()];
+    if (!dropId || (DROP_POINTS[dropId] || {}).freeRoam) return null;
+    const finishTimeMs = rdU();
+    if (finishTimeMs < 5000 || finishTimeMs > 1200000) return null;
+    const sampleEvery = rdU();
+    if (sampleEvery !== 3 && sampleEvery !== 6) return null;
+    const nSplits = rdU();
+    if (nSplits > SG_SPLIT_IDS.length) return null;
+    const splitsMs = {};
+    for (let i = 0; i < nSplits; i++) {
+      const si = rdU(); const ms = rdU();
+      if (si >= SG_SPLIT_IDS.length || ms <= 0 || ms > finishTimeMs) return null;
+      splitsMs[SG_SPLIT_IDS[si]] = ms;
+    }
+    const count = rdU();
+    if (count < 2 || count > SG_MAX_SAMPLES) return null;
+    const samples = [];
+    let prev = null;
+    for (let i = 0; i < count; i++) {
+      const q = new Array(5);
+      for (let c = 0; c < 5; c++) { const d = rdZ(); q[c] = prev ? prev[c] + d : d; }
+      const s = [q[0] * SG_POS_Q, q[1] * SG_POS_Q, q[2] * SG_POS_Q, q[3] * SG_HDG_Q, q[4] * SG_CARVE_Q];
+      if (!s.every(Number.isFinite)) return null;
+      if (Math.abs(s[0]) > 8000 || Math.abs(s[2]) > 8000 || s[1] < -100 || s[1] > 3000) return null;
+      samples.push(s);
+      prev = q;
+    }
+    if (pos !== bytes.length) return null;
+    // Same start sanity as loadBestRun, loosened for quantization.
+    const start = sampleCourseAtS(DROP_POINTS[dropId].startS);
+    if (Math.hypot(samples[0][0] - start.x, samples[0][2] - start.z) > 30) return null;
+    return { dropId, finishTimeMs, splitsMs, samples, sampleEvery };
+  } catch (_) { return null; }
+}
+
+function sgLoadStore() {
+  try {
+    const raw = window.localStorage && window.localStorage.getItem(SG_STORE_KEY);
+    const parsed = raw ? JSON.parse(raw) : null;
+    if (parsed && typeof parsed === 'object' && parsed.byDrop && typeof parsed.byDrop === 'object') return parsed;
+  } catch (_) {}
+  return { current: null, byDrop: {} };
+}
+function sgSaveStore(store) {
+  try { if (window.localStorage) window.localStorage.setItem(SG_STORE_KEY, JSON.stringify(store)); } catch (_) {}
+}
+function sgImportPayload(payload) {
+  const run = sgDecodePayload(payload);
+  if (!run) return null;
+  const store = sgLoadStore();
+  store.byDrop[run.dropId] = { payload, finishTimeMs: run.finishTimeMs, beaten: false };
+  store.current = run.dropId;
+  sgSaveStore(store);
+  renderShareGhostCard();
+  return run;
+}
+function sgImportFromHash() {
+  const m = /#c=([A-Za-z0-9_-]+)/.exec(location.hash || '');
+  if (!m) return null;
+  return sgImportPayload(m[1]);
+}
+
+function renderShareGhostCard() {
+  const card = document.getElementById('shareghost-card');
+  const body = document.getElementById('shareghost-body');
+  const stateEl = document.getElementById('shareghost-state');
+  if (!card || !body) return;
+  const store = sgLoadStore();
+  const cur = store.current ? store.byDrop[store.current] : null;
+  if (!cur) { card.classList.remove('visible'); return; }
+  const dropLabel = (DROP_POINTS[store.current] || {}).label || store.current;
+  body.textContent = `${dropLabel} ／ 相手の記録 ${formatRunTimeMs(cur.finishTimeMs)}` + (cur.beaten ? ' ／ 制覇済み ✓（もう一度挑戦もできます）' : '');
+  if (stateEl) stateEl.textContent = cur.beaten ? '制覇済み' : '未制覇';
+  card.classList.add('visible');
+}
+
+function sgStartChallenge() {
+  const store = sgLoadStore();
+  const dropId = store.current;
+  const entry = dropId ? store.byDrop[dropId] : null;
+  if (!entry) return false;
+  const run = sgDecodePayload(entry.payload);
+  if (!run || run.dropId !== dropId) return false;
+  sgArm = { dropId, payload: entry.payload, run };
+  selectDropPoint(dropId); // restarts the run; telemetry consumes the arm synchronously
+  const consumed = !!(sgActive && sgActive.dropId === dropId);
+  if (!consumed) sgArm = null;
+  return consumed;
+}
+function sgDiscardChallenge() {
+  const store = sgLoadStore();
+  if (store.current && store.byDrop[store.current]) {
+    delete store.byDrop[store.current];
+    const rest = Object.keys(store.byDrop);
+    store.current = rest.length ? rest[0] : null;
+    sgSaveStore(store);
+  }
+  renderShareGhostCard();
+}
+
+// Called from showResultCard (the only finish path), mirroring the
+// v48 daily / v56 campaign settles. Idempotent: the verdict is
+// recomputed from sgActive, and the beaten flag write is guarded.
+function settleShareGhostOnFinish() {
+  if (!sgActive || isReplayingGhost || lessonModeOn || patrolGenParams || practiceState) return null;
+  if (!manualRun.finished || manualRun.dropId !== sgActive.dropId) return null;
+  const target = sgActive.run.finishTimeMs;
+  const mine = manualRun.elapsedMs;
+  const diff = mine - target;
+  let text; let won = false;
+  if (diff < 0) {
+    won = true;
+    text = `⚔ 挑戦状ゴーストに勝利！ 相手 ${formatRunTimeMs(target)} に対して ${(-diff / 1000).toFixed(2)} 秒の勝ち`;
+  } else if (diff === 0) {
+    text = `⚔ 挑戦状ゴーストと引き分け（${formatRunTimeMs(target)}）`;
+  } else {
+    text = `⚔ 挑戦状ゴーストに敗北… 相手 ${formatRunTimeMs(target)} まで あと ${(diff / 1000).toFixed(2)} 秒`;
+  }
+  if (won) {
+    const store = sgLoadStore();
+    const entry = store.byDrop[sgActive.dropId];
+    if (entry && entry.payload === sgActive.payload && !entry.beaten) {
+      entry.beaten = true;
+      sgSaveStore(store);
+      renderShareGhostCard();
+    }
+  }
+  return { text, won };
+}
+
+function sgMakeLink() {
+  if (!manualRun.finished || isReplayingGhost || lessonModeOn || practiceState) return null;
+  const payload = sgEncodeRun(manualRun.dropId, manualRun.elapsedMs, manualRun.splitsMs, runRecorder.samples);
+  if (!payload) return null;
+  return location.href.split('#')[0] + '#c=' + payload;
+}
+function openShareGhostLink() {
+  const url = sgMakeLink();
+  if (!url) return false;
+  const ov = document.getElementById('shareghost-overlay');
+  const ta = document.getElementById('shareghost-link-text');
+  const note = document.getElementById('shareghost-link-note');
+  if (!ov || !ta) return false;
+  ta.value = url;
+  if (note) note.textContent = `このリンクを開くと、相手はこの滑り（${formatRunTimeMs(manualRun.elapsedMs)}）のゴーストと競えます。リンクの長さ： ${url.length} 文字`;
+  ov.classList.add('visible');
+  return true;
+}
+function closeShareGhostLink() {
+  const ov = document.getElementById('shareghost-overlay');
+  if (ov) ov.classList.remove('visible');
+}
+async function sgCopyLink() {
+  const ta = document.getElementById('shareghost-link-text');
+  const btn = document.getElementById('btn-shareghost-copy');
+  if (!ta) return false;
+  try {
+    await navigator.clipboard.writeText(ta.value);
+    if (btn) {
+      const old = btn.textContent;
+      btn.textContent = 'コピーしました ✓';
+      setTimeout(() => { btn.textContent = old; }, 2000);
+    }
+    return true;
+  } catch (_) {
+    ta.focus();
+    ta.select();
+    return false;
+  }
+}
+
+const btnShareGhostEl = document.getElementById('btn-shareghost');
+if (btnShareGhostEl) btnShareGhostEl.addEventListener('click', (e) => { e.stopPropagation(); openShareGhostLink(); });
+const btnSgCopyEl = document.getElementById('btn-shareghost-copy');
+if (btnSgCopyEl) btnSgCopyEl.addEventListener('click', (e) => { e.stopPropagation(); sgCopyLink(); });
+const btnSgCloseEl = document.getElementById('btn-shareghost-close');
+if (btnSgCloseEl) btnSgCloseEl.addEventListener('click', (e) => { e.stopPropagation(); closeShareGhostLink(); });
+const sgOverlayEl = document.getElementById('shareghost-overlay');
+if (sgOverlayEl) sgOverlayEl.addEventListener('pointerdown', (e) => { if (e.target === sgOverlayEl) closeShareGhostLink(); });
+const btnSgStartEl = document.getElementById('btn-shareghost-start');
+if (btnSgStartEl) {
+  btnSgStartEl.addEventListener('pointerdown', (e) => e.stopPropagation());
+  btnSgStartEl.addEventListener('click', (e) => { e.stopPropagation(); sgStartChallenge(); });
+}
+const btnSgClearEl = document.getElementById('btn-shareghost-clear');
+if (btnSgClearEl) {
+  btnSgClearEl.addEventListener('pointerdown', (e) => e.stopPropagation());
+  btnSgClearEl.addEventListener('click', (e) => { e.stopPropagation(); sgDiscardChallenge(); });
+}
+sgImportFromHash();
+renderShareGhostCard();
+window.__shareghost = {
+  encode: sgEncodeRun, decode: sgDecodePayload,
+  importPayload: sgImportPayload, importFromHash: sgImportFromHash,
+  makeLink: sgMakeLink, openLink: openShareGhostLink, copyLink: sgCopyLink,
+  start: sgStartChallenge, discard: sgDiscardChallenge,
+  arm: () => sgArm, active: () => sgActive,
+  store: sgLoadStore, render: renderShareGhostCard,
+  settle: settleShareGhostOnFinish
+};
+
 // ============================================================
 // 9. BOOTSTRAP & MAIN LOOP
 // ============================================================
@@ -72882,6 +74524,7 @@ async function init() {
   buildGondola();
   computeGoalArcS();
   buildAllChairlifts();
+  renderTourCard();
   buildUnkaiTerrace();
   buildTowerHotel();
   buildRisonareTomamu();
@@ -73071,6 +74714,7 @@ async function init() {
     for (let i = 0; i < n; i++) stepSimulation(dt);
     updateCourseGuidance(simTime);
     updateHUD();
+    renderNightRally();
     renderFrame();
     window.__ready = true;
   };
@@ -73096,6 +74740,7 @@ async function init() {
     }
     hideLoadingOverlay(true);
     updateHUD();
+    renderNightRally();
     renderFrame();
     window.__ready = true;
     return;
@@ -73104,6 +74749,7 @@ async function init() {
   // Normal interactive mode
   hideLoadingOverlay(false);
   updateHUD();
+  renderNightRally();
   renderFrame();
   window.__ready = true;
 
@@ -73113,6 +74759,20 @@ async function init() {
     requestAnimationFrame(animate);
     const frameDt = Math.min((now - lastTs) / 1000, 0.12);
     lastTs = now;
+    if (photoState.active) {
+      // v54 (BACKLOG #21 remainder): photo mode — the run is
+      // frozen: no accumulation, no steps, no HUD churn. The
+      // photo camera is applied directly and updateAudio ducks
+      // to a standstill via its photo branch. lastTs has
+      // already advanced, so resuming carries no time debt and
+      // the step sequence continues exactly where it stopped.
+      simAccum = 0;
+      photoState.frames++;
+      applyPhotoCamera();
+      updateAudio();
+      renderFrame();
+      return;
+    }
     simAccum = Math.min(simAccum + frameDt, 0.15);
     while (simAccum >= FIXED_DT - 1e-9) {
       stepSimulation(FIXED_DT);
@@ -73374,9 +75034,9 @@ function updateAudio() {
   if (!actx) return;
   const t = actx.currentTime;
   const muted = audioMuted || (demoMode && !actx);
-  const spd = skier.speed || 0;
+  const spd = photoState.active ? 0 : (skier.speed || 0);
   const sp = clamp(spd / 26, 0, 1);
-  const onSnow = !skier.airborne && skier.phase === 'skiing';
+  const onSnow = !photoState.active && !skier.airborne && skier.phase === 'skiing';
   const surfId = skier.surfaceType || 'fresh';
   _audioState.surfaceType = surfId;
 
