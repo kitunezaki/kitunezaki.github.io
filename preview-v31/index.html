@@ -193,6 +193,64 @@
     transition: opacity 0.22s ease, transform 0.22s ease;
   }
   #split-toast.visible { opacity: 1; transform: translate(-50%, 0); }
+/* ===== Lesson mode (v38) ===== */
+/* #title-card is pointer-events:none by design; interactive lesson parts opt back in */
+#mode-segment button, .lesson-drop-btn, .lesson-card, .lesson-btn { pointer-events: auto; }
+#mode-segment { display: flex; gap: 8px; margin: 2px 0 12px; }
+#mode-segment button { flex: 1; padding: 7px 10px; border-radius: 999px; border: 1px solid rgba(190, 220, 245, 0.45); background: rgba(16, 32, 48, 0.55); color: #dfeef9; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+#mode-segment button.active { background: rgba(124, 228, 255, 0.24); border-color: rgba(124, 228, 255, 0.85); color: #ffffff; }
+#title-card.lesson-on { max-width: 560px; white-space: normal; text-align: left; max-height: calc(100vh - 48px); overflow-y: auto; }
+#title-card.lesson-on #drop-select-row, #title-card.lesson-on #drop-medal-info, #title-card.lesson-on #btn-keyvisual { display: none; }
+#lesson-panel { display: none; }
+#title-card.lesson-on #lesson-panel { display: block; }
+#lesson-drop-row { display: flex; gap: 8px; margin-bottom: 8px; }
+#lesson-drop-row .lesson-drop-btn { padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(190, 220, 245, 0.4); background: rgba(16, 32, 48, 0.5); color: #dfeef9; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+#lesson-drop-row .lesson-drop-btn.active { background: rgba(124, 228, 255, 0.22); border-color: rgba(124, 228, 255, 0.85); }
+#lesson-surface-line { font-size: 11.5px; color: #b9d4e8; margin-bottom: 10px; }
+.lesson-card { border: 1px solid rgba(190, 220, 245, 0.35); border-radius: 12px; padding: 9px 12px; margin-bottom: 8px; cursor: pointer; background: rgba(16, 32, 48, 0.45); }
+.lesson-card.active { border-color: rgba(255, 213, 79, 0.9); background: rgba(80, 64, 20, 0.35); }
+.lesson-card.disabled { opacity: 0.45; cursor: default; }
+.lesson-card .lesson-card-name { font-size: 13.5px; font-weight: 800; color: #ffffff; }
+.lesson-card .lesson-card-quote { font-size: 11.5px; color: #cfe4f4; margin-top: 2px; }
+.lesson-card .lesson-card-zone { font-size: 11px; color: #9fc3dd; margin-top: 2px; }
+#lesson-brief { border-top: 1px solid rgba(190, 220, 245, 0.3); margin-top: 10px; padding-top: 10px; font-size: 12.5px; line-height: 1.65; color: #e6f2fb; }
+#lesson-brief-title { font-size: 14px; font-weight: 800; color: #ffffff; margin-bottom: 4px; }
+.lesson-quote { color: #ffe9a8; }
+.lesson-focus { margin-top: 8px; border: 1px solid rgba(255, 213, 79, 0.55); border-radius: 10px; padding: 8px 10px; background: rgba(80, 64, 20, 0.28); }
+.lesson-focus-title { font-weight: 800; color: #ffd54f; margin-bottom: 4px; }
+.lesson-prov { color: #b9d4e8; font-size: 11.5px; }
+.lesson-improved { color: #a5e8b0; margin-top: 6px; }
+.lesson-today-cue { margin-top: 8px; font-weight: 700; color: #ffffff; }
+.lesson-btn-row { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+.lesson-btn { padding: 8px 14px; border-radius: 999px; border: 1px solid rgba(190, 220, 245, 0.5); background: rgba(124, 228, 255, 0.18); color: #ffffff; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+.lesson-btn.ghost { background: rgba(16, 32, 48, 0.5); }
+#lesson-btn-history { margin-top: 10px; }
+#lesson-cue { position: fixed; left: 50%; bottom: 88px; transform: translate(-50%, 16px); min-width: 280px; max-width: min(620px, 92vw); padding: 12px 18px; border-radius: 14px; background: rgba(8, 20, 34, 0.88); border: 1px solid rgba(124, 228, 255, 0.55); color: #eef7ff; text-align: center; opacity: 0; pointer-events: none; transition: opacity 0.25s ease, transform 0.25s ease; z-index: 40; }
+#lesson-cue.visible { opacity: 1; transform: translate(-50%, 0); }
+#lesson-cue.demo-dim.visible { opacity: 0.6; }
+#lesson-cue-main { font-size: 19px; font-weight: 800; letter-spacing: 0.02em; }
+#lesson-cue-sub { font-size: 12.5px; color: #b9d4e8; margin-top: 3px; }
+#lesson-hud { position: fixed; left: 14px; bottom: 118px; width: 210px; padding: 9px 12px; border-radius: 12px; background: rgba(8, 20, 34, 0.78); border: 1px solid rgba(190, 220, 245, 0.4); color: #e6f2fb; opacity: 0; pointer-events: none; transition: opacity 0.25s ease; z-index: 40; }
+#lesson-hud.visible { opacity: 1; }
+#lesson-hud-zone { font-size: 11px; color: #b9d4e8; margin-bottom: 5px; }
+#lesson-meter-label { font-size: 11.5px; font-weight: 700; margin-bottom: 4px; }
+#lesson-meter-track { position: relative; height: 10px; border-radius: 5px; background: rgba(255, 255, 255, 0.14); }
+#lesson-meter-fill { height: 100%; border-radius: 5px; background: linear-gradient(90deg, #4fc3f7, #7ce4ff); width: 0%; }
+#lesson-meter-band { position: absolute; top: -3px; bottom: -3px; width: 2px; background: #ffd54f; }
+#lesson-btn-abort { margin-top: 8px; padding: 5px 10px; font-size: 11px; }
+#lesson-demo-pill { position: fixed; top: 64px; left: 50%; transform: translateX(-50%); padding: 6px 16px; border-radius: 999px; background: rgba(8, 20, 34, 0.85); border: 1px solid rgba(255, 213, 79, 0.7); color: #ffe9a8; font-size: 12.5px; font-weight: 700; opacity: 0; pointer-events: none; transition: opacity 0.25s ease; z-index: 40; }
+#lesson-demo-pill.visible { opacity: 1; }
+#lesson-debrief, #lesson-history { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(920px, 96vw); max-height: 92vh; overflow-y: auto; padding: 18px 20px; border-radius: 16px; background: rgba(8, 20, 34, 0.94); border: 1px solid rgba(124, 228, 255, 0.5); color: #eef7ff; z-index: 60; }
+#lesson-debrief-title, #lesson-history h2 { font-size: 16px; font-weight: 800; margin: 0 0 8px; }
+#lesson-debrief-stats { font-size: 13px; color: #cfe4f4; margin-bottom: 8px; }
+#lesson-debrief-feedback { font-size: 13.5px; line-height: 1.7; margin: 8px 0; }
+#lesson-debrief-proxy { font-size: 11.5px; color: #9fc3dd; margin-top: 6px; }
+#lesson-strip, #lesson-spur { width: 100%; height: auto; border-radius: 10px; margin-top: 6px; }
+.lesson-hist-date { font-weight: 800; color: #ffd54f; margin: 12px 0 4px; }
+.lesson-hist-run { border-top: 1px solid rgba(190, 220, 245, 0.25); padding: 6px 0; }
+.lesson-hist-head { font-size: 13px; font-weight: 700; }
+.lesson-hist-fb { font-size: 12.5px; color: #cfe4f4; line-height: 1.6; }
+.lesson-hist-empty { color: #b9d4e8; font-size: 13px; }
 
   /* Gondola intro caption pill */
   #gondola-intro-pill {
@@ -53726,6 +53784,42 @@ window.__bootWatchdog = setInterval(function () {
     </div>
     <div id="drop-medal-info"></div>
     <button id="btn-keyvisual" class="kv-btn" type="button" aria-pressed="false">夕景キービジュアル</button>
+<div id="mode-segment" role="group" aria-label="モード切替">
+  <button id="mode-main-btn" class="active" type="button">通常モード</button>
+  <button id="mode-lesson-btn" type="button">レッスンモード</button>
+</div>
+<div id="lesson-panel">
+  <div id="lesson-drop-row">
+    <button type="button" class="lesson-drop-btn active" data-drop="summit_full">山頂フル</button>
+    <button type="button" class="lesson-drop-btn" data-drop="muhyo_60s">霧氷テラス60秒</button>
+  </div>
+  <div id="lesson-surface-line"></div>
+  <div class="lesson-card" id="lesson-card-D2">
+    <div class="lesson-card-name">D2 外足一本</div>
+    <div class="lesson-card-quote">「まずはカーブでしっかり外足に乗る練習をする」</div>
+    <div class="lesson-card-zone" id="lesson-card-D2-zone"></div>
+  </div>
+  <div class="lesson-card" id="lesson-card-D4">
+    <div class="lesson-card-name">D4 小刻みに刻む</div>
+    <div class="lesson-card-quote">「小刻みなターンにすれば、急なところでも、スピードはしっかり抑えられる」</div>
+    <div class="lesson-card-zone" id="lesson-card-D4-zone"></div>
+  </div>
+  <div class="lesson-card" id="lesson-card-D8">
+    <div class="lesson-card-name">D8 線を読む</div>
+    <div class="lesson-card-quote">「スキーは滑らすものというのを意識する」</div>
+    <div class="lesson-card-zone" id="lesson-card-D8-zone"></div>
+  </div>
+  <div id="lesson-brief" hidden>
+    <div id="lesson-brief-title"></div>
+    <div id="lesson-brief-body"></div>
+    <div class="lesson-btn-row">
+      <button type="button" class="lesson-btn" id="lesson-btn-demo">お手本を見る</button>
+      <button type="button" class="lesson-btn" id="lesson-btn-run">自分で滑る</button>
+      <button type="button" class="lesson-btn ghost" id="lesson-btn-close-brief">閉じる</button>
+    </div>
+  </div>
+  <button type="button" class="lesson-btn ghost" id="lesson-btn-history">レッスン履歴</button>
+</div>
   </div>
 
   <div id="impact-toast" aria-live="polite"></div>
@@ -53763,7 +53857,37 @@ window.__bootWatchdog = setInterval(function () {
     </div>
   </div>
 
-  <div id="debug-overlay" aria-label="ローカル計測デバッグ">
+  <div id="lesson-cue"><div id="lesson-cue-main"></div><div id="lesson-cue-sub"></div></div>
+<div id="lesson-hud">
+  <div id="lesson-hud-zone"></div>
+  <div id="lesson-meter-wrap">
+    <div id="lesson-meter-label"></div>
+    <div id="lesson-meter-track"><div id="lesson-meter-fill"></div><div id="lesson-meter-band"></div></div>
+  </div>
+  <button type="button" class="lesson-btn ghost" id="lesson-btn-abort">中断（Esc）</button>
+</div>
+<div id="lesson-demo-pill">お手本（デモ）再生中 — Esc で中断</div>
+<div id="lesson-debrief" hidden>
+  <h2 id="lesson-debrief-title"></h2>
+  <canvas id="lesson-strip" width="880" height="170"></canvas>
+  <canvas id="lesson-spur" width="880" height="240" style="display:none"></canvas>
+  <div id="lesson-debrief-stats"></div>
+  <div id="lesson-debrief-feedback"></div>
+  <div id="lesson-debrief-proxy"></div>
+  <div class="lesson-btn-row">
+    <button type="button" class="lesson-btn" id="lesson-btn-again">もう1本</button>
+    <button type="button" class="lesson-btn ghost" id="lesson-btn-brief">ブリーフに戻る</button>
+    <button type="button" class="lesson-btn ghost" id="lesson-btn-title">タイトルへ</button>
+  </div>
+</div>
+<div id="lesson-history" hidden>
+  <h2>レッスン履歴</h2>
+  <div id="lesson-history-body"></div>
+  <div class="lesson-btn-row">
+    <button type="button" class="lesson-btn ghost" id="lesson-btn-history-close">閉じる</button>
+  </div>
+</div>
+<div id="debug-overlay" aria-label="ローカル計測デバッグ">
     <div class="dbg-hdr"><span>FUNNEL DEBUG (?debug=1)</span><button id="debug-reset-btn" type="button">Reset</button></div>
     <div id="debug-body"></div>
   </div>
@@ -66209,6 +66333,11 @@ function buildGhostSkier() {
 
 function applyGhostAppearance() {
   if (!ghostMaterial) return;
+  if (activeGhostMeta && activeGhostMeta.kind === 'guide') {
+    ghostMaterial.color.setHex(0xffb300);
+    ghostMaterial.emissive.setHex(0xb26a00);
+    return;
+  }
   if (activeGhostMeta && activeGhostMeta.kind === 'patrol') {
     const def = medalTierDef(activeGhostMeta.tier);
     if (def) {
@@ -66450,6 +66579,7 @@ function startManualRunTelemetry() {
   manualRun.ghostLabel = activeGhostMeta ? activeGhostMeta.label : '';
   applyGhostAppearance();
   hideResultCard();
+  if (lessonModeOn) lessonOnRunStart();
   if (!isReplayingGhost && !suppressBestSave) bumpFunnel('run_start');
 }
 
@@ -66489,6 +66619,7 @@ function completeManualRun() {
   skier.airborne = false;
   skier.vy = 0;
   if (!isReplayingGhost && !suppressBestSave) bumpFunnel('finish');
+  if (lessonModeOn) lessonOnRunComplete();
   showResultCard();
 }
 
@@ -66547,6 +66678,7 @@ function returnToTitle() {
   }
   syncKeyVisual();
   updateHUD();
+  if (lessonModeOn) lessonOnReturnToTitle();
 }
 
 function replayRecordedInputs(rle, dropId = 'summit_full') {
@@ -66688,6 +66820,1320 @@ function generatePatrolRun(tierId, dropId = 'summit_full') {
   return result;
 }
 window.__patrol = { generatePatrolRun, PATROL_PARAMS, medalForTime, pickGhostForRun, getPatrolRuns: () => PATROL_RUNS };
+// ============================================================
+// v38 BACKLOG #32: Lesson mode Phase 1 (guide mode) — Track A
+// Design: review/lesson-mode-design.md (v2 spec + §S7 feedback cycle)
+//
+// Contract: this module is READ-ONLY with respect to the skier and the
+// physics. It never writes skier state, never changes inputs, and the
+// main game's records (best run / medals / ghosts) are suppressed while
+// a lesson session is armed (suppressBestSave + result card hidden).
+// Lesson data lives only under the `tomamu_lesson_v1_` localStorage
+// namespace. When lessonModeOn is false, every hook below is a no-op.
+// ============================================================
+
+let lessonModeOn = false;
+
+const LESSON_RUNS_KEY = 'tomamu_lesson_v1_runs';
+const LESSON_FOCUS_KEY = 'tomamu_lesson_v1_focus';
+const LESSON_SCHEMA = 1;
+
+const LESSON_SURFACE_LABEL = {};
+for (const s of SNOW_SURFACES) LESSON_SURFACE_LABEL[s.id] = s.label;
+const LESSON_DRILLS = {
+  D2: { id: 'D2', name: '外足一本', quote: 'まずはカーブでしっかり外足に乗る練習をする', quoteSrc: '持ち主メモ 2024', defaultCue: 'C8',
+        proxyNote: '荷重はエッジ量・ブレーキ・横滑り速度から作った近似指標です（実測の荷重ではありません）。' },
+  D4: { id: 'D4', name: '小刻みに刻む', quote: '小刻みなターンにすれば、急なところでも、スピードはしっかり抑えられる', quoteSrc: '持ち主メモ 2025', defaultCue: 'C1',
+        proxyNote: '速度とターン間隔はゲーム内の実測値です。ターン間隔の目標はお手本テープの実測中央値です。' },
+  D8: { id: 'D8', name: '線を読む', quote: 'スキーは滑らすものというのを意識する', quoteSrc: '持ち主メモ 2024', defaultCue: 'C11',
+        proxyNote: 'カーブ率は横滑り速度と前進速度の比から作った近似指標です。' }
+};
+
+// Cue catalog (§S2.4). cls: 3 = safety, 2 = drill, 1 = general/posture.
+const LESSON_CUES = {
+  C1:  { main: 'この先、急になる', sub: '小さく刻んで、速度をしまう', cls: 3, drill: 'D4' },
+  C2:  { main: '緩い斜面。体は谷を向けて', sub: '斜面と垂直に立ち、リラックス', cls: 1, drill: 'D6' },
+  C3:  { main: '体は内へ、圧は外へ', sub: '腰は内足の上、遠心力で外足を押し出す', cls: 1, drill: 'D3' },
+  C4:  { main: 'この先、雪が締まって硬め', sub: 'グリップは穏やか。エッジは静かに、預ける感覚で', cls: 2, drill: 'D8' },
+  C5:  { main: '荒れた雪に入る', sub: '膝のあそびで吸収。姿勢は低く', cls: 3, drill: 'D5' },
+  C6:  { main: '起伏が続く', sub: '膝は柔らかく、手は視野の隅に', cls: 1, drill: 'D5' },
+  C7:  { main: 'コース脇は未圧雪', sub: '抵抗が増える。ラインを戻そう', cls: 1, drill: null },
+  C8:  { main: '外足に乗る', sub: '内足は添えるだけ', cls: 2, drill: 'D2' },
+  C9:  { main: 'ブーツに力を預ける', sub: '板の真ん中に立つ。姿勢は高くしすぎない', cls: 1, drill: 'D1' },
+  C10: { main: '突くのは手首だけ', sub: '突いたら、ターン', cls: 1, drill: 'D7' },
+  C11: { main: '板は回さない', sub: '倒して、滑らせる', cls: 2, drill: 'D8' },
+  C12: { main: '速度が出すぎ', sub: 'ターンを閉じて、しまう', cls: 3, drill: 'D4' },
+  C13: { main: '内足が引っかかってないか', sub: '外足一本を思い出す', cls: 2, drill: 'D2' }
+};
+
+// Miss-tag vocabulary (§S7.2 — fixed set of 6, deterministic predicates only)
+const LESSON_TAGS = {
+  overspeed_steep:            { label: '急斜面で速度が出がち', cues: ['C1', 'C12'], advice: '急斜面ではターンを閉じて、速度をしまう' },
+  turn_spacing_wide:          { label: 'ターンが大きく開きがち', cues: ['C1'], advice: 'ターンの間隔を詰めて、小さく刻む' },
+  outside_load_drop:          { label: '外足荷重が帯から外れがち', cues: ['C8', 'C13'], advice: '外足に乗り、内足は添えるだけにする' },
+  inside_catch:               { label: '内足へ逃げる場面がある', cues: ['C13'], advice: '内足が引っかかったら、外足一本を思い出す' },
+  carve_ratio_low:            { label: 'カーブがスキッド寄り', cues: ['C11'], advice: '板は回さず、倒して滑らせる' },
+  surface_transition_unstable:{ label: '雪面の変わり目で崩れがち', cues: ['C4', 'C5'], advice: '雪が変わる所では、エッジを静かに使う' }
+};
+
+const LESSON_GUIDE_PARAMS = {
+  D2: { swayAmp: 5.5, steerGain: 2.10, tuckSteer: 0.20, tuckSpeed: 10.0, speedCap: 15.0 },
+  D4: { swayAmp: 7.5, steerGain: 2.30, tuckSteer: 0.0,  tuckSpeed: 0.0,  speedCap: 12.0 },
+  D8: { swayAmp: 1.2, steerGain: 2.45, tuckSteer: 0.30, tuckSpeed: 99.0, speedCap: Infinity }
+};
+
+const lessonState = {
+  phase: 'off',           // off|title|generating|brief|demo|run|debrief|history
+  drop: 'summit_full',
+  drill: null,
+  featuresByDrop: {},     // dropId -> derived features/zones
+  guides: {},             // `${drill}|${drop}` -> guide record + thresholds
+  activeFocus: [],        // focus entries applied to the current run
+  focusCueIds: new Set(), // cue ids emphasised by the active focus
+  run: null,              // live measurement/cue state (run & demo & generating)
+  lastFireLog: [],
+  lastDebrief: null,
+  flagsGroup: null,
+  flagsDrop: null,
+  flagPulses: new Map(),  // feature key -> { mats: [], until: 0 }
+  cueEl: null, cueMainEl: null, cueSubEl: null, hudEl: null,
+  prevPhase: 'title'
+};
+
+// ---------- storage (§S7.5) ----------
+function lessonLoadRaw(key) {
+  try {
+    const raw = window.localStorage && window.localStorage.getItem(key);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (_) { return []; }
+}
+function lessonSaveRaw(key, arr) {
+  try { if (window.localStorage) window.localStorage.setItem(key, JSON.stringify(arr)); } catch (_) {}
+}
+function lessonLoadRuns() {
+  // Unknown-schema records are ignored on read and preserved on write.
+  return lessonLoadRaw(LESSON_RUNS_KEY).filter((r) => r && r.schema === LESSON_SCHEMA);
+}
+function lessonSaveRuns(knownRuns) {
+  const unknown = lessonLoadRaw(LESSON_RUNS_KEY).filter((r) => !(r && r.schema === LESSON_SCHEMA));
+  const capped = knownRuns.slice(-100);
+  lessonSaveRaw(LESSON_RUNS_KEY, unknown.concat(capped));
+}
+function lessonLoadFocusHistory() { return lessonLoadRaw(LESSON_FOCUS_KEY); }
+function lessonSaveFocusHistory(h) { lessonSaveRaw(LESSON_FOCUS_KEY, h); }
+
+// ---------- pure helpers ----------
+function lessonMedian(arr) {
+  if (!arr.length) return 0;
+  const a = arr.slice().sort((x, y) => x - y);
+  const m = Math.floor(a.length / 2);
+  return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2;
+}
+function lessonQuantile(arr, q) {
+  if (!arr.length) return 0;
+  const a = arr.slice().sort((x, y) => x - y);
+  return a[Math.min(a.length - 1, Math.floor(q * a.length))];
+}
+function lessonZoneHitRate(rec) {
+  const z = rec && rec.zones && rec.zones[0];
+  return z && typeof z.hitRate === 'number' ? z.hitRate : null;
+}
+
+// ---------- §S7.2 miss-tag derivation (pure; input = measured run detail) ----------
+function lessonDeriveTags(detail) {
+  const tags = [];
+  const z = detail.zoneStats;
+  if (detail.drill === 'D2') {
+    if (z && z.turnsTotal > 0 && z.hitRate < 0.60) tags.push('outside_load_drop');
+    if (detail.c13Fired) tags.push('inside_catch');
+  } else if (detail.drill === 'D4') {
+    if (detail.overspeedSegs >= 1) tags.push('overspeed_steep');
+    if (z && detail.spacingTarget > 0 && z.spacingMedian > detail.spacingTarget * 1.2) tags.push('turn_spacing_wide');
+  } else if (detail.drill === 'D8') {
+    if (z && z.turnsTotal > 0 && z.hitRate < 0.60) tags.push('carve_ratio_low');
+  }
+  if (detail.transTurns >= 2 && detail.transOut >= 2) tags.push('surface_transition_unstable');
+  return tags;
+}
+
+// ---------- §S7.3 cross-run aggregation (pure; R1–R5) ----------
+function lessonAggregate(records, drillId) {
+  const rs = (records || []).filter((r) => r && r.drill === drillId);
+  const last3 = rs.slice(-3);
+  const cand = new Map(); // tag -> { tag, source, hits, ofRuns, rate }
+  // R1: same tag in >= 2 of the last 3 completed runs of this drill
+  if (last3.length >= 2) {
+    const counts = {};
+    for (const r of last3) for (const t of (r.missTags || [])) counts[t] = (counts[t] || 0) + 1;
+    for (const t of Object.keys(counts)) {
+      if (counts[t] >= 2) cand.set(t, { tag: t, source: 'R1', hits: counts[t], ofRuns: last3.length, rate: null });
+    }
+  }
+  // R2: cue-linked measure trend — drill-zone hit rate (C1/C8/C11 families)
+  // and surface-transition stability (C4/C5), averaged over the last 3 runs
+  if (last3.length >= 2) {
+    const rates = last3.map(lessonZoneHitRate).filter((v) => v !== null);
+    if (rates.length >= 2) {
+      const avg = rates.reduce((a, b) => a + b, 0) / rates.length;
+      if (avg < 0.60) {
+        const tag = drillId === 'D2' ? 'outside_load_drop' : (drillId === 'D8' ? 'carve_ratio_low' : 'turn_spacing_wide');
+        if (!cand.has(tag)) cand.set(tag, { tag, source: 'R2', hits: 0, ofRuns: rates.length, rate: avg });
+      }
+    }
+    const trs = last3.filter((r) => r.transitions && r.transitions.turns >= 2);
+    if (trs.length >= 2) {
+      const tot = trs.reduce((a, r) => a + r.transitions.turns, 0);
+      const out = trs.reduce((a, r) => a + r.transitions.outBand, 0);
+      const stableRate = tot > 0 ? 1 - out / tot : 1;
+      if (stableRate < 0.60 && !cand.has('surface_transition_unstable')) {
+        cand.set('surface_transition_unstable', { tag: 'surface_transition_unstable', source: 'R2', hits: 0, ofRuns: trs.length, rate: stableRate });
+      }
+    }
+  }
+  // R5: cap 3 — safety tag first, then R1 hit count, then lower R2 rate
+  const list = Array.from(cand.values());
+  list.sort((a, b) => {
+    const sa = a.tag === 'overspeed_steep' ? 0 : 1, sb = b.tag === 'overspeed_steep' ? 0 : 1;
+    if (sa !== sb) return sa - sb;
+    if ((b.hits || 0) !== (a.hits || 0)) return (b.hits || 0) - (a.hits || 0);
+    const ra = a.rate === null ? 1 : a.rate, rb = b.rate === null ? 1 : b.rate;
+    return ra - rb;
+  });
+  const focus = list.slice(0, 3);
+  // R4: improvement — zone hit rate, last-3 mean vs previous-3 mean, +20pt
+  let improved = null;
+  if (rs.length >= 4) {
+    const rates = rs.map(lessonZoneHitRate).filter((v) => v !== null);
+    if (rates.length >= 4) {
+      const recent = rates.slice(-3), before = rates.slice(-6, -3);
+      if (before.length >= 2) {
+        const mr = recent.reduce((a, b) => a + b, 0) / recent.length;
+        const mb = before.reduce((a, b) => a + b, 0) / before.length;
+        if (mr - mb >= 0.20) improved = { kind: 'R4', drill: drillId, from: mb, to: mr };
+      }
+    }
+  }
+  return { focus, improved };
+}
+
+// R3 resolution + focus-history maintenance (pure w.r.t. its inputs)
+function lessonUpdateFocusHistory(history, records, drillId, newRecord) {
+  const h = (history || []).map((e) => ({ ...e }));
+  const sameDrill = (records || []).filter((r) => r && r.drill === drillId);
+  // R3: an active focus whose tag is absent from the last 2 same-drill runs is resolved
+  for (const e of h) {
+    if (e.drill !== drillId || e.state !== 'active') continue;
+    const last2 = sameDrill.slice(-2);
+    if (last2.length >= 2 && last2.every((r) => !(r.missTags || []).includes(e.tag))) {
+      e.state = 'resolved';
+      e.resolvedRunId = newRecord ? newRecord.runId : null;
+    }
+  }
+  // Newly qualifying focus tags become active entries
+  const agg = lessonAggregate(records, drillId);
+  for (const f of agg.focus) {
+    if (!h.some((e) => e.drill === drillId && e.tag === f.tag && e.state === 'active')) {
+      h.push({ tag: f.tag, drill: drillId, sinceRunId: newRecord ? newRecord.runId : null, resolvedRunId: null, state: 'active' });
+    }
+  }
+  return h;
+}
+
+// ---------- §S7.2 feedback text (deterministic templates; measured fields only) ----------
+function lessonGenerateFeedback(detail, record, prevSameDrill) {
+  const drill = LESSON_DRILLS[detail.drill];
+  const z = detail.zoneStats;
+  const lines = [];
+  // 1) what went well (one line, best measured fact first)
+  const prevZ = prevSameDrill && prevSameDrill.zones && prevSameDrill.zones[0];
+  if (z && prevZ && z.longestStreak > prevZ.longestStreak) {
+    lines.push(`${drill.name}：帯に入るターンが最長 ${z.longestStreak} 連続まで伸びた（前回 ${prevZ.longestStreak} 連続）。ゾーンは S${z.s0}〜${z.s1}。`);
+  } else if (z && z.turnsTotal > 0 && z.hitRate >= 0.8) {
+    lines.push(`${drill.name}：ゾーンの帯域ヒット率 ${Math.round(z.hitRate * 100)}%（${z.turnsInBand}/${z.turnsTotal} ターン）。S${z.s0}〜${z.s1} で安定していた。`);
+  } else if (z && z.turnsTotal > 0) {
+    lines.push(`${drill.name}：完走。ゾーンでは ${z.turnsTotal} ターン中 ${z.turnsInBand} ターンが帯の中（S${z.s0}〜${z.s1}）。`);
+  } else {
+    lines.push(`${drill.name}：完走。ゾーンで数えられるターンが無かった。`);
+  }
+  // 2) the single most important fix (safety tag first, else lowest-rate zone tag)
+  const tags = record.missTags || [];
+  const order = ['overspeed_steep', 'outside_load_drop', 'carve_ratio_low', 'turn_spacing_wide', 'inside_catch', 'surface_transition_unstable'];
+  const top = order.find((t) => tags.includes(t));
+  if (top && z) {
+    const place = `S${z.s0}〜${z.s1}`;
+    if (top === 'overspeed_steep') lines.push(`直す点：${place} の急斜面で速度が上限を超えた（最高 ${detail.maxSpeedZone.toFixed(1)} m/s）。次はターンを閉じて、しまう。`);
+    else if (top === 'outside_load_drop') lines.push(`直す点：${place} で外足荷重が帯から外れがち（ヒット率 ${Math.round(z.hitRate * 100)}%）。外足一本を思い出す。`);
+    else if (top === 'carve_ratio_low') lines.push(`直す点：${place} でカーブがスキッド寄り（ヒット率 ${Math.round(z.hitRate * 100)}%）。板は回さず、倒して滑らせる。`);
+    else if (top === 'turn_spacing_wide') lines.push(`直す点：${place} でターンの間隔が目標より広い（中央値 ${Math.round(z.spacingMedian)}m、目標 ${Math.round(detail.spacingTarget)}m）。小さく刻む。`);
+    else if (top === 'inside_catch') lines.push(`直す点：${place} で内足へ逃げる場面があった。外足一本を思い出す。`);
+    else lines.push(`直す点：雪面の変わり目の直後で帯が崩れた（対象 ${detail.transTurns} ターン中 ${detail.transOut} ターン）。変わり目ではエッジを静かに。`);
+  } else {
+    lines.push('直す点：今日は大きな崩れなし。次はお手本のラインに寄せる。');
+  }
+  // 3) the one cue to carry into the next run
+  const cueId = top ? (LESSON_TAGS[top].cues[0]) : drill.defaultCue;
+  lines.push(`次の一本で持つキュー：「${LESSON_CUES[cueId].main}」`);
+  return lines;
+}
+
+// ---------- §S2.2 feature/zone derivation (data-derived; no hand-written S values) ----------
+function lessonDeriveFeatures(dropId) {
+  if (lessonState.featuresByDrop[dropId]) return lessonState.featuresByDrop[dropId];
+  const dp = DROP_POINTS[dropId];
+  const sMin = dp.startS, sMax = dp.goalS !== null ? dp.goalS : goalArcS;
+  const samps = courseSamples;
+  const n = samps.length;
+  const deg = samps.map((c) => Math.atan(c.slope) * 180 / Math.PI);
+  // smooth over a +-25 m window
+  const sm = new Array(n).fill(0);
+  for (let i = 0; i < n; i++) {
+    let sum = 0, cnt = 0;
+    for (let j = 0; j < n; j++) {
+      if (Math.abs(samps[j].s - samps[i].s) <= 25) { sum += deg[j]; cnt++; }
+    }
+    sm[i] = sum / Math.max(1, cnt);
+  }
+  const clsOf = (d) => (d < 10 ? 'gentle' : (d < 18 ? 'mid' : 'steep'));
+  // hysteresis: a class change is confirmed only if the new class persists >= 40 m
+  const rawCls = sm.map(clsOf);
+  const zones = [];
+  {
+    let cur = rawCls[0], startIdx = 0, pend = null;
+    for (let i = 1; i < n; i++) {
+      if (rawCls[i] !== cur) {
+        if (!pend || rawCls[i] !== pend.cls) pend = { cls: rawCls[i], idx: i };
+        if (samps[i].s - samps[pend.idx].s >= 40) {
+          zones.push({ cls: cur, s0: samps[startIdx].s, s1: samps[pend.idx - 1].s });
+          cur = pend.cls; startIdx = pend.idx; pend = null;
+        }
+      } else pend = null;
+    }
+    zones.push({ cls: cur, s0: samps[startIdx].s, s1: samps[n - 1].s });
+    // absorb fragments < 60 m into the longer neighbour
+    let changed = true;
+    while (changed && zones.length > 1) {
+      changed = false;
+      for (let i = 0; i < zones.length; i++) {
+        if (zones[i].s1 - zones[i].s0 < 60) {
+          let tgt;
+          if (i === 0) tgt = 1;
+          else if (i === zones.length - 1) tgt = i - 1;
+          else tgt = (zones[i - 1].s1 - zones[i - 1].s0) >= (zones[i + 1].s1 - zones[i + 1].s0) ? i - 1 : i + 1;
+          zones[tgt].s0 = Math.min(zones[tgt].s0, zones[i].s0);
+          zones[tgt].s1 = Math.max(zones[tgt].s1, zones[i].s1);
+          zones.splice(i, 1);
+          changed = true;
+          break;
+        }
+      }
+    }
+  }
+  const smAt = (s) => {
+    let sum = 0, cnt = 0;
+    for (let j = 0; j < n; j++) if (Math.abs(samps[j].s - s) <= 25) { sum += sm[j]; cnt++; }
+    return cnt ? sum / cnt : 0;
+  };
+  // roll features: |smoothed slope change over 80 m| >= 6 deg, grouped, peak kept
+  const rollFeatures = [];
+  {
+    let group = null;
+    for (let i = 0; i < n; i++) {
+      const d = smAt(samps[i].s + 40) - smAt(samps[i].s - 40);
+      if (Math.abs(d) >= 6) {
+        if (!group) group = { s: samps[i].s, d };
+        else if (Math.abs(d) > Math.abs(group.d)) { group.s = samps[i].s; group.d = d; }
+      } else if (group) { rollFeatures.push({ s: group.s }); group = null; }
+    }
+    if (group) rollFeatures.push({ s: group.s });
+  }
+  // effective surface along the centreline (runs < 50 m absorbed into previous class)
+  const surfRuns = [];
+  {
+    let cur = null, startS = 0, prevS = samps[0].s;
+    for (let i = 0; i < n; i++) {
+      const id = getSnowSurfaceAt(samps[i].x, samps[i].z).id;
+      if (cur === null) { cur = id; startS = samps[i].s; }
+      else if (id !== cur) { surfRuns.push({ id: cur, s0: startS, s1: prevS }); cur = id; startS = samps[i].s; }
+      prevS = samps[i].s;
+    }
+    surfRuns.push({ id: cur, s0: startS, s1: prevS });
+    const eff = [];
+    for (const r of surfRuns) {
+      const len = r.s1 - r.s0;
+      if (eff.length && len < 50) { eff[eff.length - 1].s1 = r.s1; }
+      else if (eff.length && eff[eff.length - 1].id === r.id) { eff[eff.length - 1].s1 = r.s1; }
+      else eff.push({ ...r });
+    }
+    surfRuns.length = 0; surfRuns.push(...eff);
+  }
+  const surfaceChanges = [];
+  for (let i = 1; i < surfRuns.length; i++) {
+    surfaceChanges.push({ s: surfRuns[i].s0, from: surfRuns[i - 1].id, to: surfRuns[i].id });
+  }
+  const surfSummary = {};
+  for (const r of surfRuns) {
+    const a = Math.max(r.s0, sMin), b = Math.min(r.s1, sMax);
+    if (b > a) surfSummary[r.id] = (surfSummary[r.id] || 0) + (b - a);
+  }
+  const clip = (z) => ({ cls: z.cls, s0: Math.max(z.s0, sMin), s1: Math.min(z.s1, sMax) });
+  const inRange = zones.map(clip).filter((z) => z.s1 - z.s0 > 1);
+  // drill zones
+  const d2z = inRange.find((z) => (z.cls === 'gentle' || z.cls === 'mid') && (z.s1 - z.s0) >= 250) || null;
+  let d4z = null;
+  for (const z of inRange) if (z.cls === 'steep' && (!d4z || (z.s1 - z.s0) > (d4z.s1 - d4z.s0))) d4z = z;
+  let d8z = null;
+  for (const z of inRange) {
+    if (z.cls !== 'mid') continue;
+    for (const r of surfRuns) {
+      if (r.id !== 'fresh') continue;
+      const a = Math.max(z.s0, r.s0), b = Math.min(z.s1, r.s1);
+      if (b - a >= 100 && (!d8z || (b - a) > (d8z.s1 - d8z.s0))) d8z = { cls: 'mid', s0: a, s1: b };
+    }
+  }
+  const gentleZones = inRange.filter((z) => z.cls === 'gentle');
+  const c9z = gentleZones.length ? gentleZones[0] : null;
+  const c10z = gentleZones.length > 1 ? gentleZones[1] : null;
+  // cue features
+  const cueFeatures = [];
+  for (const z of inRange) {
+    if (z.cls === 'steep' && z.s0 > sMin + 30) cueFeatures.push({ cueId: 'C1', s: z.s0, kind: 'zone' });
+    if (z.cls === 'gentle' && (z.s1 - z.s0) >= 80) cueFeatures.push({ cueId: 'C2', s: z.s0, kind: 'zone' });
+    if (z.cls === 'mid') {
+      for (const r of surfRuns) {
+        if (r.id !== 'fresh') continue;
+        const a = Math.max(z.s0, r.s0), b = Math.min(z.s1, r.s1);
+        if (b - a >= 80) cueFeatures.push({ cueId: 'C3', s: a, kind: 'zone' });
+      }
+    }
+  }
+  for (const ch of surfaceChanges) {
+    if (ch.s <= sMin || ch.s >= sMax) continue;
+    if (ch.from === 'fresh' && ch.to === 'packed') cueFeatures.push({ cueId: 'C4', s: ch.s, kind: 'surface' });
+    if (ch.to === 'chopped') cueFeatures.push({ cueId: 'C5', s: ch.s, kind: 'surface' });
+  }
+  for (const rf of rollFeatures) {
+    if (rf.s > sMin + 60 && rf.s < sMax) cueFeatures.push({ cueId: 'C6', s: rf.s, kind: 'zone' });
+  }
+  if (c9z) cueFeatures.push({ cueId: 'C9', s: c9z.s0, kind: 'zone' });
+  if (c10z) cueFeatures.push({ cueId: 'C10', s: c10z.s0, kind: 'zone' });
+  if (d2z) cueFeatures.push({ cueId: 'C8', s: d2z.s0, kind: 'zone' });
+  if (d8z) cueFeatures.push({ cueId: 'C11', s: d8z.s0, kind: 'zone' });
+  cueFeatures.sort((a, b) => a.s - b.s);
+  const out = {
+    dropId, sMin, sMax, slopeZones: inRange, surfaceChanges, surfSummary, surfRuns,
+    zones: {
+      D2: d2z ? { s0: d2z.s0, s1: d2z.s1, label: `緩〜中斜面（S${Math.round(d2z.s0)}〜${Math.round(d2z.s1)}）` } : null,
+      D4: d4z ? { s0: d4z.s0, s1: d4z.s1, label: `急斜面ピッチ（S${Math.round(d4z.s0)}〜${Math.round(d4z.s1)}）` } : null,
+      D8: d8z ? { s0: d8z.s0, s1: d8z.s1, label: `中斜面・圧雪コーデュロイ（S${Math.round(d8z.s0)}〜${Math.round(d8z.s1)}）` } : null,
+      C9: c9z ? { s0: c9z.s0, s1: c9z.s1 } : null,
+      C10: c10z ? { s0: c10z.s0, s1: c10z.s1 } : null
+    },
+    cueFeatures
+  };
+  lessonState.featuresByDrop[dropId] = out;
+  return out;
+}
+
+// ---------- guide tape generation ----------
+// The patrol autopilot applies ANALOG braking, but the RLE tape stores only a
+// brake bit (replay applies 1.0) — a tape recorded from a patrol run therefore
+// does NOT replay faithfully. So the guide is generated by self-feeding: each
+// step, the patrol input is computed, quantized exactly as the recorder does,
+// appended to the tape, and applied through the replay path itself. The tape,
+// the ghost samples and the observer's measurement all describe the same run.
+function lessonGenerateGuideRun(params, dropId) {
+  const prevDrop = activeDropId;
+  const prevDemo = demoMode;
+  isReplayingGhost = true;
+  activeDropId = dropId;
+  demoMode = false;
+  skipGondolaIntro();
+  keys.clear();
+  pointerActive = false; pointerSteer = 0;
+  touchAccelHeld = false; touchBrakeHeld = false;
+  simTime = 0; runTime = 0;
+  const dp = getActiveDrop();
+  _lightingState.nightMode = !!dp.night;
+  _lightingState.duskLook = !!dp.duskLook;
+  resetSkier(true);
+  updateNpcSkiers(0, 0);
+  suppressBestSave = true;
+  startManualRunTelemetry();
+  const tape = [];
+  const samples = [];
+  ghostReplayTape = tape;
+  ghostReplayIdx = 0; ghostReplayRem = 0; ghostReplayCode = packInputCode(0, 0, 0);
+  const capSteps = 30 * 480;
+  let steps = 0;
+  for (let s = 0; s < capSteps; s++) {
+    const inp = computePatrolInput(params);
+    const steerQ = Math.round(clamp(inp.steerTarget, -1, 1) * 1000);
+    tape.push(packInputCode(steerQ, inp.tuckAmt ? 1 : 0, inp.brakeAmt >= 0.1 ? 1 : 0), 1);
+    stepSimulation(FIXED_DT);
+    steps++;
+    if (steps % 3 === 0) samples.push([skier.x, skier.y, skier.z, skier.heading]);
+    if (skier.phase === 'finished') break;
+  }
+  ghostReplayTape = null;
+  isReplayingGhost = false;
+  suppressBestSave = false;
+  const result = {
+    version: 1, dropId, finished: skier.phase === 'finished',
+    finishTimeMs: manualRun.elapsedMs, crashes: manualRun.crashes,
+    rle: tape.slice(), samples, sampleEvery: 3
+  };
+  activeDropId = prevDrop;
+  demoMode = prevDemo;
+  hideResultCard();
+  return result;
+}
+
+function lessonEnsureGuide(drillId, dropId) {
+  const key = drillId + '|' + dropId;
+  if (lessonState.guides[key]) return lessonState.guides[key];
+  const feats = lessonDeriveFeatures(dropId);
+  const zone = feats.zones[drillId];
+  if (!zone) return null;
+  const prevPhase = lessonState.phase;
+  const prevModeOn = lessonModeOn;
+  lessonModeOn = true; // the observer hook is gated on lessonModeOn; generation must measure
+  lessonState.phase = 'generating';
+  const meas = lessonNewMeasure(zone);
+  lessonState.run = meas;
+  const rec = lessonGenerateGuideRun(LESSON_GUIDE_PARAMS[drillId], dropId);
+  lessonState.run = null;
+  lessonState.phase = prevPhase;
+  lessonModeOn = prevModeOn;
+  if (!rec || !rec.finished) return null;
+  const zt = meas.turns.filter((t) => t.centerS >= zone.s0 && t.centerS <= zone.s1);
+  const spacings = [];
+  for (let i = 1; i < zt.length; i++) spacings.push(zt[i].s0 - zt[i - 1].s0);
+  const thr = {};
+  if (drillId === 'D2') thr.outside = lessonQuantile(zt.map((t) => t.outsideScore), 0.25);
+  if (drillId === 'D4') { thr.cap = meas.maxSpeedZone * 1.15; thr.spacing = lessonMedian(spacings); thr.guideMaxSpeed = meas.maxSpeedZone; }
+  if (drillId === 'D8') thr.carve = lessonMedian(zt.map((t) => t.carveRatio)) * 0.8;
+  const guide = { key, drill: drillId, drop: dropId, zone, record: rec, thresholds: thr, guideZoneTurns: zt.length, guideSpacings: spacings };
+  lessonState.guides[key] = guide;
+  return guide;
+}
+
+// ---------- turn measurement (read-only observer core) ----------
+function lessonNewMeasure(zone) {
+  return {
+    t: 0, evalAcc: 0, sNow: 0, surfaceId: 'fresh', inZone: false,
+    zone, turns: [], turn: null, turnSign: 0,
+    maxSpeedZone: 0, overspeedSegs: 0, inOver: false, speedSamples: [],
+    fireLog: [], fired: new Set(), cue: null, lastCueStart: -10, lastC12Start: -10, c12Count: 0,
+    belowStreak: 0, c13Fired: false, pendingC13: false,
+    transTurns: 0, transOut: 0, lastSurfFireS: -1e9, cueCounts: {}
+  };
+}
+function lessonEdgeProxy() {
+  const latVel = skier.speed * Math.sin(skier.slipAngle || 0);
+  return clamp(Math.abs(skier.carve) * 2.2 + (skier.braking ? 0.9 : 0) + Math.abs(latVel) * 0.14, 0, 1);
+}
+function lessonMeasureStep(m, dt) {
+  m.t += dt;
+  const idx = skier.courseIdx;
+  if (!courseSamples[idx]) return;
+  m.sNow = courseSamples[idx].s;
+  m.surfaceId = getSnowSurfaceAt(skier.x, skier.z).id;
+  const zone = m.zone;
+  m.inZone = !!(zone && m.sNow >= zone.s0 && m.sNow <= zone.s1);
+  if (m.inZone && skier.phase === 'skiing') {
+    if (skier.speed > m.maxSpeedZone) m.maxSpeedZone = skier.speed;
+    if (manualRun.stepCount % 3 === 0) m.speedSamples.push({ s: Math.round(m.sNow), v: Number(skier.speed.toFixed(2)) });
+  }
+  // Turn segmentation by the sign of the lateral velocity relative to the course
+  // (v . right, right = (-tz, tx)). skier.carve is a one-signed lean amount in this
+  // game and cannot segment turns; the lateral rate alternates cleanly per arc.
+  const active = skier.phase === 'skiing' && !skier.airborne && skier.speed > 3;
+  if (active) {
+    const cs = courseSamples[idx];
+    const latRate = skier.vx * (-cs.tz) + skier.vz * cs.tx;
+    const latVel = skier.speed * Math.sin(skier.slipAngle || 0);
+    const latRatio = clamp(Math.abs(latVel) / Math.max(skier.speed, 1), 0, 1);
+    if (!m.turn) {
+      if (Math.abs(latRate) > 0.2) {
+        m.turnSign = Math.sign(latRate);
+        m.turn = { sign: m.turnSign, sStart: m.sNow, steps: 0, edges: [], latRatios: [], maxSpeed: skier.speed };
+      }
+    } else if (Math.sign(latRate) === -m.turnSign && Math.abs(latRate) > 0.2) {
+      lessonCloseTurn(m);
+      m.turnSign = Math.sign(latRate);
+      m.turn = { sign: m.turnSign, sStart: m.sNow, steps: 0, edges: [], latRatios: [], maxSpeed: skier.speed };
+    }
+    if (m.turn) {
+      m.turn.steps++;
+      m.turn.edges.push(lessonEdgeProxy());
+      m.turn.latRatios.push(latRatio);
+      if (skier.speed > m.turn.maxSpeed) m.turn.maxSpeed = skier.speed;
+    }
+  } else if (m.turn) {
+    lessonCloseTurn(m);
+  }
+}
+function lessonCloseTurn(m) {
+  const t = m.turn;
+  if (!t) return;
+  m.turn = null;
+  if (t.steps * FIXED_DT < 0.8 || t.edges.length < 8) return;
+  const half = Math.floor(t.edges.length / 2);
+  const mean = (a) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0);
+  const rec = {
+    s0: Math.round(t.sStart), s1: Math.round(m.sNow), centerS: Math.round((t.sStart + m.sNow) / 2),
+    sign: t.sign, outsideScore: Number(mean(t.edges.slice(half)).toFixed(3)),
+    carveRatio: Number((1 - clamp(mean(t.latRatios.slice(half)), 0, 1)).toFixed(3)),
+    maxSpeed: Number(t.maxSpeed.toFixed(2)), inBand: null
+  };
+  m.turns.push(rec);
+  if (typeof m.onTurnClosed === 'function') m.onTurnClosed(rec);
+}
+function lessonZoneStats(m, drillId, thr) {
+  const zone = m.zone;
+  if (!zone) return null;
+  const zt = m.turns.filter((t) => t.centerS >= zone.s0 && t.centerS <= zone.s1);
+  const spacings = [];
+  for (let i = 1; i < zt.length; i++) spacings.push(zt[i].s0 - zt[i - 1].s0);
+  let inBand = 0, streak = 0, longest = 0;
+  zt.forEach((t, i) => {
+    let b = null;
+    if (drillId === 'D2') b = t.outsideScore >= thr.outside;
+    else if (drillId === 'D8') b = t.carveRatio >= thr.carve;
+    else if (drillId === 'D4') {
+      const sp = i < spacings.length ? spacings[i] : null;
+      b = t.maxSpeed <= thr.cap && (sp === null || sp <= thr.spacing * 1.2);
+    }
+    t.inBand = b;
+    if (b) { streak++; if (streak > longest) longest = streak; inBand++; } else streak = 0;
+  });
+  return {
+    id: drillId, s0: Math.round(zone.s0), s1: Math.round(zone.s1),
+    turnsTotal: zt.length, turnsInBand: inBand,
+    hitRate: zt.length ? Number((inBand / zt.length).toFixed(3)) : 0,
+    longestStreak: longest, spacingMedian: Math.round(lessonMedian(spacings))
+  };
+}
+
+// ---------- cue engine (§S2.3 display rules) ----------
+function lessonFireCue(cand) {
+  const st = lessonState, run = st.run;
+  const def = LESSON_CUES[cand.cueId];
+  run.fired.add(cand.key);
+  run.cueCounts[cand.cueId] = (run.cueCounts[cand.cueId] || 0) + 1;
+  run.cue = { id: cand.cueId, featureS: cand.featureS, until: run.t + 6, cls: cand.cls, byS: cand.byS !== false };
+  run.lastCueStart = run.t;
+  if (cand.cueId === 'C12') { run.lastC12Start = run.t; run.c12Count++; }
+  if (cand.cueId === 'C13') run.c13Fired = true;
+  if (cand.cueId === 'C4' || cand.cueId === 'C5') run.lastSurfFireS = cand.featureS;
+  run.fireLog.push({ id: cand.cueId, s: Math.round(run.sNow), featureS: Math.round(cand.featureS) });
+  if (st.cueMainEl) {
+    st.cueMainEl.textContent = def.main;
+    st.cueSubEl.textContent = def.sub || '';
+    st.cueEl.classList.add('visible');
+    st.cueEl.classList.toggle('demo-dim', st.phase === 'demo');
+  }
+  const pulse = st.flagPulses.get(cand.key);
+  if (pulse) pulse.until = run.t + 1.2;
+}
+function lessonHideCue() {
+  if (lessonState.cueEl) {
+    lessonState.cueEl.classList.remove('visible');
+    lessonState.cueEl.classList.remove('demo-dim');
+  }
+}
+function lessonEvalCues() {
+  const st = lessonState, run = st.run;
+  if (!run || !st.features) return;
+  const sNow = run.sNow, spd = skier.speed;
+  if (run.cue && (run.t >= run.cue.until || (run.cue.byS && sNow > run.cue.featureS + 10))) {
+    run.cue = null;
+    lessonHideCue();
+  }
+  let best = null;
+  const consider = (cueId, featureS, key, byS) => {
+    if (run.fired.has(key)) return;
+    const def = LESSON_CUES[cueId];
+    if (!def) return;
+    let cls = def.cls;
+    const emphasised = st.focusCueIds.has(cueId);
+    if (emphasised && cls < 3) cls += 1; // §S7.4 priority step, never above safety
+    const T = emphasised ? 5.0 : 3.5;
+    const L = clamp(spd * T, 40, 160);
+    if (featureS <= sNow || featureS > sNow + L) return;
+    if (!best || cls > best.cls) best = { cueId, featureS, key, cls, byS };
+  };
+  for (const f of st.features.cueFeatures) consider(f.cueId, f.s, 'F:' + f.cueId + ':' + Math.round(f.s), true);
+  if (run.surfaceId === 'powder' && skier.phase === 'skiing') consider('C7', sNow + 1, 'C7', false);
+  if (run.pendingC13) consider('C13', sNow + 1, 'C13', false);
+  // C12: in-zone overspeed (safety feedback; own cooldown, max 3 per run)
+  if (st.drill === 'D4' && run.inZone && run.guide && spd > run.guide.thresholds.cap &&
+      run.t - run.lastC12Start >= 8 && run.c12Count < 3) {
+    const cls = 3;
+    if (!best || cls > best.cls) best = { cueId: 'C12', featureS: sNow + 30, key: 'C12:' + run.c12Count, cls, byS: false };
+  }
+  if (!best) return;
+  if (run.cue) {
+    if (best.cls > run.cue.cls) lessonFireCue(best); // higher priority preempts; lower is discarded
+    return;
+  }
+  if (run.t - run.lastCueStart < 4 && best.cls < 3) return; // min interval 4 s (safety exempt)
+  lessonFireCue(best);
+}
+
+// ---------- zone flags (visual only, no collision) ----------
+function lessonBuildFlags(dropId) {
+  const st = lessonState;
+  if (st.flagsGroup) { scene.remove(st.flagsGroup); st.flagsGroup = null; st.flagPulses.clear(); }
+  const feats = lessonDeriveFeatures(dropId);
+  const group = new THREE.Group();
+  const poleGeo = new THREE.CylinderGeometry(0.035, 0.035, 2.3, 6);
+  const flagGeo = new THREE.PlaneGeometry(0.95, 0.62);
+  for (const f of feats.cueFeatures) {
+    const pt = sampleCourseAtS(f.s);
+    const color = f.kind === 'surface' ? 0x4fc3f7 : 0xffa726;
+    const mats = [];
+    for (const side of [-1, 1]) {
+      const x = pt.x + pt.rx * side * 5.5, z = pt.z + pt.rz * side * 5.5;
+      const y = terrainMeshHeightAt(x, z);
+      const poleMat = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.9 });
+      const pole = new THREE.Mesh(poleGeo, poleMat);
+      pole.position.set(x, y + 1.15, z);
+      group.add(pole);
+      const flagMat = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.9, side: THREE.DoubleSide });
+      const flag = new THREE.Mesh(flagGeo, flagMat);
+      flag.position.set(x - pt.rx * side * 0.45, y + 1.95, z - pt.rz * side * 0.45);
+      flag.rotation.y = Math.atan2(pt.tx, pt.tz);
+      group.add(flag);
+      mats.push(poleMat, flagMat);
+    }
+    st.flagPulses.set('F:' + f.cueId + ':' + Math.round(f.s), { mats, until: 0 });
+  }
+  group.visible = false;
+  scene.add(group);
+  st.flagsGroup = group;
+  st.flagsDrop = dropId;
+}
+function lessonUpdateFlags() {
+  const st = lessonState;
+  if (!st.flagsGroup) return;
+  const active = st.phase === 'run' || st.phase === 'demo';
+  st.flagsGroup.visible = active;
+  if (!active || !st.run) return;
+  for (const p of st.flagPulses.values()) {
+    if (p.until > 0) {
+      const remain = p.until - st.run.t;
+      const op = remain > 0 ? 0.35 + 0.65 * Math.abs(Math.sin(st.run.t * 9)) : 0.9;
+      for (const m of p.mats) m.opacity = op;
+      if (remain <= 0) p.until = 0;
+    }
+  }
+}
+
+// ---------- live-run turn callback (band streaks, C13, transition instability) ----------
+function lessonOnTurnClosed(rec) {
+  const st = lessonState, m = st.run;
+  if (!m || !m.guide) return;
+  const thr = m.guide.thresholds, zone = m.zone;
+  let b = null;
+  if (st.drill === 'D2') b = rec.outsideScore >= thr.outside;
+  else if (st.drill === 'D8') b = rec.carveRatio >= thr.carve;
+  else if (st.drill === 'D4') b = rec.maxSpeed <= thr.cap;
+  rec.liveBand = b;
+  const inZone = zone && rec.centerS >= zone.s0 && rec.centerS <= zone.s1;
+  if (!inZone) return;
+  if (st.drill === 'D2') {
+    if (b === false) { m.belowStreak++; if (m.belowStreak >= 3 && !m.c13Fired) m.pendingC13 = true; }
+    else m.belowStreak = 0;
+  }
+  if (m.lastSurfFireS > -1e8 && rec.centerS >= m.lastSurfFireS && rec.centerS <= m.lastSurfFireS + 60) {
+    m.transTurns++;
+    if (b === false) m.transOut++;
+  }
+}
+
+// ---------- the read-only observer (called at the end of stepSimulation) ----------
+function lessonObserveStep(dt) {
+  const st = lessonState;
+  const phase = st.phase;
+  if (phase !== 'run' && phase !== 'demo' && phase !== 'generating') return;
+  const m = st.run;
+  if (!m) return;
+  lessonMeasureStep(m, dt);
+  if (phase === 'generating') return;
+  if (st.drill === 'D4' && m.guide && m.inZone && skier.phase === 'skiing') {
+    const over = skier.speed > m.guide.thresholds.cap;
+    if (over && !m.inOver) { m.overspeedSegs++; m.inOver = true; }
+    else if (!over) m.inOver = false;
+  }
+  m.evalAcc += dt;
+  if (m.evalAcc >= 0.1) {
+    m.evalAcc = 0;
+    lessonEvalCues();
+    lessonUpdateHud();
+  }
+  lessonUpdateFlags();
+}
+function lessonUpdateHud() {
+  const st = lessonState, m = st.run;
+  if (!st.hudEl || !m) return;
+  const active = st.phase === 'run';
+  st.hudEl.classList.toggle('visible', active);
+  if (!active) return;
+  const zoneEl = document.getElementById('lesson-hud-zone');
+  const labelEl = document.getElementById('lesson-meter-label');
+  const fillEl = document.getElementById('lesson-meter-fill');
+  const bandEl = document.getElementById('lesson-meter-band');
+  if (zoneEl && m.zone) zoneEl.textContent = m.inZone ? m.zone.label : 'ゾーン外 — アウェアネスは継続中';
+  let val = null, thr = null, label = '';
+  if (st.drill === 'D2' && m.guide) {
+    label = '外足荷重（近似）';
+    thr = m.guide.thresholds.outside;
+    if (m.turn && m.turn.edges.length >= 4) {
+      const e = m.turn.edges.slice(Math.floor(m.turn.edges.length / 2));
+      val = e.reduce((a, b) => a + b, 0) / e.length;
+    } else if (m.turns.length) val = m.turns[m.turns.length - 1].outsideScore;
+  } else if (st.drill === 'D8' && m.guide) {
+    label = 'カーブ率（近似）';
+    thr = m.guide.thresholds.carve;
+    if (m.turn && m.turn.latRatios.length >= 4) {
+      const e = m.turn.latRatios.slice(Math.floor(m.turn.latRatios.length / 2));
+      val = 1 - clamp(e.reduce((a, b) => a + b, 0) / e.length, 0, 1);
+    } else if (m.turns.length) val = m.turns[m.turns.length - 1].carveRatio;
+  }
+  if (labelEl) labelEl.textContent = label;
+  if (fillEl) fillEl.style.width = val === null ? '0%' : Math.round(clamp(val, 0, 1) * 100) + '%';
+  if (bandEl) bandEl.style.left = thr === null ? '0%' : Math.round(clamp(thr, 0, 1) * 100) + '%';
+  const wrap = document.getElementById('lesson-meter-wrap');
+  if (wrap) wrap.style.display = label ? '' : 'none';
+  if (st.drill === 'D4' && m.guide) {
+    const sp = document.getElementById('hud-speed');
+    if (sp) {
+      const cap = m.guide.thresholds.cap;
+      sp.style.color = skier.speed > cap ? '#ff9d7a' : (skier.speed > cap * 0.92 ? '#ffd94d' : '');
+    }
+  }
+}
+function lessonHideHud() {
+  if (lessonState.hudEl) lessonState.hudEl.classList.remove('visible');
+  const sp = document.getElementById('hud-speed');
+  if (sp) sp.style.color = '';
+}
+
+// ---------- session lifecycle ----------
+function lessonArmMeasure(kind) {
+  const st = lessonState;
+  const feats = lessonDeriveFeatures(st.drop);
+  st.features = feats;
+  const guide = st.guides[st.drill + '|' + st.drop] || null;
+  const m = lessonNewMeasure(feats.zones[st.drill]);
+  m.guide = guide;
+  m.onTurnClosed = lessonOnTurnClosed;
+  st.run = m;
+  if (st.flagsDrop !== st.drop) lessonBuildFlags(st.drop);
+  return m;
+}
+function lessonStartRun() {
+  const st = lessonState;
+  const guide = st.guides[st.drill + '|' + st.drop];
+  if (!guide || st.phase === 'run') return;
+  const agg = lessonAggregate(lessonLoadRuns(), st.drill);
+  st.activeFocus = agg.focus;
+  st.focusCueIds = new Set();
+  for (const f of agg.focus) for (const c of LESSON_TAGS[f.tag].cues) st.focusCueIds.add(c);
+  lessonArmMeasure('run');
+  st.phase = 'run';
+  activeDropId = st.drop;
+  suppressBestSave = true;
+  lessonHideAllOverlays();
+  restartManualRun();
+}
+function lessonStartDemo() {
+  const st = lessonState;
+  const guide = st.guides[st.drill + '|' + st.drop];
+  if (!guide) return;
+  st.activeFocus = [];
+  st.focusCueIds = new Set();
+  lessonArmMeasure('demo');
+  st.phase = 'demo';
+  isReplayingGhost = true;
+  activeDropId = st.drop;
+  demoMode = false;
+  skipGondolaIntro();
+  keys.clear();
+  pointerActive = false; pointerSteer = 0; steerPointerId = null;
+  touchAccelHeld = false; touchBrakeHeld = false;
+  simTime = 0; runTime = 0;
+  const dp = getActiveDrop();
+  _lightingState.nightMode = !!dp.night;
+  _lightingState.duskLook = !!dp.duskLook;
+  resetSkier(true);
+  updateNpcSkiers(0, 0);
+  startManualRunTelemetry();
+  ghostReplayTape = guide.record.rle;
+  ghostReplayIdx = 0; ghostReplayRem = 0; ghostReplayCode = packInputCode(0, 0, 0);
+  dismissTitleOverlay();
+  lessonHideAllOverlays();
+  const pill = document.getElementById('lesson-demo-pill');
+  if (pill) pill.classList.add('visible');
+}
+function lessonEndDemo() {
+  ghostReplayTape = null;
+  isReplayingGhost = false;
+  lessonHideCue();
+  lessonHideHud();
+  const pill = document.getElementById('lesson-demo-pill');
+  if (pill) pill.classList.remove('visible');
+  returnToTitle();
+  lessonState.phase = 'brief';
+}
+function lessonAbortRun() {
+  const st = lessonState;
+  if (st.phase === 'demo') {
+    ghostReplayTape = null;
+    isReplayingGhost = false;
+    const pill = document.getElementById('lesson-demo-pill');
+    if (pill) pill.classList.remove('visible');
+  }
+  lessonHideCue();
+  lessonHideHud();
+  returnToTitle();
+}
+function lessonFinalizeRun() {
+  const st = lessonState, m = st.run;
+  const guide = m.guide;
+  const zoneStats = lessonZoneStats(m, st.drill, guide.thresholds);
+  const detail = {
+    drill: st.drill, zoneStats, c13Fired: m.c13Fired, overspeedSegs: m.overspeedSegs,
+    maxSpeedZone: m.maxSpeedZone, spacingTarget: guide.thresholds.spacing || 0,
+    transTurns: m.transTurns, transOut: m.transOut
+  };
+  const tags = lessonDeriveTags(detail);
+  const records = lessonLoadRuns();
+  const prevSame = [...records].reverse().find((r) => r.drill === st.drill) || null;
+  const cueSummary = {};
+  for (const f of m.fireLog) {
+    const e = cueSummary[f.id] || (cueSummary[f.id] = { count: 0, s: [] });
+    e.count++; e.s.push(f.s);
+  }
+  const record = {
+    schema: LESSON_SCHEMA, runId: 'L' + Date.now() + '-' + records.length, ts: Date.now(),
+    drill: st.drill, drop: st.drop, activeFocus: st.activeFocus.map((f) => f.tag),
+    cueSummary, zones: zoneStats ? [zoneStats] : [], missTags: tags, focusOutcomes: {},
+    feedback: [], transitions: { turns: m.transTurns, outBand: m.transOut }
+  };
+  for (const f of st.activeFocus) record.focusOutcomes[f.tag] = tags.includes(f.tag) ? 'maintained' : 'clearing';
+  record.feedback = lessonGenerateFeedback(detail, record, prevSame);
+  records.push(record);
+  lessonSaveRuns(records);
+  lessonSaveFocusHistory(lessonUpdateFocusHistory(lessonLoadFocusHistory(), records, st.drill, record));
+  st.lastDebrief = { record, detail, guide };
+  return record;
+}
+function lessonHideAllOverlays() {
+  const d = document.getElementById('lesson-debrief');
+  if (d) d.hidden = true;
+  const h = document.getElementById('lesson-history');
+  if (h) h.hidden = true;
+  const pill = document.getElementById('lesson-demo-pill');
+  if (pill) pill.classList.remove('visible');
+}
+
+// ---------- hooks called from the main game (all no-ops in main mode) ----------
+function lessonOnRunStart() {
+  if (!lessonModeOn || isReplayingGhost || patrolGenParams) return;
+  suppressBestSave = true;
+  const st = lessonState;
+  if (st.phase !== 'run') return;
+  const guide = st.guides[st.drill + '|' + st.drop];
+  if (guide) {
+    activeGhostRun = guide.record;
+    activeGhostMeta = { kind: 'guide', label: 'ガイド（お手本）' };
+    manualRun.ghostLabel = 'ガイド（お手本）';
+    applyGhostAppearance();
+  }
+}
+function lessonOnRunComplete() {
+  if (!lessonModeOn) return;
+  const st = lessonState;
+  hideResultCard();
+  if (st.phase === 'demo') {
+    st.lastFireLog = st.run ? st.run.fireLog.slice() : [];
+    setTimeout(() => { if (lessonState.phase === 'demo') lessonEndDemo(); }, 0);
+    return;
+  }
+  if (st.phase !== 'run' || !st.run) return;
+  const record = lessonFinalizeRun();
+  st.lastFireLog = st.run.fireLog.slice();
+  setTimeout(() => lessonShowDebrief(record), 0);
+}
+function lessonOnReturnToTitle() {
+  if (!lessonModeOn) return;
+  const st = lessonState;
+  st.phase = 'title';
+  st.run = null;
+  suppressBestSave = false;
+  lessonHideCue();
+  lessonHideHud();
+  lessonHideAllOverlays();
+  if (st.flagsGroup) st.flagsGroup.visible = false;
+}
+function lessonKeyGuard(e) {
+  if (!lessonModeOn) return false;
+  const ph = lessonState.phase;
+  if (ph === 'run') {
+    if (e.code === 'Escape') { lessonAbortRun(); return true; }
+    return false;
+  }
+  if (ph === 'demo') {
+    if (e.code === 'Escape') { lessonAbortRun(); return true; }
+    if (e.code === 'KeyC' || e.code === 'KeyH') return false;
+    return true;
+  }
+  if (e.code === 'Escape' && ph === 'history') { lessonHideHistory(); return true; }
+  return true; // panel states: keys must not start a main-mode run behind the lesson UI
+}
+
+// ---------- UI: mode toggle, panel, brief, debrief, history ----------
+function lessonSetMode(on) {
+  lessonModeOn = !!on;
+  const st = lessonState;
+  document.getElementById('mode-main-btn').classList.toggle('active', !lessonModeOn);
+  document.getElementById('mode-lesson-btn').classList.toggle('active', lessonModeOn);
+  document.getElementById('title-card').classList.toggle('lesson-on', lessonModeOn);
+  if (lessonModeOn) {
+    st.phase = 'title';
+    lessonDeriveFeatures(st.drop);
+    lessonRefreshPanel();
+  } else {
+    st.phase = 'off';
+    st.run = null;
+    suppressBestSave = false;
+    lessonHideCue();
+    lessonHideHud();
+    lessonHideAllOverlays();
+    if (st.flagsGroup) st.flagsGroup.visible = false;
+  }
+}
+function lessonRefreshPanel() {
+  const st = lessonState;
+  const feats = lessonDeriveFeatures(st.drop);
+  document.querySelectorAll('#lesson-drop-row .lesson-drop-btn').forEach((b) => b.classList.toggle('active', b.dataset.drop === st.drop));
+  for (const id of ['D2', 'D4', 'D8']) {
+    const card = document.getElementById('lesson-card-' + id);
+    const zone = feats.zones[id];
+    card.classList.toggle('disabled', !zone);
+    card.classList.toggle('active', st.drill === id);
+    document.getElementById('lesson-card-' + id + '-zone').textContent = zone ? zone.label : 'このドロップには該当ゾーンがありません';
+  }
+  const parts = Object.entries(feats.surfSummary).sort((a, b) => b[1] - a[1])
+    .map(([id, len]) => `${LESSON_SURFACE_LABEL[id]} 約${Math.round(len)} m`);
+  document.getElementById('lesson-surface-line').textContent = 'コースの雪面：' + parts.join(' ／ ');
+  if (!st.drill) document.getElementById('lesson-brief').hidden = true;
+}
+function lessonRenderFocusBlock(drillId) {
+  const records = lessonLoadRuns();
+  const same = records.filter((r) => r.drill === drillId);
+  if (!same.length) return '';
+  const agg = lessonAggregate(records, drillId);
+  let html = '';
+  if (agg.focus.length) {
+    html += '<div class="lesson-focus-title">前回までの振り返りから：今回気をつけること</div>';
+    for (const f of agg.focus) {
+      const tag = LESSON_TAGS[f.tag];
+      const prov = f.source === 'R1' ? `直近${f.ofRuns}回中 ${f.hits}回` : `帯域ヒット率 平均${Math.round(f.rate * 100)}%（直近${f.ofRuns}ラン）`;
+      const cueText = tag.cues.map((c) => '「' + LESSON_CUES[c].main + '」').join('／');
+      html += `<div class="lesson-focus-item">・${tag.advice}<br><span class="lesson-prov">根拠：${prov} ／ 今日は ${cueText} のキューで受ける</span></div>`;
+    }
+  }
+  let imp = '';
+  if (agg.improved) imp = `帯域ヒット率が ${Math.round(agg.improved.from * 100)}% → ${Math.round(agg.improved.to * 100)}% に改善`;
+  else {
+    const last = same[same.length - 1];
+    const res = lessonLoadFocusHistory().filter((h) => h.drill === drillId && h.state === 'resolved' && h.resolvedRunId === last.runId);
+    if (res.length) imp = `「${LESSON_TAGS[res[res.length - 1].tag].label}」が解消（2ラン連続で出なかった）`;
+  }
+  if (imp) html += `<div class="lesson-improved">できてきたこと：${imp}</div>`;
+  return html;
+}
+function lessonSelectDrill(drillId) {
+  const st = lessonState;
+  const feats = lessonDeriveFeatures(st.drop);
+  if (!feats.zones[drillId]) return;
+  st.drill = drillId;
+  lessonRefreshPanel();
+  const brief = document.getElementById('lesson-brief');
+  brief.hidden = false;
+  document.getElementById('lesson-brief-title').textContent = LESSON_DRILLS[drillId].name + ' — お手本を生成中…';
+  document.getElementById('lesson-brief-body').innerHTML = '';
+  st.phase = 'generating';
+  setTimeout(() => {
+    const g = lessonEnsureGuide(drillId, st.drop);
+    if (st.drill !== drillId) return;
+    if (!g) {
+      document.getElementById('lesson-brief-title').textContent = 'お手本の生成に失敗しました';
+      st.phase = 'title';
+      return;
+    }
+    lessonRenderBrief();
+    st.phase = 'brief';
+  }, 40);
+}
+function lessonRenderBrief() {
+  const st = lessonState;
+  const drill = LESSON_DRILLS[st.drill];
+  const g = st.guides[st.drill + '|' + st.drop];
+  const feats = st.features || lessonDeriveFeatures(st.drop);
+  document.getElementById('lesson-brief-title').textContent = `${drill.name} — ${DROP_POINTS[st.drop].label}`;
+  let thrLine = '';
+  if (st.drill === 'D2') thrLine = `帯の目安：外足スコア ${g.thresholds.outside.toFixed(2)} 以上（お手本のゾーン内ターン下位25%点）`;
+  else if (st.drill === 'D4') thrLine = `速度上限 ${g.thresholds.cap.toFixed(1)} m/s（お手本最高 ${g.thresholds.guideMaxSpeed.toFixed(1)} m/s ×1.15）／ターン間隔の目標 ${Math.round(g.thresholds.spacing)} m（お手本中央値）`;
+  else if (st.drill === 'D8') thrLine = `帯の目安：カーブ率 ${g.thresholds.carve.toFixed(2)} 以上（お手本中央値 ×0.8）`;
+  const surf = Object.entries(feats.surfSummary).sort((a, b) => b[1] - a[1])
+    .map(([id, len]) => `${LESSON_SURFACE_LABEL[id]} 約${Math.round(len)} m`).join(' ／ ');
+  const focusHtml = lessonRenderFocusBlock(st.drill);
+  const agg = lessonAggregate(lessonLoadRuns(), st.drill);
+  const topCue = agg.focus.length ? LESSON_TAGS[agg.focus[0].tag].cues[0] : drill.defaultCue;
+  document.getElementById('lesson-brief-body').innerHTML =
+    `<div class="lesson-quote">「${drill.quote}」（${drill.quoteSrc}）</div>` +
+    `<div>ゾーン：${g.zone.label} ／ お手本のゾーン内ターン ${g.guideZoneTurns} 本</div>` +
+    `<div>${thrLine}</div>` +
+    `<div>雪面：${surf}</div>` +
+    (focusHtml ? `<div class="lesson-focus">${focusHtml}</div>` : '') +
+    `<div class="lesson-today-cue">今日持つキュー：「${LESSON_CUES[topCue].main}」</div>`;
+}
+function lessonShowDebrief(record) {
+  const st = lessonState;
+  if (!record || !st.lastDebrief) return;
+  hideResultCard(); // completeManualRun re-shows the main card after the lesson hook
+  st.phase = 'debrief';
+  const detail = st.lastDebrief.detail;
+  document.getElementById('lesson-debrief-title').textContent = `デブリーフ — ${LESSON_DRILLS[record.drill].name}（${DROP_POINTS[record.drop].label}）`;
+  const z = detail.zoneStats;
+  document.getElementById('lesson-debrief-stats').textContent = z
+    ? `ゾーン：${z.turnsInBand}／${z.turnsTotal} ターンが帯内（ヒット率 ${Math.round(z.hitRate * 100)}%）・最長連続 ${z.longestStreak} ターン`
+    : 'ゾーンデータなし';
+  document.getElementById('lesson-debrief-feedback').innerHTML = record.feedback.map((l) => `<div>${l}</div>`).join('');
+  document.getElementById('lesson-debrief-proxy').textContent = LESSON_DRILLS[record.drill].proxyNote;
+  const spur = document.getElementById('lesson-spur');
+  spur.style.display = record.drill === 'D8' ? '' : 'none';
+  document.getElementById('lesson-debrief').hidden = false;
+  lessonHideCue();
+  lessonHideHud();
+  lessonDrawStrip();
+  if (record.drill === 'D8') lessonDrawSpur();
+}
+function lessonDrawStrip() {
+  const cv = document.getElementById('lesson-strip');
+  if (!cv || !lessonState.lastDebrief) return;
+  const detail = lessonState.lastDebrief.detail, guide = lessonState.lastDebrief.guide;
+  const m = lessonState.run, zone = detail.zoneStats;
+  if (!zone || !m) return;
+  const ctx = cv.getContext('2d');
+  const W = cv.width, H = cv.height;
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#101c2c'; ctx.fillRect(0, 0, W, H);
+  const x0 = Math.max(lessonState.features.sMin, zone.s0 - 120);
+  const x1 = Math.min(lessonState.features.sMax, zone.s1 + 120);
+  const X = (s) => ((s - x0) / (x1 - x0)) * W;
+  ctx.fillStyle = 'rgba(124,228,255,0.16)';
+  ctx.fillRect(X(zone.s0), 18, X(zone.s1) - X(zone.s0), H - 56);
+  const zt = m.turns.filter((t) => t.centerS >= zone.s0 && t.centerS <= zone.s1);
+  let streak = 0, best = null, cur = null;
+  for (const t of zt) {
+    if (t.inBand) { if (!cur) cur = { a: t.s0 }; cur.b = t.s1; streak++; if (!best || streak > best.n) best = { a: cur.a, b: cur.b, n: streak }; }
+    else { streak = 0; cur = null; }
+  }
+  if (best) { ctx.fillStyle = 'rgba(255,213,79,0.22)'; ctx.fillRect(X(best.a), 18, X(best.b) - X(best.a), H - 56); }
+  if (detail.drill === 'D4' && guide) {
+    const vmax = Math.max(guide.thresholds.cap * 1.2, detail.maxSpeedZone * 1.1, 1);
+    ctx.strokeStyle = '#ff9d7a'; ctx.lineWidth = 1.6; ctx.beginPath();
+    let started = false;
+    for (const s of m.speedSamples) {
+      if (s.s < zone.s0 - 60 || s.s > zone.s1 + 60) continue;
+      const y = 18 + (1 - s.v / vmax) * (H - 74);
+      if (!started) { ctx.moveTo(X(s.s), y); started = true; } else ctx.lineTo(X(s.s), y);
+    }
+    ctx.stroke();
+    const capY = 18 + (1 - guide.thresholds.cap / vmax) * (H - 74);
+    ctx.strokeStyle = 'rgba(255,157,122,0.7)'; ctx.setLineDash([6, 4]);
+    ctx.beginPath(); ctx.moveTo(X(zone.s0 - 60), capY); ctx.lineTo(X(zone.s1 + 60), capY); ctx.stroke(); ctx.setLineDash([]);
+  }
+  for (const t of m.turns) {
+    if (t.centerS < x0 || t.centerS > x1) continue;
+    ctx.strokeStyle = t.inBand === true ? '#7ce4ff' : (t.inBand === false ? '#ff8a80' : 'rgba(200,220,240,0.45)');
+    ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(X(t.s1), H - 52); ctx.lineTo(X(t.s1), H - 30); ctx.stroke();
+  }
+  ctx.fillStyle = '#ffd54f'; ctx.font = '11px sans-serif'; ctx.textAlign = 'center';
+  for (const f of m.fireLog) {
+    if (f.featureS < x0 || f.featureS > x1) continue;
+    const cx = X(f.featureS);
+    ctx.beginPath(); ctx.moveTo(cx, 8); ctx.lineTo(cx - 5, 18); ctx.lineTo(cx + 5, 18); ctx.closePath(); ctx.fill();
+    ctx.fillText(f.id, cx, H - 16);
+  }
+  ctx.fillStyle = 'rgba(220,235,250,0.8)'; ctx.font = '10px sans-serif'; ctx.textAlign = 'left';
+  ctx.fillText('S ' + Math.round(x0) + 'm', 4, H - 4);
+  ctx.textAlign = 'right'; ctx.fillText('S ' + Math.round(x1) + 'm', W - 4, H - 4);
+  ctx.textAlign = 'left'; ctx.fillText('ゾーン ' + zone.s0 + '〜' + zone.s1 + 'm', X(zone.s0) + 4, 14);
+}
+function lessonLateralSeries(samples, zone) {
+  const out = [];
+  let ptr = 0;
+  for (const smp of samples) {
+    let best = ptr, bd = Infinity;
+    const lo = Math.max(0, ptr - 2), hi = Math.min(courseSamples.length, ptr + 60);
+    for (let j = lo; j < hi; j++) {
+      const cs = courseSamples[j];
+      const d = (cs.x - smp[0]) * (cs.x - smp[0]) + (cs.z - smp[2]) * (cs.z - smp[2]);
+      if (d < bd) { bd = d; best = j; }
+    }
+    ptr = best;
+    const cs = courseSamples[best];
+    if (cs.s < zone.s0 - 40 || cs.s > zone.s1 + 40) continue;
+    const lat = (smp[0] - cs.x) * (-cs.tz) + (smp[2] - cs.z) * cs.tx;
+    out.push({ s: cs.s, lat });
+  }
+  return out;
+}
+function lessonDrawSpur() {
+  const cv = document.getElementById('lesson-spur');
+  if (!cv || !lessonState.lastDebrief) return;
+  const guide = lessonState.lastDebrief.guide, zone = lessonState.lastDebrief.detail.zoneStats;
+  if (!zone || !guide) return;
+  const ctx = cv.getContext('2d');
+  const W = cv.width, H = cv.height;
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#0e1826'; ctx.fillRect(0, 0, W, H);
+  const x0 = zone.s0 - 40, x1 = zone.s1 + 40;
+  const X = (s) => ((s - x0) / (x1 - x0)) * W;
+  const Y = (lat) => H / 2 - (lat / 16) * (H / 2 - 8);
+  ctx.strokeStyle = 'rgba(180,210,240,0.35)'; ctx.beginPath(); ctx.moveTo(0, H / 2); ctx.lineTo(W, H / 2); ctx.stroke();
+  ctx.strokeStyle = 'rgba(124,228,255,0.18)';
+  ctx.beginPath(); ctx.moveTo(X(zone.s0), 0); ctx.lineTo(X(zone.s0), H); ctx.moveTo(X(zone.s1), 0); ctx.lineTo(X(zone.s1), H); ctx.stroke();
+  const draw = (samples, color, width) => {
+    const ser = lessonLateralSeries(samples, zone);
+    ctx.strokeStyle = color; ctx.lineWidth = width; ctx.beginPath();
+    ser.forEach((p, i) => {
+      const x = X(p.s), y = Y(clamp(p.lat, -16, 16));
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+  };
+  draw(guide.record.samples, 'rgba(124,228,255,0.85)', 2);
+  draw(runRecorder.samples, 'rgba(255,167,38,0.95)', 2.4);
+  ctx.fillStyle = 'rgba(124,228,255,0.9)'; ctx.font = '11px sans-serif';
+  ctx.fillText('— お手本（ガイド）', 8, 16);
+  ctx.fillStyle = 'rgba(255,190,90,0.95)';
+  ctx.fillText('— 自分の滑り', 8, 32);
+  ctx.fillStyle = 'rgba(220,235,250,0.6)';
+  ctx.fillText('中心線からの横ずれ ±16 m', W - 170, H - 8);
+}
+function lessonShowHistory() {
+  const st = lessonState;
+  st.prevPhase = st.phase;
+  st.phase = 'history';
+  const records = lessonLoadRuns();
+  const hist = lessonLoadFocusHistory();
+  let html = '';
+  if (!records.length) html = '<div class="lesson-hist-empty">まだレッスン記録はありません。</div>';
+  let lastDate = '';
+  for (const r of records) {
+    const d = new Date(r.ts);
+    const ds = d.getFullYear() + '/' + (d.getMonth() + 1) + '/' + d.getDate();
+    if (ds !== lastDate) { html += `<div class="lesson-hist-date">${ds}</div>`; lastDate = ds; }
+    const z = r.zones && r.zones[0];
+    const tags = (r.missTags || []).map((t) => LESSON_TAGS[t].label).join('・');
+    html += `<div class="lesson-hist-run"><div class="lesson-hist-head">${LESSON_DRILLS[r.drill].name}（${DROP_POINTS[r.drop].label}）${z ? ` — 帯内 ${z.turnsInBand}／${z.turnsTotal}` : ''}${tags ? ` ／ ${tags}` : ''}</div>` +
+      (r.feedback || []).map((l) => `<div class="lesson-hist-fb">${l}</div>`).join('') + '</div>';
+  }
+  if (hist.length) {
+    html += '<div class="lesson-hist-date">重点ポイントの状態</div>';
+    for (const h of hist) html += `<div class="lesson-hist-fb">・${LESSON_DRILLS[h.drill].name}：${LESSON_TAGS[h.tag].label} — ${h.state === 'resolved' ? '解消' : '継続中'}</div>`;
+  }
+  document.getElementById('lesson-history-body').innerHTML = html;
+  document.getElementById('lesson-history').hidden = false;
+}
+function lessonHideHistory() {
+  document.getElementById('lesson-history').hidden = true;
+  if (lessonState.phase === 'history') lessonState.phase = lessonState.prevPhase === 'history' ? 'title' : lessonState.prevPhase;
+}
+function lessonInitUi() {
+  const st = lessonState;
+  st.cueEl = document.getElementById('lesson-cue');
+  st.cueMainEl = document.getElementById('lesson-cue-main');
+  st.cueSubEl = document.getElementById('lesson-cue-sub');
+  st.hudEl = document.getElementById('lesson-hud');
+  document.getElementById('mode-main-btn').addEventListener('click', () => lessonSetMode(false));
+  document.getElementById('mode-lesson-btn').addEventListener('click', () => lessonSetMode(true));
+  document.querySelectorAll('#lesson-drop-row .lesson-drop-btn').forEach((b) => b.addEventListener('click', () => {
+    st.drop = b.dataset.drop;
+    st.drill = null;
+    lessonRefreshPanel();
+  }));
+  for (const id of ['D2', 'D4', 'D8']) {
+    document.getElementById('lesson-card-' + id).addEventListener('click', () => lessonSelectDrill(id));
+  }
+  document.getElementById('lesson-btn-demo').addEventListener('click', lessonStartDemo);
+  document.getElementById('lesson-btn-run').addEventListener('click', lessonStartRun);
+  document.getElementById('lesson-btn-close-brief').addEventListener('click', () => {
+    st.drill = null;
+    document.getElementById('lesson-brief').hidden = true;
+    st.phase = 'title';
+    lessonRefreshPanel();
+  });
+  document.getElementById('lesson-btn-history').addEventListener('click', lessonShowHistory);
+  document.getElementById('lesson-btn-history-close').addEventListener('click', lessonHideHistory);
+  document.getElementById('lesson-btn-again').addEventListener('click', lessonStartRun);
+  document.getElementById('lesson-btn-brief').addEventListener('click', () => { returnToTitle(); lessonState.phase = 'brief'; });
+  document.getElementById('lesson-btn-title').addEventListener('click', () => returnToTitle());
+  document.getElementById('lesson-btn-abort').addEventListener('click', lessonAbortRun);
+}
+lessonInitUi();
+
+// ---------- test hook (window.__patrol precedent) ----------
+window.__lesson = {
+  state: lessonState,
+  setMode: lessonSetMode,
+  deriveFeatures: lessonDeriveFeatures,
+  ensureGuide: lessonEnsureGuide,
+  aggregate: lessonAggregate,
+  deriveTags: lessonDeriveTags,
+  generateFeedback: lessonGenerateFeedback,
+  updateFocusHistory: lessonUpdateFocusHistory,
+  loadRuns: lessonLoadRuns,
+  startRun: lessonStartRun,
+  startDemo: lessonStartDemo,
+  testDemoReplay(drillId, dropId) {
+    lessonSetMode(true);
+    lessonState.drop = dropId;
+    lessonState.drill = drillId;
+    const g = lessonEnsureGuide(drillId, dropId);
+    if (!g) return null;
+    lessonState.activeFocus = [];
+    lessonState.focusCueIds = new Set();
+    lessonArmMeasure('demo');
+    lessonState.phase = 'demo';
+    const res = replayRecordedInputs(g.record.rle, dropId);
+    return { replay: res, fireLog: lessonState.lastFireLog, thresholds: g.thresholds, guideZoneTurns: g.guideZoneTurns };
+  },
+  testRunReplay(drillId, dropId, rle) {
+    lessonSetMode(true);
+    lessonState.drop = dropId;
+    lessonState.drill = drillId;
+    const g = lessonEnsureGuide(drillId, dropId);
+    if (!g) return null;
+    const agg = lessonAggregate(lessonLoadRuns(), drillId);
+    lessonState.activeFocus = agg.focus;
+    lessonState.focusCueIds = new Set();
+    for (const f of agg.focus) for (const c of LESSON_TAGS[f.tag].cues) lessonState.focusCueIds.add(c);
+    lessonArmMeasure('run');
+    lessonState.phase = 'run';
+    const res = replayRecordedInputs(rle, dropId);
+    return { replay: res, record: lessonState.lastDebrief ? lessonState.lastDebrief.record : null, fireLog: lessonState.lastFireLog };
+  }
+};
 
 const CAMERA_MODES = ['chase', 'fp', 'drone'];
 const CAMERA_MODE_LABELS = {
@@ -68005,6 +69451,7 @@ function stepSimulation(dt) {
   }
 
   updateCameraAndSkis(dt);
+  if (lessonModeOn) lessonObserveStep(dt);
 }
 
 const _seatPt = new THREE.Vector3();
@@ -68544,6 +69991,7 @@ function toggleHudVisibility() {
 
 window.addEventListener('keydown', (e) => {
   if (introDiveTimer > 0) skipGondolaIntro();
+  if (lessonModeOn && lessonKeyGuard(e)) return;
   if (e.code === 'KeyC') {
     e.preventDefault();
     cycleCameraMode();
@@ -68556,6 +70004,7 @@ window.addEventListener('keydown', (e) => {
   }
   if (e.code === 'Space') {
     e.preventDefault();
+    if (lessonModeOn) return;
     if (demoMode) {
       enterManualMode();
     } else {
@@ -68607,7 +70056,8 @@ window.addEventListener('blur', () => {
 
 // Relative-drag pointer/touch steering: steering is offset from initial touch-down X
 window.addEventListener('pointerdown', (e) => {
-  if (e.target && e.target.closest && e.target.closest('#top-controls, #touch-controls, #result-card, #debug-overlay, #loading-overlay, .drop-btn, .kv-btn')) return;
+  if (e.target && e.target.closest && e.target.closest('#top-controls, #touch-controls, #result-card, #debug-overlay, #loading-overlay, .drop-btn, .kv-btn, #lesson-panel, #lesson-debrief, #lesson-history, #lesson-hud, #mode-segment')) return;
+  if (lessonModeOn && lessonState.phase !== 'run' && lessonState.phase !== 'demo') return;
   skipGondolaIntro();
   dismissTitleOverlay();
   if (demoMode) enterManualMode();
