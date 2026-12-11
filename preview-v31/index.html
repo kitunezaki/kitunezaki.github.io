@@ -63899,9 +63899,9 @@ function buildSkierFigure() {
   const goggleFrame    = new THREE.MeshStandardMaterial({ color: 0x11151b, roughness: 0.42, metalness: 0.18 });
   const goggleLens     = new THREE.MeshPhysicalMaterial({
     color: 0xffffff, map: iridiumTex, emissiveMap: iridiumTex,
-    emissive: new THREE.Color(0xff7a18), emissiveIntensity: 0.26,
+    emissive: new THREE.Color(0xff7a18), emissiveIntensity: 0.40,
     roughness: 0.07, metalness: 0.55, clearcoat: 1.0, clearcoatRoughness: 0.05,
-    envMap: alpineEnvMap, envMapIntensity: 1.8
+    envMap: alpineEnvMap, envMapIntensity: 2.15
   });
   const goggleStrapMat = new THREE.MeshStandardMaterial({ color: 0xffffff, map: strapTex, roughness: 0.66, metalness: 0.04, side: THREE.DoubleSide });
 
@@ -63913,12 +63913,12 @@ function buildSkierFigure() {
   // DataTexture) shared as a bump map across every suit fabric.
   // Visual only: no joint, length or rig constant is touched.
   if (PHOTO_TEX.fabricBump) {
-    PHOTO_TEX.fabricBump.repeat.set(3, 3);
+    PHOTO_TEX.fabricBump.repeat.set(2, 2);
     for (const m of [pantsMat, thighLMat, thighRMat, shinMat, kneePadMat,
       jacketChestMat, jacketWaistMat, jacketArmUpMat, jacketForeLMat, jacketForeRMat,
       jacketBlackMat, gloveMat, gloveCuffMat]) {
       m.bumpMap = PHOTO_TEX.fabricBump;
-      m.bumpScale = 0.35;
+      m.bumpScale = 0.85;   // v37: stronger weave response (v34 scorecard: too subtle)
     }
   }
 
@@ -65435,7 +65435,7 @@ let sprayActiveCount = 0;
 
 function buildSpray() {
   for (let i = 0; i < MAX_SPRAY; i++) {
-    sprayPool.push({ x: 0, y: -9999, z: 0, vx: 0, vy: 0, vz: 0, age: 1, life: 0.5, size: 1, seed: (i * 0.6180339887) % 1 });
+    sprayPool.push({ x: 0, y: -9999, z: 0, vx: 0, vy: 0, vz: 0, age: 1, life: 0.5, maxLife: 0.5, size: 1, size0: 1, alphaPeak: 0, settled: false, settleAge: 0, clump: false, seed: (i * 0.6180339887) % 1 });
   }
   sprayGeo = new THREE.BufferGeometry();
   const pos = new Float32Array(MAX_SPRAY * 3);
@@ -65515,44 +65515,76 @@ function buildSpray() {
 }
 
 let sprayCursor = 0;
-function emitSpray(x, y, z, vx, vy, vz, count, spread, sizeScale = 1.0, lifeScale = 1.0) {
-  for (let i = 0; i < count; i++) {
-    const p = sprayPool[sprayCursor];
-    sprayCursor = (sprayCursor + 1) % MAX_SPRAY;
-    p.x = x + (sprayRng() - 0.5) * 0.52;
-    p.y = y + 0.06 + sprayRng() * 0.16;
-    p.z = z + (sprayRng() - 0.5) * 0.52;
-    p.vx = vx + (sprayRng() - 0.5) * spread;
-    p.vy = vy + (1.45 + sprayRng() * 2.35) * lifeScale;
-    p.vz = vz + (sprayRng() - 0.5) * spread;
-    p.age = 0;
-    p.life = (0.45 + sprayRng() * 0.55) * lifeScale;
-    p.size = (0.50 + sprayRng() * 0.78) * sizeScale;
-  }
+// v37: spray emission module state — per-channel rate accumulators and
+// heading/edge/speed history for turn-rate and deceleration estimates.
+let sprayAccCarve = 0, sprayAccSkid = 0, sprayAccBrake = 0, sprayAccSheen = 0;
+let sprayPrevHeading = null, sprayPrevEdge = 0, sprayPrevSpeed = 0;
+function emitSprayParticle(x, y, z, vx, vy, vz, sizeScale = 1.0, lifeScale = 1.0) {
+  const p = sprayPool[sprayCursor];
+  sprayCursor = (sprayCursor + 1) % MAX_SPRAY;
+  const clump = p.seed > 0.72;   // same split as the shader's isClump
+  p.clump = clump;
+  p.x = x; p.y = y; p.z = z;
+  p.vx = vx + (sprayRng() - 0.5) * 0.55;
+  p.vy = vy * (0.75 + sprayRng() * 0.55);
+  p.vz = vz + (sprayRng() - 0.5) * 0.55;
+  p.age = 0; p.settled = false; p.settleAge = 0;
+  p.maxLife = (clump ? 1.3 : 0.55) * lifeScale * (0.8 + sprayRng() * 0.4);
+  p.life = p.maxLife;
+  p.size0 = (clump ? 0.80 + sprayRng() * 0.70 : 0.40 + sprayRng() * 0.45) * sizeScale;
+  p.size = p.size0;
+  p.alphaPeak = clump ? 1.0 : 0.62;
 }
 
 function updateSpray(dt) {
   const pos = sprayGeo.attributes.position.array;
   const alpha = sprayGeo.attributes.aAlpha.array;
   const size = sprayGeo.attributes.aSize.array;
-  const drag = Math.exp(-2.8 * dt);
   let active = 0;
   for (let i = 0; i < MAX_SPRAY; i++) {
     const p = sprayPool[i];
-    if (p.age < p.life) {
-      p.age += dt;
-      p.vy -= 7.8 * dt;
-      p.vx *= drag; p.vz *= drag;
-      p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt;
-      const t = clamp(p.age / p.life, 0, 1);
-      pos[i * 3] = p.x; pos[i * 3 + 1] = p.y; pos[i * 3 + 2] = p.z;
-      alpha[i] = Math.sin(Math.min(1, t * 4.5) * Math.PI * 0.5) * Math.pow(1 - t, 1.25);
-      size[i] = p.size * (0.78 + t * 2.1);
-      active++;
-    } else {
+    if (!p.settled && p.age >= p.maxLife) {
       alpha[i] = 0;
       pos[i * 3 + 1] = -9999;
+      continue;
     }
+    active++;
+    if (p.settled) {
+      // Landed snow: sticks to the surface, fades out in 0.16s.
+      p.settleAge += dt;
+      const sf = clamp(1 - p.settleAge / 0.16, 0, 1);
+      pos[i * 3] = p.x; pos[i * 3 + 1] = p.y; pos[i * 3 + 2] = p.z;
+      alpha[i] = p.alphaPeak * sf;
+      size[i] = p.size;
+      if (sf <= 0) {
+        p.settled = false; p.age = p.maxLife;
+        alpha[i] = 0; pos[i * 3 + 1] = -9999;
+        active--;
+      }
+      continue;
+    }
+    p.age += dt;
+    // Class-split drag: clumps (seed>0.72) are dense and keep their
+    // momentum; fine crystals are light and decelerate fast.
+    const dr = Math.exp(-(p.clump ? 0.5 : 2.4) * dt);
+    p.vx *= dr; p.vz *= dr;
+    if (!p.clump) p.vy *= Math.exp(-0.9 * dt);
+    p.vy -= 9.8 * dt;   // full gravity: snow does not hang in the air
+    p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt;
+    // Ground contact against the rendered terrain mesh: land and stick
+    // instead of sinking through the slope or floating past it.
+    const gy = terrainMeshHeightAt(p.x, p.z) + 0.02;
+    if (p.vy <= 0 && p.y <= gy) {
+      p.y = gy; p.settled = true; p.settleAge = 0;
+      p.vx *= 0.3; p.vz *= 0.3; p.vy = 0;
+    }
+    const t = clamp(p.age / p.maxLife, 0, 1);
+    const fadeIn = clamp(p.age / 0.045, 0, 1);
+    pos[i * 3] = p.x; pos[i * 3 + 1] = p.y; pos[i * 3 + 2] = p.z;
+    alpha[i] = p.alphaPeak * fadeIn * (p.clump ? (1 - t * t * 0.35) : Math.pow(1 - t, 1.35));
+    p.size = p.size0 * (p.clump ? (1 + 0.30 * t) : (1 + 1.15 * t));
+    size[i] = p.size;
+    if (p.age >= p.maxLife) { alpha[i] = 0; pos[i * 3 + 1] = -9999; }
   }
   sprayActiveCount = active;
   sprayGeo.attributes.position.needsUpdate = true;
@@ -66800,9 +66832,11 @@ function resetSkier(snapCamera = false) {
 
   trackPts = [];
   updateTrackGeometry();
-  for (const p of sprayPool) p.age = p.life;
+  for (const p of sprayPool) { p.age = p.life; p.settled = false; p.settleAge = 0; }
   sprayRng = makeRng(90125);
   impactRng = makeRng(42025);
+  sprayAccCarve = 0; sprayAccSkid = 0; sprayAccBrake = 0; sprayAccSheen = 0;
+  sprayPrevHeading = null; sprayPrevEdge = 0; sprayPrevSpeed = 0;
   camState.latOffset.x = 0; camState.latOffset.v = 0;
   camState.shakeAmp = 0; camState.shakeTimer = 0; camState.fovKick = 0; camState.landDip = 0;
   updateSpray(0);
@@ -66858,6 +66892,12 @@ function emitImpactSpray(x, y, z, nx, nz, count, spread, sizeScale = 1.15, lifeS
     p.age = 0;
     p.life = (0.48 + impactRng() * 0.55) * lifeScale;
     p.size = (0.55 + impactRng() * 0.72) * sizeScale;
+    // v37: impact snow uses the same particle model (arc + ground settle)
+    p.maxLife = p.life;
+    p.size0 = p.size;
+    p.settled = false; p.settleAge = 0;
+    p.clump = p.seed > 0.72;
+    p.alphaPeak = p.clump ? 1.0 : 0.62;
   }
 }
 
@@ -67829,70 +67869,123 @@ function stepSimulation(dt) {
   }
   updateTrackGeometry();
 
-  // Emit carve/skid/braking spray (linked to snow surface type: powder throws big plumes, packed throws fine sharp spray)
+  // Emit spray — v37 physical model (BACKLOG #31; owner feedback on the
+  // v36 preview: the spray read as an unrealistic fountain). Spray is
+  // sourced from the ski edges and driven by state, not emitted blindly:
+  //   carveP : effective edge angle x speed, boosted by heading turn rate
+  //   skidP  : lateral slip speed (manualLatSpeed) x speed
+  //   brakeP : braking flag x speed x measured deceleration
+  //   sheenP : demo-mode gentle-cruise trace (keeps the patrol run alive)
+  // Ejected snow keeps only ~30% of the skier's velocity (the edge
+  // scrapes the rest off), is thrown outward + backward from the
+  // outside edge, rises little (snow is heavy), then arcs under full
+  // gravity and settles on the surface (updateSpray). Gentle straight
+  // glide emits essentially nothing. Parameters: review/v37-spray-report.md.
   const curSurfSpray = getSnowSurfaceAt(skier.x, skier.z);
-  const sprayEdgeAmt = Math.abs(getPoseCarve(skier.carve));
-  const isSkidSpray = !demoMode && !skier.airborne && skier.phase === 'skiing' && manualLatSpeed > 1.8 && skier.speed > 6.5;
-  const isPowderSpray = !skier.airborne && skier.phase === 'skiing' && curSurfSpray.id === 'powder' && skier.speed > 6.5;
-  const isCarvingSpray = !skier.airborne && skier.phase === 'skiing' && sprayEdgeAmt > 0.68 && skier.speed > 9.0;
-  const isBrakingSpray = !skier.airborne && skier.phase === 'skiing' && skier.braking && skier.speed > 4.5;
   const effEdge = (typeof skierPose !== 'undefined' && typeof skierPose.lastEffectiveEdge === 'number')
     ? skierPose.lastEffectiveEdge : getPoseCarve(skier.carve);
   const effEdgeAmt = Math.abs(effEdge);
+  const onSnow = !skier.airborne && skier.phase === 'skiing';
+  let headingRate = 0;
+  if (sprayPrevHeading !== null && dt > 0.0001) {
+    let dh = skier.heading - sprayPrevHeading;
+    dh = Math.atan2(Math.sin(dh), Math.cos(dh));
+    headingRate = clamp(dh / dt, -3, 3);
+  }
+  const decel = (sprayPrevSpeed > 0 && dt > 0.0001) ? clamp((sprayPrevSpeed - skier.speed) / dt / 7, 0, 1) : 0;
+  sprayPrevHeading = skier.heading; sprayPrevEdge = effEdge; sprayPrevSpeed = skier.speed;
+
+  const surfMul = curSurfSpray.sprayMul;
+  const surfSize = curSurfSpray.id === 'powder' ? 1.35 : (curSurfSpray.id === 'packed' ? 0.80 : (curSurfSpray.id === 'chopped' ? 1.12 : 1.0));
+  const surfLife = curSurfSpray.id === 'powder' ? 1.20 : (curSurfSpray.id === 'packed' ? 0.85 : 1.0);
+  const surfLoft = curSurfSpray.id === 'powder' ? 1.22 : (curSurfSpray.id === 'packed' ? 0.82 : 1.0);
+
+  let carveP = onSnow ? smoothstep(0.52, 0.95, effEdgeAmt) * smoothstep(5, 13, skier.speed) : 0;
+  carveP = clamp(carveP * (0.8 + 0.45 * clamp(Math.abs(headingRate) / 1.0, 0, 1)), 0, 1);
+  if (onSnow && curSurfSpray.id === 'powder' && skier.speed > 6.5) {
+    carveP = Math.max(carveP, 0.38 * smoothstep(6.5, 16, skier.speed)); // plowing powder throws snow even without a big edge
+  }
+  const skidP = (!demoMode && onSnow) ? clamp((manualLatSpeed - 1.6) / 5.0, 0, 1) * smoothstep(6, 10, skier.speed) : 0;
+  const brakeP = (onSnow && skier.braking) ? clamp(0.30 + skier.speed / 24 + decel * 0.9, 0, 1) : 0;
   const shallowMaskNow = (demoMode && typeof skierPose !== 'undefined' && skierPose.lastShallowMask) ? skierPose.lastShallowMask : 0;
-  const isLightOverlaySpray = demoMode && !isCarvingSpray && !isBrakingSpray
-    && effEdgeAmt > 0.44 && skier.speed > 13.5 && shallowMaskNow > 0.18;
-  if (typeof skierPose !== 'undefined') skierPose.lastOverlaySpray = isLightOverlaySpray ? 1 : 0;
-  if (isCarvingSpray || isBrakingSpray || isSkidSpray || isPowderSpray) {
+  const sheenP = (demoMode && onSnow) ? shallowMaskNow * smoothstep(0.40, 0.62, effEdgeAmt) * smoothstep(12, 20, skier.speed) : 0;
+  if (typeof skierPose !== 'undefined') skierPose.lastOverlaySpray = sheenP > 0.02 ? 1 : 0;
+
+  if (onSnow && (carveP > 0.01 || skidP > 0.01 || brakeP > 0.01 || sheenP > 0.01)) {
     const rx = Math.cos(skier.heading);
     const rz = -Math.sin(skier.heading);
-    const outDir = skier.braking ? (sprayRng() < 0.5 ? 1 : -1) : (isSkidSpray && Math.abs(skier.slipAngle) > 0.15 ? Math.sign(skier.slipAngle) : -Math.sign(skier.carve || 1));
-    const carvePow = Math.max(
-      smoothstep(0.68, 0.96, sprayEdgeAmt) * smoothstep(9.0, 22.0, skier.speed),
-      isSkidSpray ? clamp(manualLatSpeed / 6.5, 0, 1) : 0,
-      isPowderSpray ? smoothstep(6.5, 18.0, skier.speed) * 0.72 : 0
-    );
-    const baseInt = skier.braking ? 14 : Math.max(4, Math.round(4 + carvePow * 12.0));
-    const intensity = Math.max(2, Math.min(26, Math.round(baseInt * curSurfSpray.sprayMul)));
-    const surfSizeScale = curSurfSpray.id === 'powder' ? 1.38 : (curSurfSpray.id === 'packed' ? 0.78 : (curSurfSpray.id === 'chopped' ? 1.12 : 1.0));
-    const surfLifeScale = curSurfSpray.id === 'powder' ? 1.28 : (curSurfSpray.id === 'packed' ? 0.82 : 1.0);
-    const surfLoft = curSurfSpray.id === 'powder' ? 1.25 : 0.65;
-    const sv = skier.speed * 0.18;
-    const tailDist = 0.20 + sprayRng() * 0.70;
-    const latDist = outDir * (0.18 + sprayRng() * 0.24);
-    emitSpray(
-      skier.x - hx * tailDist + rx * latDist,
-      skier.y,
-      skier.z - hz * tailDist + rz * latDist,
-      rx * outDir * (3.2 + sv * 0.45) + hx * sv * 0.25,
-      surfLoft + sv * 0.10,
-      rz * outDir * (3.2 + sv * 0.45) + hz * sv * 0.25,
-      intensity,
-      curSurfSpray.id === 'powder' ? 2.85 : 2.25,
-      surfSizeScale,
-      surfLifeScale
-    );
-  } else if (isLightOverlaySpray) {
-    const rx = Math.cos(skier.heading);
-    const rz = -Math.sin(skier.heading);
-    const outDir = -Math.sign(effEdge);
-    const ovPow = smoothstep(0.44, 0.72, effEdgeAmt) * smoothstep(13.5, 22.0, skier.speed) * shallowMaskNow;
-    const intensity = Math.max(2, Math.round(2 + ovPow * 4.0));
-    const sv = skier.speed * 0.15;
-    const tailDist = 0.24 + sprayRng() * 0.56;
-    const latDist = outDir * (0.16 + sprayRng() * 0.18);
-    emitSpray(
-      skier.x - hx * tailDist + rx * latDist,
-      skier.y,
-      skier.z - hz * tailDist + rz * latDist,
-      rx * outDir * (1.9 + sv * 0.32) + hx * sv * 0.20,
-      0.32 + sv * 0.06,
-      rz * outDir * (1.9 + sv * 0.32) + hz * sv * 0.20,
-      intensity,
-      1.35,
-      0.72,
-      0.58
-    );
+    const latVel = skier.speed * Math.sin(skier.slipAngle || 0); // lateral slip velocity along the r axis
+    const hvx = hx * skier.speed + rx * latVel;
+    const hvz = hz * skier.speed + rz * latVel;
+    sprayAccCarve += carveP * (120 + 20 * skier.speed) * surfMul * dt;
+    sprayAccSkid += skidP * 520 * surfMul * dt;
+    sprayAccBrake += brakeP * 700 * surfMul * dt;
+    sprayAccSheen += sheenP * 30 * dt;
+    const nCarve = Math.floor(sprayAccCarve); sprayAccCarve -= nCarve;
+    const nSkid = Math.floor(sprayAccSkid); sprayAccSkid -= nSkid;
+    const nBrake = Math.floor(sprayAccBrake); sprayAccBrake -= nBrake;
+    const nSheen = Math.floor(sprayAccSheen); sprayAccSheen -= nSheen;
+    const edgeSide = -Math.sign(effEdge || skier.carve || 1); // outside of the turn (same side convention as v36)
+    const emitEdge = (count, ejBase, upBase, sizeS, lifeS) => {
+      for (let k = 0; k < count; k++) {
+        const along = 0.35 - Math.pow(sprayRng(), 0.8) * 1.20;   // +0.35 tip .. -0.85 tail, denser underfoot/tail
+        const lat = edgeSide * (0.17 + (sprayRng() - 0.5) * 0.05); // just outside the outside ski's edge
+        const ej = ejBase * (0.7 + sprayRng() * 0.6);
+        emitSprayParticle(
+          skier.x + hx * along + rx * lat,
+          skier.y + 0.03 + sprayRng() * 0.05,
+          skier.z + hz * along + rz * lat,
+          hvx * 0.30 + rx * edgeSide * ej - hx * ej * 0.45,
+          upBase * surfLoft,
+          hvz * 0.30 + rz * edgeSide * ej - hz * ej * 0.45,
+          sizeS, lifeS
+        );
+      }
+    };
+    emitEdge(Math.min(nCarve, 30), 1.1 + 4.3 * carveP, 0.25 + 1.85 * carveP, surfSize, surfLife);
+    emitEdge(Math.min(nSheen, 6), 0.9, 0.30, 0.70, 0.70);
+    if (nSkid > 0) {
+      // Skid: snow leaves the downhill edges in the slip direction.
+      const skidSide = Math.abs(skier.slipAngle || 0) > 0.12 ? Math.sign(skier.slipAngle) : edgeSide;
+      const nS = Math.min(nSkid, 30);
+      for (let k = 0; k < nS; k++) {
+        const along = 0.30 - Math.pow(sprayRng(), 0.8) * 1.10;
+        const lat = skidSide * (0.17 + (sprayRng() - 0.5) * 0.05);
+        const ej = (1.4 + 3.6 * skidP) * (0.7 + sprayRng() * 0.6);
+        emitSprayParticle(
+          skier.x + hx * along + rx * lat,
+          skier.y + 0.03 + sprayRng() * 0.05,
+          skier.z + hz * along + rz * lat,
+          hvx * 0.35 + rx * skidSide * ej - hx * ej * 0.30,
+          (0.30 + 1.50 * skidP) * surfLoft,
+          hvz * 0.35 + rz * skidSide * ej - hz * ej * 0.30,
+          surfSize, surfLife
+        );
+      }
+    }
+    if (nBrake > 0) {
+      // Braking / hockey stop: both skis skid sideways; the snow keeps
+      // the skier's forward momentum and piles off both edges.
+      const nB = Math.min(nBrake, 34);
+      for (let k = 0; k < nB; k++) {
+        const side = sprayRng() < 0.5 ? -1 : 1;
+        const along = -0.70 + sprayRng() * 1.40;
+        const lat = side * (0.14 + (sprayRng() - 0.5) * 0.05);
+        const ejSide = side * (0.8 + 1.6 * brakeP) * (0.6 + sprayRng() * 0.7);
+        emitSprayParticle(
+          skier.x + hx * along + rx * lat,
+          skier.y + 0.03 + sprayRng() * 0.05,
+          skier.z + hz * along + rz * lat,
+          hvx * 0.55 + rx * ejSide,
+          (0.30 + 1.10 * brakeP) * surfLoft,
+          hvz * 0.55 + rz * ejSide,
+          surfSize * 1.05, surfLife
+        );
+      }
+    }
+  } else {
+    // No banking: a burst must not discharge across a phase change.
+    sprayAccCarve = 0; sprayAccSkid = 0; sprayAccBrake = 0; sprayAccSheen = 0;
   }
   updateSpray(dt);
   updateAvalanche(dt);
