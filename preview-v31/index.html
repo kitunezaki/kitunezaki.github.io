@@ -145,7 +145,9 @@
   body.hud-hidden #demo-cta-pill,
   body.hud-hidden #impact-toast,
   body.hud-hidden #split-toast,
+  body.hud-hidden #air-toast,
   body.hud-hidden #gondola-intro-pill,
+  body.hud-hidden #challenge-pill,
   body.hud-hidden #hud-bottom,
   body.hud-hidden #hud-bl,
   body.hud-hidden #hud-br,
@@ -193,6 +195,28 @@
     transition: opacity 0.22s ease, transform 0.22s ease;
   }
   #split-toast.visible { opacity: 1; transform: translate(-50%, 0); }
+  /* v45 (BACKLOG #15): toast border follows the split delta class */
+  #split-toast.split-fast { border-color: rgba(94, 242, 168, 0.82); }
+  #split-toast.split-slow { border-color: rgba(255, 138, 122, 0.82); }
+  #split-toast.split-new  { border-color: rgba(255, 217, 125, 0.88); }
+  @keyframes splitToastPulse { 0% { scale: 1.07; } 100% { scale: 1; } }
+  #split-toast.pulse { animation: splitToastPulse 0.26s ease-out; }
+  /* v46 (BACKLOG #16): natural-air hang-time toast, below the split toast */
+  #air-toast {
+    position: fixed; top: 150px; left: 50%; transform: translate(-50%, -6px);
+    z-index: 26; pointer-events: none;
+    padding: 6px 14px; border-radius: 999px;
+    background: rgba(12, 24, 42, 0.78);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 217, 125, 0.66);
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.34);
+    color: #fff6dd; font-size: 12.5px; font-weight: 700; letter-spacing: 0.04em;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity 0.22s ease, transform 0.22s ease;
+  }
+  #air-toast.visible { opacity: 1; transform: translate(-50%, 0); }
 /* ===== Lesson mode (v38) ===== */
 /* #title-card is pointer-events:none by design; interactive lesson parts opt back in */
 #mode-segment button, .lesson-drop-btn, .lesson-card, .lesson-btn { pointer-events: auto; }
@@ -320,6 +344,50 @@
     border-color: rgba(255, 196, 128, 0.95);
     color: #ffffff;
   }
+  /* v41: weather selector (BACKLOG #1) — pill row under the key-visual button */
+  #weather-row {
+    pointer-events: auto;
+    margin-top: 7px;
+    display: flex; gap: 6px; justify-content: center;
+  }
+  #title-card.lesson-on #weather-row { display: none; }
+  /* v42: time-of-day selector (BACKLOG #2) — pill row under the weather row */
+  #time-row {
+    pointer-events: auto;
+    margin-top: 7px;
+    display: flex; gap: 6px; justify-content: center;
+  }
+  #title-card.lesson-on #time-row { display: none; }
+  .tod-btn {
+    pointer-events: auto;
+    padding: 5px 11px; border-radius: 999px;
+    border: 1px solid rgba(255, 226, 178, 0.45);
+    background: rgba(46, 34, 18, 0.72);
+    color: #fff4e0; font-size: 11.5px; font-weight: 700; letter-spacing: 0.03em;
+    cursor: pointer; touch-action: manipulation;
+    transition: background 0.14s ease, border-color 0.14s ease;
+  }
+  .tod-btn:hover { background: rgba(110, 78, 34, 0.85); border-color: rgba(255, 226, 168, 0.8); }
+  .tod-btn.active {
+    background: rgba(240, 164, 60, 0.42);
+    border-color: rgba(255, 214, 140, 0.92);
+    color: #ffffff;
+  }
+  .wx-btn {
+    pointer-events: auto;
+    padding: 5px 11px; border-radius: 999px;
+    border: 1px solid rgba(210, 234, 255, 0.45);
+    background: rgba(18, 34, 58, 0.72);
+    color: #eef7ff; font-size: 11.5px; font-weight: 700; letter-spacing: 0.03em;
+    cursor: pointer; touch-action: manipulation;
+    transition: background 0.14s ease, border-color 0.14s ease;
+  }
+  .wx-btn:hover { background: rgba(44, 82, 132, 0.85); border-color: rgba(190, 225, 255, 0.8); }
+  .wx-btn.active {
+    background: rgba(64, 158, 240, 0.42);
+    border-color: rgba(164, 224, 255, 0.92);
+    color: #ffffff;
+  }
   .res-splits {
     margin: -6px 0 12px;
     padding: 8px 10px; border-radius: 10px;
@@ -333,6 +401,7 @@
   }
   .res-split-name { color: rgba(224, 238, 255, 0.84); }
   .res-split-val { font-weight: 700; color: #fff; }
+  .res-split-sec { margin-left: 7px; font-size: 10.5px; font-weight: 600; color: rgba(178, 208, 238, 0.66); }
   #res-medal {
     display: none; margin: -4px 0 6px; font-size: 16px; font-weight: 800; letter-spacing: 0.05em;
   }
@@ -342,6 +411,64 @@
     color: rgba(255, 233, 201, 0.92); font-variant-numeric: tabular-nums;
   }
   #res-next.visible { display: block; }
+  /* v47 (BACKLOG #17): style titles + next-step advice on the result card */
+  #res-titles {
+    display: none; margin: 0 0 8px; font-size: 13.5px; font-weight: 800; letter-spacing: 0.05em;
+    color: #ffd76a; font-variant-numeric: tabular-nums;
+  }
+  #res-titles.visible { display: block; }
+  #res-advice {
+    display: none; margin: 0 0 12px; font-size: 12.5px; font-weight: 600; line-height: 1.55;
+    color: rgba(214, 240, 255, 0.94); font-variant-numeric: tabular-nums;
+  }
+  #res-advice.visible { display: block; }
+  /* v48 (BACKLOG #18): daily / weekly challenge card, start pill, verdict line */
+  #daily-card {
+    pointer-events: none;
+    margin: 10px auto 0; max-width: 440px;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  #title-card.lesson-on #daily-card { display: none; }
+  .daily-block {
+    padding: 8px 12px 10px; border-radius: 12px;
+    background: rgba(10, 24, 44, 0.55);
+    border: 1px solid rgba(164, 224, 255, 0.35);
+  }
+  .daily-head { font-size: 12px; font-weight: 800; letter-spacing: 0.06em; color: #ffe9b8; }
+  .daily-date { color: rgba(214, 240, 255, 0.85); font-weight: 700; margin-left: 4px; }
+  .daily-body { margin-top: 3px; font-size: 12px; font-weight: 600; line-height: 1.55; color: #eef7ff; font-variant-numeric: tabular-nums; }
+  .daily-status { color: rgba(178, 208, 238, 0.88); font-size: 11px; }
+  .daily-btn {
+    pointer-events: auto; margin-top: 6px;
+    padding: 5px 14px; border-radius: 999px;
+    border: 1px solid rgba(255, 214, 140, 0.6);
+    background: rgba(150, 96, 30, 0.55);
+    color: #fff4e0; font-size: 12px; font-weight: 800; letter-spacing: 0.04em;
+    cursor: pointer; touch-action: manipulation;
+    transition: background 0.14s ease, border-color 0.14s ease;
+  }
+  .daily-btn:hover { background: rgba(196, 128, 40, 0.7); border-color: rgba(255, 226, 168, 0.9); }
+  #challenge-pill {
+    position: fixed; top: 150px; left: 50%; transform: translate(-50%, -6px);
+    z-index: 25; pointer-events: none;
+    max-width: min(92vw, 600px);
+    padding: 7px 16px; border-radius: 999px;
+    background: rgba(12, 24, 42, 0.86);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 214, 140, 0.66);
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.38);
+    color: #fff4e0; font-size: 13px; font-weight: 700; letter-spacing: 0.03em;
+    font-variant-numeric: tabular-nums;
+    opacity: 0;
+    transition: opacity 0.22s ease, transform 0.22s ease;
+  }
+  #challenge-pill.visible { opacity: 1; transform: translate(-50%, 0); }
+  #res-challenge {
+    display: none; margin: 0 0 12px; font-size: 13px; font-weight: 700; line-height: 1.55;
+    color: rgba(214, 240, 255, 0.94); font-variant-numeric: tabular-nums;
+  }
+  #res-challenge.visible { display: block; }
+  #res-challenge.achieved { color: #ffd76a; }
   #drop-medal-info {
     margin-top: 10px; font-size: 11px; font-weight: 600; letter-spacing: 0.02em;
     color: rgba(255, 233, 201, 0.92); font-variant-numeric: tabular-nums;
@@ -53784,6 +53911,29 @@ window.__bootWatchdog = setInterval(function () {
     </div>
     <div id="drop-medal-info"></div>
     <button id="btn-keyvisual" class="kv-btn" type="button" aria-pressed="false">夕景キービジュアル</button>
+    <div id="weather-row" role="group" aria-label="天候選択">
+      <button class="wx-btn active" data-weather="clear" type="button" aria-pressed="true">晴天</button>
+      <button class="wx-btn" data-weather="snow" type="button" aria-pressed="false">降雪</button>
+      <button class="wx-btn" data-weather="blizzard" type="button" aria-pressed="false">吹雪</button>
+    </div>
+    <div id="time-row" role="group" aria-label="時間帯選択">
+      <button class="tod-btn" data-time="morning" type="button" aria-pressed="false">朝</button>
+      <button class="tod-btn active" data-time="day" type="button" aria-pressed="true">昼</button>
+      <button class="tod-btn" data-time="evening" type="button" aria-pressed="false">夕方</button>
+      <button class="tod-btn" data-time="night" type="button" aria-pressed="false">ナイター</button>
+    </div>
+    <div id="daily-card">
+      <div class="daily-block">
+        <div class="daily-head">今日のトマム<span id="daily-date" class="daily-date"></span></div>
+        <div id="daily-body" class="daily-body"></div>
+        <button id="btn-daily-start" class="daily-btn" type="button">今日のお題で滑る</button>
+      </div>
+      <div class="daily-block">
+        <div class="daily-head">今週のお題<span id="weekly-date" class="daily-date"></span></div>
+        <div id="weekly-body" class="daily-body"></div>
+        <button id="btn-weekly-start" class="daily-btn" type="button">今週のお題で滑る</button>
+      </div>
+    </div>
 <div id="mode-segment" role="group" aria-label="モード切替">
   <button id="mode-main-btn" class="active" type="button">通常モード</button>
   <button id="mode-lesson-btn" type="button">レッスンモード</button>
@@ -53805,7 +53955,7 @@ window.__bootWatchdog = setInterval(function () {
     <div class="lesson-card-zone" id="lesson-card-D4-zone"></div>
   </div>
   <div class="lesson-card" id="lesson-card-D8">
-    <div class="lesson-card-name">D8 線を読む</div>
+    <div class="lesson-card-name">D8 線を読む（観察）</div>
     <div class="lesson-card-quote">「スキーは滑らすものというのを意識する」</div>
     <div class="lesson-card-zone" id="lesson-card-D8-zone"></div>
   </div>
@@ -53824,6 +53974,8 @@ window.__bootWatchdog = setInterval(function () {
 
   <div id="impact-toast" aria-live="polite"></div>
   <div id="split-toast" aria-live="polite"></div>
+  <div id="air-toast" aria-live="polite"></div>
+  <div id="challenge-pill" aria-live="polite"></div>
   <div id="gondola-intro-pill" aria-live="polite">雲海ゴンドラ乗車中 — 霧氷テラス 1,088m へ（タップ／キーでスキップ）</div>
   <div id="demo-cta-pill">タップ／キー入力で自分で滑れます</div>
   <div id="hud-stall-hint" aria-live="polite"><kbd>W</kbd> / <kbd>↑</kbd> 長押しで漕いで進めます</div>
@@ -53845,11 +53997,15 @@ window.__bootWatchdog = setInterval(function () {
       <div class="res-cell"><div class="res-label">最高速度</div><div id="res-max-speed" class="res-val">0 km/h</div></div>
       <div class="res-cell"><div class="res-label">平均速度</div><div id="res-avg-speed" class="res-val">0 km/h</div></div>
       <div class="res-cell"><div class="res-label">滑走距離</div><div id="res-dist" class="res-val">0.00 km</div></div>
+      <div class="res-cell"><div class="res-label">最大エア</div><div id="res-max-air" class="res-val">—</div></div>
       <div class="res-cell res-wide"><div class="res-label">転倒回数</div><div id="res-crashes" class="res-val">0回（ノーミス！）</div></div>
     </div>
+    <div id="res-titles"></div>
     <div id="res-splits" class="res-splits"></div>
     <div id="res-medal"></div>
     <div id="res-next"></div>
+    <div id="res-advice"></div>
+    <div id="res-challenge"></div>
     <div class="res-actions">
       <button id="btn-retry" class="res-btn" type="button">もう1回 (R)</button>
       <button id="btn-result-title" class="res-btn" type="button">タイトルへ</button>
@@ -53966,7 +54122,10 @@ const DATA = {
     {
       id: 'powder_express', name: 'パウダーエキスプレス', type: 'quad', hooded: true,
       officialLen: 1795, base: [0.6657, 0.2585], top: [0.4465, 0.1250],
-      nSpans: 10, chairs: 16, hoodColor: 0x1b4d3e, speed: 0.0058
+      nSpans: 10, chairs: 16, hoodColor: 0x1b4d3e, speed: 0.0058,
+      // v39: non-uniform spans — the uniform f=0.6 tower landed inside the Silver Bell piste
+      // (centerline +11.20 m); fractions move Tower #6 to the left flank outside the corridor.
+      spanFractions: [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.694, 0.764, 0.832, 0.9, 1.0]
     },
     {
       id: 'tower_express', name: 'タワーエキスプレス', type: 'quad', hooded: true,
@@ -54077,7 +54236,26 @@ const _lightingState = {
   // v33: Nano Banana dusk grade switches (visual only). duskLook is per-drop
   // (sunset_tower), duskMode is the global toggle from the title key visual.
   duskLook: false,
-  duskMode: false
+  duskMode: false,
+  // v41: weather preset (BACKLOG #1) — 'clear' (default; the exact v40 look) /
+  // 'snow' / 'blizzard'. Visual only: applied as an overlay at the end of
+  // updateLightingArc and never read by physics, so tapes stay bit-identical.
+  weather: 'clear',
+  // v42: time-of-day preset (BACKLOG #2) — 'day' (default; the exact v41
+  // look) / 'morning' / 'evening' / 'night'. Visual only: applied as an
+  // overlay inside updateLightingArc (day + dusk branches, before the
+  // weather overlay) and never read by physics, so tapes stay
+  // bit-identical. The nightMode branch (麓ナイト探索 drop) is that drop's
+  // own fixed night and is left untouched.
+  timeOfDay: 'day',
+  // v43: night-dimming factor for the fixed-brightness white atmospheric
+  // elements (avalanche powder cloud + rare cloud-sea layer). Their shaders
+  // carry baked-in daylight colors and ignored the palette, so they stayed
+  // bright white at night (v42 Decisions: low_oddity -0.231). 1.0 in the
+  // day/dusk branches; ATMOS_NIGHT_DIM in the nightMode branch and in the
+  // v42 'night' time-of-day absolute set. Visual only, never read by
+  // physics, so tapes stay bit-identical.
+  nightDim: 1.0
 };
 const emissiveRegistry = [];
 function registerEmissive(mat, dayIntensity, sunsetIntensity) {
@@ -55575,6 +55753,22 @@ const _nightHemiSky = new THREE.Color(0x3a5b94);
 const _nightHemiGnd = new THREE.Color(0x4a668c);
 const _nightMoonDir = new THREE.Vector3(-0.35, 0.56, 0.75).normalize();
 
+// v43: night-dimming for the fixed-brightness atmospheric whites (avalanche
+// powder + cloud sea). One shared factor, driven by the lighting branches
+// via _lightingState.nightDim, so both elements follow the palette —
+// including on the existing night drop, not just the v42 night preset.
+// 0.35 brings the baked-in daylight whites (0.95..1.05) down to the moonlit
+// snow range of the night palette (sun 0.78 vs day 2.85).
+const ATMOS_NIGHT_DIM = 0.35;
+function syncAtmosNightDim() {
+  if (typeof cloudSeaUniforms !== 'undefined' && cloudSeaUniforms) {
+    cloudSeaUniforms.uNightDim.value = _lightingState.nightDim;
+  }
+  if (typeof avMat !== 'undefined' && avMat) {
+    avMat.uniforms.uNightDim.value = _lightingState.nightDim;
+  }
+}
+
 // v33: Nano Banana dusk palette — sampled 2026-12-10 from the generated stills
 // nanobanana-trial/skybox-dusk-from-terrace.jpg and flow-frame-start.jpg
 // (patch means over cloud-free sky / haze areas; see the v33 report in review/).
@@ -55595,6 +55789,7 @@ function updateLightingArc(progress) {
     // M20b Night Exploration (麓ナイト探索): moonlit alpine twilight with glowing resort lights
     const sT = 1.0;
     _lightingState.sunsetT = sT;
+    _lightingState.nightDim = ATMOS_NIGHT_DIM;
     SUN_DIR.copy(_nightMoonDir);
     _lightingState.skyHorizon.copy(_nightHorizon);
     _lightingState.skyMid.copy(_nightMid);
@@ -55628,6 +55823,8 @@ function updateLightingArc(progress) {
       const e = emissiveRegistry[i];
       e.mat.emissiveIntensity = Math.max(e.sunsetIntensity * 1.45, e.dayIntensity);
     }
+    syncAtmosNightDim();
+    applyWeatherOverlay();
     return;
   }
   // v33: Nano Banana dusk grade (fixed palette, see _nb* constants). Active for
@@ -55637,6 +55834,7 @@ function updateLightingArc(progress) {
   if (_lightingState.duskLook || _lightingState.duskMode) {
     const sT = 0.85;
     _lightingState.sunsetT = sT;
+    _lightingState.nightDim = 1.0;
     SUN_DIR.lerpVectors(SUN_DAY, SUN_SUNSET, 0.9).normalize();
     _lightingState.skyHorizon.copy(_nbHorizon);
     _lightingState.skyMid.copy(_nbMid);
@@ -55683,11 +55881,15 @@ function updateLightingArc(progress) {
       const e = emissiveRegistry[i];
       e.mat.emissiveIntensity = lerp(e.dayIntensity, e.sunsetIntensity, sT);
     }
+    syncAtmosNightDim();
+    applyTimeOfDayOverlay();
+    applyWeatherOverlay();
     return;
   }
   // Clear alpine daytime across upper half (p=0..0.46), transitioning smoothly to golden sunset by the base (p=0.92..1.0)
   const sT = smoothstep(0.46, 0.93, p);
   _lightingState.sunsetT = sT;
+  _lightingState.nightDim = 1.0;
 
   SUN_DIR.lerpVectors(SUN_DAY, SUN_SUNSET, sT).normalize();
   _lightingState.skyHorizon.copy(_dayHorizon).lerp(_setHorizon, sT);
@@ -55733,10 +55935,162 @@ function updateLightingArc(progress) {
     cloudSeaUniforms.uSunsetT.value = sT;
     cloudSeaUniforms.uTime.value = simTime;
   }
+  syncAtmosNightDim();
 
   for (let i = 0; i < emissiveRegistry.length; i++) {
     const e = emissiveRegistry[i];
     e.mat.emissiveIntensity = lerp(e.dayIntensity, e.sunsetIntensity, sT);
+  }
+  applyTimeOfDayOverlay();
+  applyWeatherOverlay();
+}
+
+// v41: weather overlay (BACKLOG #1). Runs at the end of every
+// updateLightingArc branch (day / dusk / night) so the presets compose with
+// the existing lighting arcs. 'clear' is a no-op, which keeps the default
+// look — and every deterministic capture — identical to v40. Only visual
+// state is touched (fog, sky/fog colors, light intensities, exposure);
+// _lightingState.fogColor is shared by reference with the sky, terrain and
+// tree haze uniforms, so the graying propagates consistently.
+const WEATHER_PRESETS = {
+  snow:     { fogAdd: 0.00028, fogGrayMix: 0.45, skyGrayMix: 0.35, sunMul: 0.72, hemiMul: 1.06, exposureAdd: -0.03, flakes: 1600, fall: [-1.1, -1.7, 0.35], flakeScale: 1.15, opacity: 0.9 },
+  blizzard: { fogAdd: 0.00060, fogGrayMix: 0.70, skyGrayMix: 0.55, sunMul: 0.50, hemiMul: 1.12, exposureAdd: -0.05, flakes: 4096, fall: [-4.6, -3.4, 1.4], flakeScale: 1.45, opacity: 0.95 }
+};
+const _weatherGray = new THREE.Color(0xdde5ee);
+function applyWeatherOverlay() {
+  const w = _lightingState.weather;
+  if (!w || w === 'clear') return;
+  const P = WEATHER_PRESETS[w];
+  if (!P) return;
+  if (scene.fog) {
+    scene.fog.density += P.fogAdd;
+    scene.fog.color.lerp(_weatherGray, P.fogGrayMix);
+    _lightingState.fogColor.copy(scene.fog.color);
+    scene.background = _lightingState.fogColor;
+  }
+  _lightingState.skyHorizon.lerp(_weatherGray, P.skyGrayMix);
+  _lightingState.skyMid.lerp(_weatherGray, P.skyGrayMix);
+  _lightingState.skyZenith.lerp(_weatherGray, P.skyGrayMix * 0.8);
+  if (sunLight) sunLight.intensity *= P.sunMul;
+  if (hemiLight) hemiLight.intensity *= P.hemiMul;
+  _lightingState.exposure = Math.max(0.8, _lightingState.exposure + P.exposureAdd);
+  renderer.toneMappingExposure = _lightingState.exposure;
+}
+
+// v42: time-of-day overlay (BACKLOG #2). Runs inside updateLightingArc at
+// the tail of the day and dusk branches, BEFORE applyWeatherOverlay(), so
+// the v41 weather amounts compose on top unchanged. 'day' is a no-op,
+// which keeps the default look — and every deterministic capture —
+// identical to v41. The nightMode branch never calls this: that drop's
+// lighting is already the fixed night below. Only visual state is
+// touched; _lightingState.fogColor is shared by reference with the sky,
+// terrain and tree haze uniforms, so palette changes propagate
+// consistently, and SUN_DIR is shared by reference with the shader
+// uSunDir uniforms and the shadow camera.
+const _todMorningDir = new THREE.Vector3(-0.58, 0.26, 0.77).normalize();
+const TOD_PRESETS = {
+  morning: {
+    mix: 0.62,
+    horizon: new THREE.Color(0xf2cf9f), mid: new THREE.Color(0x6ea6e2), zenith: new THREE.Color(0x1e56b4),
+    fog: new THREE.Color(0xe9dcc6), sunCol: new THREE.Color(0xffedd4),
+    hemiSky: new THREE.Color(0x95c6fb), hemiGnd: new THREE.Color(0xa9c0da),
+    sunDir: _todMorningDir, sunDirMix: 0.78,
+    sunMul: 0.92, hemiMul: 1.03, fogMul: 0.90, exposureAdd: 0.01, bloomTo: 0.44, sunsetTTo: 0.20, emissiveT: 0.30
+  },
+  evening: {
+    mix: 0.70,
+    horizon: _setHorizon, mid: _setMid, zenith: _setZenith,
+    fog: _setFogCol, sunCol: _setSunCol,
+    hemiSky: _setHemiSky, hemiGnd: _setHemiGnd,
+    sunDir: SUN_SUNSET, sunDirMix: 0.80,
+    sunMul: 0.85, hemiMul: 0.95, fogMul: 1.15, exposureAdd: 0.02, bloomTo: 0.68, sunsetTTo: 0.85, emissiveT: 0.75
+  }
+};
+function applyTimeOfDayOverlay() {
+  const t = _lightingState.timeOfDay;
+  if (!t || t === 'day') return;
+  if (t === 'night') {
+    // Mirror of the nightMode branch palette (M20b 麓ナイト探索), applied
+    // as an absolute set so the day/dusk courses can be skied under the
+    // same moonlit resort night. Kept in sync with that branch by the
+    // v42 functional checks (night preset state vs night drop state).
+    _lightingState.sunsetT = 1.0;
+    SUN_DIR.copy(_nightMoonDir);
+    _lightingState.skyHorizon.copy(_nightHorizon);
+    _lightingState.skyMid.copy(_nightMid);
+    _lightingState.skyZenith.copy(_nightZenith);
+    _lightingState.fogColor.copy(_nightFogCol);
+    _lightingState.sunColor.copy(_nightSunCol);
+    _lightingState.hemiSky.copy(_nightHemiSky);
+    _lightingState.hemiGround.copy(_nightHemiGnd);
+    _lightingState.bloomStrength = 0.92;
+    _lightingState.exposure = 1.12;
+    renderer.toneMappingExposure = _lightingState.exposure;
+    if (scene.fog) {
+      scene.fog.color.copy(_lightingState.fogColor);
+      scene.fog.density = 0.000185;
+    }
+    scene.background = _lightingState.fogColor;
+    if (sunLight) {
+      sunLight.color.copy(_lightingState.sunColor);
+      sunLight.intensity = 0.78;
+    }
+    if (hemiLight) {
+      hemiLight.color.copy(_lightingState.hemiSky);
+      hemiLight.groundColor.copy(_lightingState.hemiGround);
+      hemiLight.intensity = 0.78;
+    }
+    if (skyUniforms) skyUniforms.uSunsetT.value = 0.12;
+    if (terrainShaderUniforms) terrainShaderUniforms.uSunsetT.value = 0.65;
+    if (typeof treeShaderUniforms !== 'undefined' && treeShaderUniforms) treeShaderUniforms.uSunsetT.value = 0.65;
+    if (typeof trackMatUniforms !== 'undefined' && trackMatUniforms) trackMatUniforms.uColor.value.set(0x2d4466);
+    for (let i = 0; i < emissiveRegistry.length; i++) {
+      const e = emissiveRegistry[i];
+      e.mat.emissiveIntensity = Math.max(e.sunsetIntensity * 1.45, e.dayIntensity);
+    }
+    _lightingState.nightDim = ATMOS_NIGHT_DIM;
+    syncAtmosNightDim();
+    return;
+  }
+  const P = TOD_PRESETS[t];
+  if (!P) return;
+  const m = P.mix;
+  _lightingState.skyHorizon.lerp(P.horizon, m);
+  _lightingState.skyMid.lerp(P.mid, m);
+  _lightingState.skyZenith.lerp(P.zenith, m);
+  _lightingState.fogColor.lerp(P.fog, m);
+  _lightingState.sunColor.lerp(P.sunCol, m);
+  _lightingState.hemiSky.lerp(P.hemiSky, m);
+  _lightingState.hemiGround.lerp(P.hemiGnd, m);
+  if (scene.fog) {
+    scene.fog.color.copy(_lightingState.fogColor);
+    scene.fog.density *= P.fogMul;
+  }
+  scene.background = _lightingState.fogColor;
+  SUN_DIR.lerp(P.sunDir, P.sunDirMix).normalize();
+  if (sunLight) {
+    sunLight.color.copy(_lightingState.sunColor);
+    sunLight.intensity *= P.sunMul;
+  }
+  if (hemiLight) {
+    hemiLight.color.copy(_lightingState.hemiSky);
+    hemiLight.groundColor.copy(_lightingState.hemiGround);
+    hemiLight.intensity *= P.hemiMul;
+  }
+  _lightingState.bloomStrength = lerp(_lightingState.bloomStrength, P.bloomTo, m);
+  _lightingState.exposure = Math.min(1.2, Math.max(0.85, _lightingState.exposure + P.exposureAdd));
+  renderer.toneMappingExposure = _lightingState.exposure;
+  const sT = lerp(_lightingState.sunsetT, P.sunsetTTo, m);
+  _lightingState.sunsetT = sT;
+  if (skyUniforms) skyUniforms.uSunsetT.value = sT;
+  if (terrainShaderUniforms) terrainShaderUniforms.uSunsetT.value = sT;
+  if (typeof treeShaderUniforms !== 'undefined' && treeShaderUniforms) treeShaderUniforms.uSunsetT.value = sT;
+  if (typeof trackMatUniforms !== 'undefined' && trackMatUniforms) trackMatUniforms.uColor.value.copy(_dayTrackCol).lerp(_setTrackCol, sT);
+  if (typeof cloudSeaUniforms !== 'undefined' && cloudSeaUniforms) cloudSeaUniforms.uSunsetT.value = sT;
+  syncAtmosNightDim();
+  for (let i = 0; i < emissiveRegistry.length; i++) {
+    const e = emissiveRegistry[i];
+    e.mat.emissiveIntensity = lerp(e.dayIntensity, e.sunsetIntensity, Math.max(sT, P.emissiveT));
   }
 }
 
@@ -58883,10 +59237,11 @@ function buildAllChairlifts() {
     const stationLift = isQuad ? 5.8 : 4.8;
     const minSpanClear = isQuad ? 6.2 : 5.2;
     const N_SPANS = lf.nSpans;
+    const spanFr = (lf.spanFractions && lf.spanFractions.length === N_SPANS + 1) ? lf.spanFractions : null;
 
     const nodes = [];
     for (let i = 0; i <= N_SPANS; i++) {
-      const f = i / N_SPANS;
+      const f = spanFr ? spanFr[i] : i / N_SPANS;
       const x = lerp(bx, tx, f);
       const z = lerp(bz, tz, f);
       const groundY = terrainMeshHeightAt(x, z);
@@ -61273,6 +61628,7 @@ function resizePostProcessing() {
 
 function renderFrame() {
   if (typeof updateTreeLOD === 'function') updateTreeLOD(camera.position);
+  if (typeof updateSnowfall === 'function') updateSnowfall();
   if (!postFX || !postFX.enabled) {
     updateChapelReflection(camera);
     renderer.render(scene, camera);
@@ -61346,6 +61702,26 @@ const _npcQuat = new THREE.Quaternion();
 const _npcEuler = new THREE.Euler(0, 0, 0, 'YXZ');
 const _npcPos = new THREE.Vector3();
 const _npcScale = new THREE.Vector3(1.05, 1.05, 1.05);
+const _npcScaleV = new THREE.Vector3();
+
+// v44 (BACKLOG #3): per-NPC visual variety helpers. VISUAL ONLY — nothing
+// here feeds physics; NPC collisions use tr.wx / tr.wz / tr.r exclusively.
+// visScale: cfg.visScale wins, else a deterministic golden-ratio spread
+// (1.019..1.114) around the 1.05 base so the existing crowds vary too.
+function npcVisScaleFor(cfg, i) {
+  if (cfg && typeof cfg.visScale === 'number') return cfg.visScale;
+  const frac = (i * 0.6180339887) % 1;
+  return 1.05 * (0.97 + 0.09 * frac);
+}
+// Pants colours: cfg.pants wins, else a deterministic palette by index.
+// The leg geometries' vertex colours are whitened in buildNpcSkiers, so
+// this instance tint carries the pants colour (same mechanism as the
+// jacket colour on the body).
+const NPC_PANTS_PALETTE = [0x252b36, 0x8c2b2e, 0x1f4e79, 0x2e5e4e, 0xb3541e, 0x3c3663, 0x59524a, 0x7a1f3d, 0x274156, 0x6b3a1f];
+function npcPantsFor(cfg, i) {
+  if (cfg && typeof cfg.pants === 'number') return cfg.pants;
+  return NPC_PANTS_PALETTE[i % NPC_PANTS_PALETTE.length];
+}
 const _npcOne = new THREE.Vector3(1, 1, 1);
 const _npcAnkle = new THREE.Vector3();
 const _npcHip = new THREE.Vector3();
@@ -61374,11 +61750,11 @@ function buildNpcSkiers() {
   for (const sx of [0.165, -0.165]) {
     const sh = new THREE.CylinderGeometry(0.068, 0.074, NPC_L_SHIN, 6);
     sh.translate(sx, NPC_L_SHIN * 0.5, 0);
-    fillVertexColor(sh, 0x222a36);
+    fillVertexColor(sh, 0xf4f6f9);
     shinParts.push(sh);
     const kn = new THREE.SphereGeometry(0.074, 7, 6);
     kn.translate(sx, NPC_L_SHIN, 0.01);
-    fillVertexColor(kn, 0x1a202a);
+    fillVertexColor(kn, 0xe6ebf1);
     shinParts.push(kn);
   }
   const npcShinsGeo = mergeGeometries(shinParts);
@@ -61387,13 +61763,13 @@ function buildNpcSkiers() {
   for (const sx of [0.15, -0.15]) {
     const th = new THREE.CylinderGeometry(0.088, 0.068, NPC_L_THIGH, 6);
     th.translate(sx, NPC_L_THIGH * 0.5, 0);
-    fillVertexColor(th, 0x222a36);
+    fillVertexColor(th, 0xf4f6f9);
     thighParts.push(th);
   }
   const pelvisCap = new THREE.CylinderGeometry(0.17, 0.19, 0.14, 8);
   pelvisCap.scale(1.22, 1.0, 0.78);
   pelvisCap.translate(0, NPC_L_THIGH, 0);
-  fillVertexColor(pelvisCap, 0x222a36);
+  fillVertexColor(pelvisCap, 0xeef1f5);
   thighParts.push(pelvisCap);
   const npcThighsGeo = mergeGeometries(thighParts);
 
@@ -61456,7 +61832,47 @@ function buildNpcSkiers() {
     { resting: true, s: 3684, latOff: -18.2, yawOff:  1.30, color: 0x2563eb },
     { resting: true, s: 3706, latOff:  16.8, yawOff: -0.95, color: 0xf59e0b },
     { resting: true, s: 3714, latOff:  18.4, yawOff: -1.35, color: 0x0d9488 },
-    { resting: true, s: 3726, latOff: -17.2, yawOff:  0.70, color: 0x8b5cf6 }
+    { resting: true, s: 3726, latOff: -17.2, yawOff:  0.70, color: 0x8b5cf6 },
+
+    // v44 (BACKLOG #3): Unkai Gondola base queue — two parallel lanes of
+    // resting figures beside the final approach, facing the gondola base
+    // at the course end (probe-verified on v43: dTraj >= 16.75 m, flat
+    // station-pad terrain; see reports/v44-diagnosis/). Lane A (-13.5):
+    { resting: true, s: 3754.8, latOff: -13.5, yawOff:  0.06, color: 0xe63946, pants: 0x252b36, visScale: 1.06 },
+    { resting: true, s: 3757.6, latOff: -13.5, yawOff: -0.05, color: 0x1d8cf8, pants: 0x59524a, visScale: 1.02 },
+    { resting: true, s: 3760.4, latOff: -13.5, yawOff:  0.11, color: 0xff9f1c, pants: 0x1f4e79, visScale: 1.09 },
+    { resting: true, s: 3763.2, latOff: -13.5, yawOff:  0.00, color: 0x2ec4b6, pants: 0x8c2b2e, visScale: 0.90 },
+    { resting: true, s: 3766.0, latOff: -13.5, yawOff: -0.09, color: 0xf72585, pants: 0x252b36, visScale: 1.04 },
+    { resting: true, s: 3768.8, latOff: -13.5, yawOff:  0.04, color: 0x3a86ff, pants: 0x2e5e4e, visScale: 1.10 },
+    { resting: true, s: 3771.6, latOff: -13.5, yawOff:  0.13, color: 0xffbe0b, pants: 0x3c3663, visScale: 0.99 },
+    { resting: true, s: 3774.4, latOff: -13.5, yawOff: -0.03, color: 0xfb5607, pants: 0x6b3a1f, visScale: 1.05 },
+    { resting: true, s: 3777.2, latOff: -13.5, yawOff:  0.08, color: 0x10b981, pants: 0x274156, visScale: 1.01 },
+    { resting: true, s: 3780.0, latOff: -13.5, yawOff:  0.02, color: 0x6366f1, pants: 0x7a1f3d, visScale: 1.07 },
+    // Lane B (-17.5):
+    { resting: true, s: 3754.8, latOff: -17.5, yawOff: -0.04, color: 0xe11d48, pants: 0x1f4e79, visScale: 1.03 },
+    { resting: true, s: 3757.6, latOff: -17.5, yawOff:  0.09, color: 0x0ea5e9, pants: 0x252b36, visScale: 1.08 },
+    { resting: true, s: 3760.4, latOff: -17.5, yawOff: -0.11, color: 0xf97316, pants: 0x59524a, visScale: 0.98 },
+    { resting: true, s: 3763.2, latOff: -17.5, yawOff:  0.05, color: 0x06d6a0, pants: 0x8c2b2e, visScale: 1.05 },
+    { resting: true, s: 3766.0, latOff: -17.5, yawOff:  0.00, color: 0xa78bfa, pants: 0x2e5e4e, visScale: 1.10 },
+    { resting: true, s: 3768.8, latOff: -17.5, yawOff: -0.07, color: 0x38bdf8, pants: 0x252b36, visScale: 1.00 },
+    { resting: true, s: 3771.6, latOff: -17.5, yawOff:  0.03, color: 0xfbbf24, pants: 0x3c3663, visScale: 1.06 },
+    { resting: true, s: 3774.4, latOff: -17.5, yawOff:  0.12, color: 0x34d399, pants: 0xb3541e, visScale: 0.97 },
+    { resting: true, s: 3777.2, latOff: -17.5, yawOff: -0.06, color: 0xf472b6, pants: 0x274156, visScale: 1.04 },
+    { resting: true, s: 3780.0, latOff: -17.5, yawOff:  0.07, color: 0x8b5cf6, pants: 0x1f4e79, visScale: 1.02 },
+
+    // v44 (BACKLOG #3): Tomamu Express base queue — two lanes in front of
+    // the lift's base station (87 m left of the course end), converted
+    // from world-space lane geometry by probe_v44_queue.js (dTraj >= 71 m,
+    // >= 10.6 m from the station centre; figures face the lift, yawOff
+    // 2.12 rad off the course tangent):
+    { resting: true, s: 3743.5, latOff: -77.10, yawOff: 2.12, color: 0x2563eb, pants: 0x252b36, visScale: 1.05 },
+    { resting: true, s: 3744.5, latOff: -75.13, yawOff: 2.12, color: 0xef4444, pants: 0x3c3663, visScale: 0.99 },
+    { resting: true, s: 3745.5, latOff: -73.17, yawOff: 2.12, color: 0x059669, pants: 0x59524a, visScale: 1.07 },
+    { resting: true, s: 3747.0, latOff: -71.20, yawOff: 2.12, color: 0xd97706, pants: 0x1f4e79, visScale: 1.02 },
+    { resting: true, s: 3746.0, latOff: -78.86, yawOff: 2.12, color: 0x7c3aed, pants: 0x8c2b2e, visScale: 1.10 },
+    { resting: true, s: 3747.5, latOff: -76.90, yawOff: 2.12, color: 0x0284c7, pants: 0x252b36, visScale: 0.94 },
+    { resting: true, s: 3748.5, latOff: -74.93, yawOff: 2.12, color: 0xdb2777, pants: 0x2e5e4e, visScale: 1.04 },
+    { resting: true, s: 3750.0, latOff: -72.97, yawOff: 2.12, color: 0xea580c, pants: 0x6b3a1f, visScale: 1.01 }
   ];
 
   npcSkierTracks.length = 0;
@@ -61484,6 +61900,7 @@ function buildNpcSkiers() {
       npcSkierTracks.push({
         idx: i, isResting: true, isMainCourse: true, isSchool: false, isBoarder: false,
         wx, wz, wy, vx: 0, vz: 0, baseYaw, r: 0.56,
+        visScale: npcVisScaleFor(cfg, i),
         evadeOff: 0, fallenTimer: 0, hitCooldown: 0
       });
     } else {
@@ -61536,14 +61953,19 @@ function buildNpcSkiers() {
         freq: cfg.freq,
         wx: samples[0].x, wz: samples[0].z, wy: samples[0].y,
         vx: 0, vz: 0, r: 0.56,
+        visScale: npcVisScaleFor(cfg, i),
         evadeOff: 0, fallenTimer: 0, hitCooldown: 0
       });
     }
     col.setHex(cfg.color);
     npcSkierInst.setColorAt(i, col);
     npcSkisInst.setColorAt(i, darkCol);
-    npcShinsInst.setColorAt(i, darkCol);
-    npcThighsInst.setColorAt(i, darkCol);
+    // v44: per-instance pants colours (leg vertex colours are whitened
+    // above, so the instance tint carries the pants colour exactly like
+    // the jacket colour does for the body). Visual only.
+    col.setHex(npcPantsFor(cfg, i));
+    npcShinsInst.setColorAt(i, col);
+    npcThighsInst.setColorAt(i, col);
   }
   for (const inst of [npcSkisInst, npcShinsInst, npcThighsInst, npcSkierInst]) {
     if (inst.instanceColor) inst.instanceColor.needsUpdate = true;
@@ -61631,7 +62053,8 @@ function updateNpcSkiers(t, dt = 1 / 30) {
       _npcPos.set(tr.wx, wy + 0.02, tr.wz);
       _npcEuler.set(0, tr.baseYaw, fallRoll, 'YXZ');
       _npcQuat.setFromEuler(_npcEuler);
-      _npcRootMat.compose(_npcPos, _npcQuat, _npcScale);
+      _npcScaleV.setScalar(tr.visScale || 1.05);
+      _npcRootMat.compose(_npcPos, _npcQuat, _npcScaleV);
 
       _npcLocalMat.copy(_npcRootMat);
       npcSkisInst.setMatrixAt(tr.idx, _npcLocalMat);
@@ -61746,7 +62169,8 @@ function updateNpcSkiers(t, dt = 1 / 30) {
     _npcPos.set(wx, wy + 0.02, wz);
     _npcEuler.set(pitch, yaw, npcFallRoll, 'YXZ');
     _npcQuat.setFromEuler(_npcEuler);
-    _npcRootMat.compose(_npcPos, _npcQuat, _npcScale);
+    _npcScaleV.setScalar(tr.visScale || 1.05);
+    _npcRootMat.compose(_npcPos, _npcQuat, _npcScaleV);
 
     // 1. Skis + boots with carving edge roll (boarders angle slightly)
     const boardYaw = tr.isBoarder ? 0.55 : 0;
@@ -63090,7 +63514,8 @@ function buildCloudSea() {
     side: THREE.DoubleSide,
     uniforms: {
       uSunsetT: { value: 0.0 },
-      uTime: { value: 0.0 }
+      uTime: { value: 0.0 },
+      uNightDim: { value: 1.0 }
     },
     vertexShader: `
       varying vec3 vWorldPos;
@@ -63105,6 +63530,7 @@ function buildCloudSea() {
     fragmentShader: `
       uniform float uSunsetT;
       uniform float uTime;
+      uniform float uNightDim;
       varying vec3 vWorldPos;
       varying vec2 vUv;
 
@@ -63149,7 +63575,7 @@ function buildCloudSea() {
 
         float alpha = radial * wisp * nearFade * altVis * 0.34;
         if (alpha <= 0.004) discard;
-        vec3 col = mix(vec3(0.95, 0.97, 1.0), vec3(0.99, 0.82, 0.72), uSunsetT);
+        vec3 col = mix(vec3(0.95, 0.97, 1.0), vec3(0.99, 0.82, 0.72), uSunsetT) * uNightDim;
         gl_FragColor = vec4(col, alpha);
       }
     `
@@ -65638,10 +66064,109 @@ function buildSpray() {
   scene.add(pts);
 }
 
+// v41: falling snow for the weather presets (BACKLOG #1). Purely visual:
+// flake positions are a closed-form function of simTime and the camera
+// position, evaluated in the vertex shader (wrap box 140x60x140 m around
+// the camera, distance-faded at the box edge), so deterministic renders
+// (__seek / ?t=) reproduce exactly and physics never sees this system.
+const MAX_SNOWFLAKES = 4096;
+let snowPts = null, snowGeo = null, snowUniforms = null;
+function buildSnowfall() {
+  const rng = makeRng(41741);
+  snowGeo = new THREE.BufferGeometry();
+  const pos = new Float32Array(MAX_SNOWFLAKES * 3);
+  const size = new Float32Array(MAX_SNOWFLAKES);
+  const seed = new Float32Array(MAX_SNOWFLAKES);
+  for (let i = 0; i < MAX_SNOWFLAKES; i++) {
+    pos[i * 3] = (rng() - 0.5) * 140;
+    pos[i * 3 + 1] = (rng() - 0.5) * 60;
+    pos[i * 3 + 2] = (rng() - 0.5) * 140;
+    size[i] = 0.030 + rng() * 0.045;
+    seed[i] = rng();
+  }
+  snowGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  snowGeo.setAttribute('aSize', new THREE.BufferAttribute(size, 1));
+  snowGeo.setAttribute('aSeed', new THREE.BufferAttribute(seed, 1));
+  snowGeo.setDrawRange(0, 0);
+  snowUniforms = {
+    uTime: { value: 0 },
+    uCamPos: { value: new THREE.Vector3() },
+    uFall: { value: new THREE.Vector3(-1.1, -1.7, 0.35) },
+    uFlakeScale: { value: 1 },
+    uOpacity: { value: 0.85 },
+    uSunCol: { value: _lightingState.sunColor },
+    uSkyCol: { value: _lightingState.hemiSky }
+  };
+  const mat = new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    uniforms: snowUniforms,
+    vertexShader: `
+      attribute float aSize;
+      attribute float aSeed;
+      uniform float uTime;
+      uniform vec3 uCamPos;
+      uniform vec3 uFall;
+      uniform float uFlakeScale;
+      varying float vFade;
+      varying float vSeed;
+      void main() {
+        vSeed = aSeed;
+        vec3 fall = uFall * (0.7 + 0.6 * aSeed);
+        vec3 p = position + fall * uTime;
+        p.x += sin(uTime * (0.9 + aSeed * 1.3) + aSeed * 40.0) * 0.7;
+        p.z += cos(uTime * (0.7 + aSeed * 1.1) + aSeed * 31.0) * 0.7;
+        vec3 box = vec3(140.0, 60.0, 140.0);
+        vec3 rel = mod(p - uCamPos + box * 0.5, box) - box * 0.5;
+        vec3 world = uCamPos + rel;
+        vec4 mv = viewMatrix * vec4(world, 1.0);
+        float dist = max(-mv.z, 0.1);
+        gl_PointSize = clamp(aSize * uFlakeScale * (620.0 / dist), 1.0, 8.0);
+        vFade = smoothstep(1.0, 3.5, dist) * (1.0 - smoothstep(40.0, 62.0, length(rel)));
+        gl_Position = projectionMatrix * mv;
+      }
+    `,
+    fragmentShader: `
+      uniform vec3 uSunCol;
+      uniform vec3 uSkyCol;
+      uniform float uOpacity;
+      varying float vFade;
+      varying float vSeed;
+      void main() {
+        if (vFade <= 0.003) discard;
+        vec2 d = gl_PointCoord - vec2(0.5);
+        float r = length(d);
+        if (r > 0.5) discard;
+        float edge = smoothstep(0.5, 0.12, r);
+        vec3 col = mix(uSkyCol, vec3(1.0), 0.45) * 0.55 + mix(uSunCol, vec3(1.0), 0.6) * 0.45;
+        gl_FragColor = vec4(col, clamp(edge * vFade * uOpacity, 0.0, 0.92));
+      }
+    `
+  });
+  snowPts = new THREE.Points(snowGeo, mat);
+  snowPts.frustumCulled = false;
+  snowPts.visible = false;
+  scene.add(snowPts);
+}
+function updateSnowfall() {
+  if (!snowPts || !snowUniforms) return;
+  const w = _lightingState.weather;
+  const P = (w && w !== 'clear') ? WEATHER_PRESETS[w] : null;
+  if (!P) { snowPts.visible = false; return; }
+  snowPts.visible = true;
+  snowGeo.setDrawRange(0, P.flakes);
+  snowUniforms.uTime.value = simTime;
+  snowUniforms.uCamPos.value.copy(camera.position);
+  snowUniforms.uFall.value.set(P.fall[0], P.fall[1], P.fall[2]);
+  snowUniforms.uFlakeScale.value = P.flakeScale;
+  snowUniforms.uOpacity.value = P.opacity;
+}
+
 let sprayCursor = 0;
 // v37: spray emission module state — per-channel rate accumulators and
 // heading/edge/speed history for turn-rate and deceleration estimates.
 let sprayAccCarve = 0, sprayAccSkid = 0, sprayAccBrake = 0, sprayAccSheen = 0;
+let edgeBiteEngaged = false; // v46 (BACKLOG #16): clean-carve engagement latch for the bite cue
 let sprayPrevHeading = null, sprayPrevEdge = 0, sprayPrevSpeed = 0;
 function emitSprayParticle(x, y, z, vx, vy, vz, sizeScale = 1.0, lifeScale = 1.0) {
   const p = sprayPool[sprayCursor];
@@ -65790,6 +66315,7 @@ function buildAvalanche() {
     uniforms: {
       uProjScale: { value: 450.0 },
       uAge: { value: 0.0 },
+      uNightDim: { value: 1.0 },
       uFogColor: { value: FOG_COLOR.clone() },
       uFogNear: { value: 1800.0 },
       uFogFar: { value: 9600.0 }
@@ -65822,6 +66348,7 @@ function buildAvalanche() {
     `,
     fragmentShader: `
       uniform float uAge;
+      uniform float uNightDim;
       uniform vec3 uFogColor;
       uniform float uFogNear;
       uniform float uFogFar;
@@ -65884,6 +66411,8 @@ function buildAvalanche() {
         // Respect scene atmospheric fog
         float fogF = smoothstep(uFogNear, uFogFar, vCamDist);
         col = mix(col, uFogColor, fogF * 0.85);
+        // v43: follow the lighting palette at night (see ATMOS_NIGHT_DIM)
+        col *= uNightDim;
 
         float alpha = clamp(billow * vAlpha, 0.0, 0.92);
         gl_FragColor = vec4(col, alpha);
@@ -65911,6 +66440,7 @@ function updateAvalanche(dt) {
   const viewH = renderer.domElement.height || window.innerHeight || 720;
   avMat.uniforms.uProjScale.value = viewH / (2.0 * Math.tan(fovRad));
   avMat.uniforms.uAge.value = age;
+  avMat.uniforms.uNightDim.value = _lightingState.nightDim;
 
   const frac = clamp(age / AV_DURATION, 0, 1);
   // Crisp ~2.5s core powder envelope: rapid fracture burst (0..0.45s), wide sustained billow, clean settle (2.1..3.0s)
@@ -66101,6 +66631,34 @@ function setKeyVisual(on) {
   syncKeyVisual();
 }
 
+// v41: weather selector state (BACKLOG #1). Session-only, defaults to
+// 'clear' on every load so record runs keep the fixed v40 condition.
+function syncWeatherButtons() {
+  document.querySelectorAll('.wx-btn').forEach((b) => {
+    const on = b.dataset.weather === _lightingState.weather;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+}
+function setWeather(name) {
+  _lightingState.weather = (name === 'snow' || name === 'blizzard') ? name : 'clear';
+  syncWeatherButtons();
+}
+
+// v42: time-of-day selector state (BACKLOG #2). Session-only, defaults to
+// 'day' on every load so record runs keep the fixed v41 condition.
+function syncTimeButtons() {
+  document.querySelectorAll('.tod-btn').forEach((b) => {
+    const on = b.dataset.time === _lightingState.timeOfDay;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+}
+function setTimeOfDay(name) {
+  _lightingState.timeOfDay = (name === 'morning' || name === 'evening' || name === 'night') ? name : 'day';
+  syncTimeButtons();
+}
+
 function dismissTitleOverlay() {
   if (titleDismissed) return;
   titleDismissed = true;
@@ -66171,6 +66729,13 @@ const FIXED_DT = 1 / 30;
 const BEST_RUN_PREFIX = 'tomamu_ski_best_v1_';
 const SPLIT_POINTS = [
   { id: 'muhyo', label: '霧氷テラス脇',    getS: () => 205 },
+  // v45 (BACKLOG #15): the three remaining named COURSE_JUNCTIONS points
+  // inside the old 2,640 m blank (S205 -> S2845). Positions and labels are
+  // copied from COURSE_JUNCTIONS — no invented place names. Max split gap
+  // on summit_full drops to 1,300 m (dragon S875 -> silverbell S2175).
+  { id: 'nogravity',  label: 'ノーグラビティ合流',   getS: () => 515 },
+  { id: 'dragon',     label: 'ドラゴンリッジ合流',   getS: () => 875 },
+  { id: 'silverbell', label: 'シルバーベル大カーブ', getS: () => 2175 },
   { id: 'sol',   label: 'Mt.CAFE SOL合流', getS: () => 2845 },
   { id: 'goal',  label: 'ゴール',          getS: () => getActiveDropGoalS() }
 ];
@@ -66393,6 +66958,12 @@ const manualRun = {
   crashes: 0,
   grazes: 0,
   maxAirSec: 0,
+  // v47 (BACKLOG #17): whole-run style aggregates for the result
+  // card's style titles — sums over the run's recorded track points
+  // (the point array itself is capped and cannot be re-read whole).
+  styleSamples: 0,
+  styleCleanSum: 0,
+  styleSkidSum: 0,
   splitsMs: {},
   splitDeltasMs: {},
   lastSplitLabel: '',
@@ -66404,6 +66975,17 @@ const manualRun = {
 
 let splitToastTimer = 0;
 let splitToastHtml = '';
+let lastSplitToastHtml = '';
+let airToastTimer = 0;
+let airToastText = '';
+// v46 (BACKLOG #16): natural-air hang-time toast. The landing code
+// already records manualRun.maxAirSec; this surfaces each real air
+// (>= 0.35 s — the same threshold the landing-fall check uses) at the
+// moment of landing. Display only; never read by physics.
+function showAirToast(airDur) {
+  airToastText = `エア ${airDur.toFixed(2)} 秒`;
+  airToastTimer = 1.8;
+}
 function formatSplitDelta(deltaMs) {
   if (deltaMs === null || deltaMs === undefined || !Number.isFinite(deltaMs)) return { text: 'NEW', cls: 'delta-new' };
   const sign = deltaMs <= 0 ? '-' : '+';
@@ -66438,6 +67020,338 @@ function hideResultCard() {
   if (card) card.classList.remove('visible');
 }
 
+// v47 (BACKLOG #17): style titles + the next-step suggestion on
+// the result card. Everything is derived from the run's own measured
+// record (falls, grazes, longest air, per-point carve/skid sums,
+// split deltas vs the comparison ghost) — no runtime estimation.
+// Title thresholds are calibrated on the 12 recorded patrol tapes
+// (reports/v47-diagnosis/probe.json): clean runs sit at cleanMean
+// >= 0.081 / skidMean <= 0.098, messy runs at cleanMean <= 0.065 or
+// skidMean >= 0.135, so 安定ターン requires cleanMean >= 0.08 AND
+// skidMean <= 0.10 over >= 300 recorded points. エアリアル reuses
+// the game's own 0.35 s "real air" threshold.
+function computeRunHonors() {
+  const titles = [];
+  const crashes = manualRun.crashes || 0;
+  const grazes = manualRun.grazes || 0;
+  if (crashes === 0 && grazes === 0) titles.push('フローレス完走');
+  else if (crashes === 0) titles.push('ノーミス完走');
+  const n = manualRun.styleSamples || 0;
+  if (n >= 300) {
+    const cleanMean = manualRun.styleCleanSum / n;
+    const skidMean = manualRun.styleSkidSum / n;
+    if (cleanMean >= 0.08 && skidMean <= 0.10) titles.push('安定ターン');
+  }
+  if ((manualRun.maxAirSec || 0) >= 0.35) titles.push('エアリアル');
+  // Next step: one line, from the largest measured loss. Section
+  // changes are differences of consecutive cumulative split deltas
+  // (the same numbers the split rows already show).
+  let advice = '';
+  const secs = [];
+  let prevDelta = 0;
+  for (const sp of SPLIT_POINTS) {
+    const d = manualRun.splitDeltasMs[sp.id];
+    if (typeof d !== 'number' || !Number.isFinite(d)) continue;
+    secs.push({ label: sp.label, changeMs: d - prevDelta });
+    prevDelta = d;
+  }
+  if (crashes >= 2) {
+    advice = `次の一手：転倒 ${crashes} 回がいちばんのロス。まずは転ばない1本を — それが最速の近道`;
+  } else if (secs.length > 0) {
+    let worst = secs[0], best = secs[0];
+    for (const sc of secs) {
+      if (sc.changeMs > worst.changeMs) worst = sc;
+      if (sc.changeMs < best.changeMs) best = sc;
+    }
+    if (worst.changeMs >= 500) {
+      advice = `次の一手：「${worst.label}」までの区間で +${(worst.changeMs / 1000).toFixed(2)} 秒。ここを詰めるのが近道`;
+    } else if (best.changeMs <= -500) {
+      advice = `次の一手：「${best.label}」までの区間で −${(Math.abs(best.changeMs) / 1000).toFixed(2)} 秒稼いだ。この区間の攻めを他の区間にも広げよう`;
+    } else {
+      advice = '次の一手：区間の出入りは ±0.5 秒以内で安定した1本。次は自己ベスト更新を狙おう';
+    }
+  } else if (crashes === 1) {
+    advice = '次の一手：転倒 1 回。その1回をなくすのが一番の近道';
+  } else {
+    advice = '次の一手：もう1本滑ると、区間ごとの比較（どこで稼いで、どこで落としたか）がここに出ます';
+  }
+  return { titles: titles.slice(0, 2), advice };
+}
+
+
+// ============================================================
+// v48 (BACKLOG #18): 今日のトマム — daily / weekly challenges.
+// A date-seeded condition (drop + weather + time-of-day, reusing
+// the v41/v42 session presets) plus a small goal, identical for
+// everyone on the same JST day / ISO week. The generator is a
+// pure function of the key string (FNV-1a + mulberry32; no
+// Math.random, no server). Design and calibration evidence:
+// harness/build_v48.py header + reports/v48-diagnosis/probe.json.
+// Display/session layer only — nothing here is read by physics,
+// inputs, tapes, or the main best-run records. Challenge history
+// lives in its own localStorage namespace (tomamu_daily_v1).
+// ============================================================
+const DAILY_STORAGE_KEY = 'tomamu_daily_v1';
+const CHALLENGE_DROPS = ['summit_full', 'muhyo_60s', 'sunset_tower'];
+const CHALLENGE_WEATHERS = ['clear', 'snow', 'blizzard'];
+const CHALLENGE_TODS = ['morning', 'day', 'evening', 'night'];
+const CHALLENGE_WEATHER_LABELS = { clear: '晴天', snow: '降雪', blizzard: '吹雪' };
+const CHALLENGE_TOD_LABELS = { morning: '朝', day: '昼', evening: '夕方', night: 'ナイター' };
+// Goal pools per drop (probe-calibrated, see build header):
+// muhyo_60s excludes the stable goals — even the master autopilot
+// barely enters the v47 stable band there (clean 0.0849 / skid
+// 0.0979) and bronze-gold sit outside it.
+const DAILY_GOAL_POOLS = {
+  summit_full: ['no_fall', 'flawless', 'medal_bronze', 'medal_silver', 'stable'],
+  muhyo_60s: ['no_fall', 'flawless', 'medal_bronze', 'medal_silver'],
+  sunset_tower: ['no_fall', 'flawless', 'medal_bronze', 'medal_silver', 'stable']
+};
+const WEEKLY_GOAL_POOLS = {
+  summit_full: ['medal_gold', 'flawless', 'stable_no_fall'],
+  muhyo_60s: ['medal_gold', 'flawless'],
+  sunset_tower: ['medal_gold', 'flawless', 'stable_no_fall']
+};
+
+function challengeHashStr(str) {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 0x01000193);
+  }
+  return h >>> 0;
+}
+function challengeRng(seed) {
+  let a = seed >>> 0;
+  return function () {
+    a = (a + 0x6D2B79F5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function challengeFor(kind, key) {
+  const rng = challengeRng(challengeHashStr('tomamu-challenge:' + kind + ':' + key));
+  const pick = (arr) => arr[Math.min(arr.length - 1, Math.floor(rng() * arr.length))];
+  const drop = pick(CHALLENGE_DROPS);
+  const weather = pick(CHALLENGE_WEATHERS);
+  const tod = pick(CHALLENGE_TODS);
+  const pools = kind === 'weekly' ? WEEKLY_GOAL_POOLS : DAILY_GOAL_POOLS;
+  const goal = pick(pools[drop]);
+  return { kind, key, drop, weather, tod, goal };
+}
+
+function challengePad2(n) { return String(n).padStart(2, '0'); }
+function challengeJstParts(ts) {
+  const d = new Date(ts + 9 * 3600 * 1000);
+  return { y: d.getUTCFullYear(), m: d.getUTCMonth() + 1, dd: d.getUTCDate() };
+}
+function dailyKeyFor(ts) {
+  const p = challengeJstParts(ts);
+  return `${p.y}-${challengePad2(p.m)}-${challengePad2(p.dd)}`;
+}
+function weeklyKeyFor(ts) {
+  const p = challengeJstParts(ts);
+  const thu = new Date(Date.UTC(p.y, p.m - 1, p.dd));
+  const dow = (thu.getUTCDay() + 6) % 7; // Mon = 0
+  thu.setUTCDate(thu.getUTCDate() - dow + 3); // this week's Thursday
+  const isoYear = thu.getUTCFullYear();
+  const first = new Date(Date.UTC(isoYear, 0, 4));
+  const fdow = (first.getUTCDay() + 6) % 7;
+  first.setUTCDate(first.getUTCDate() - fdow + 3); // first Thursday
+  const week = 1 + Math.round((thu - first) / (7 * 86400000));
+  return `${isoYear}-W${challengePad2(week)}`;
+}
+function challengeWeekRangeText(ts) {
+  const p = challengeJstParts(ts);
+  const d = new Date(Date.UTC(p.y, p.m - 1, p.dd));
+  const dow = (d.getUTCDay() + 6) % 7;
+  const mon = new Date(d); mon.setUTCDate(d.getUTCDate() - dow);
+  const sun = new Date(mon); sun.setUTCDate(mon.getUTCDate() + 6);
+  const f = (x) => `${x.getUTCMonth() + 1}/${x.getUTCDate()}`;
+  return `${f(mon)}〜${f(sun)}`;
+}
+
+function challengeMedalThresholdMs(drop, tier) {
+  const tiers = PATROL_RUNS[drop];
+  const run = tiers && tiers[tier];
+  return run && typeof run.finishTimeMs === 'number' ? run.finishTimeMs : null;
+}
+function challengeGoalText(ch) {
+  switch (ch.goal) {
+    case 'no_fall': return '転倒0で完走';
+    case 'flawless': return '転倒・軽接触とも0で完走';
+    case 'stable': return '安定ターンで完走（噛み平均 0.08 以上・スキッド平均 0.10 以下）';
+    case 'stable_no_fall': return '安定ターン＋転倒0で完走';
+    case 'medal_bronze':
+    case 'medal_silver':
+    case 'medal_gold': {
+      const tier = ch.goal.slice('medal_'.length);
+      const def = medalTierDef(tier);
+      const ms = challengeMedalThresholdMs(ch.drop, tier);
+      return `${def.label}メダル以上のタイムで完走` + (ms !== null ? `（${formatRunTimeMs(ms)} 以内）` : '');
+    }
+    default: return '';
+  }
+}
+function challengeStableOk(stats) {
+  const n = stats.styleSamples || 0;
+  if (n < 300) return false;
+  return (stats.styleCleanSum / n) >= 0.08 && (stats.styleSkidSum / n) <= 0.10;
+}
+function evaluateChallengeGoal(ch, stats) {
+  const crashes = stats.crashes || 0;
+  const grazes = stats.grazes || 0;
+  switch (ch.goal) {
+    case 'no_fall':
+      return { achieved: crashes === 0, evidence: `転倒 ${crashes} 回` };
+    case 'flawless':
+      return { achieved: crashes === 0 && grazes === 0, evidence: `転倒 ${crashes} 回・軽接触 ${grazes} 回` };
+    case 'stable': {
+      const n = stats.styleSamples || 0;
+      const cm = n ? (stats.styleCleanSum / n) : 0;
+      const sm = n ? (stats.styleSkidSum / n) : 0;
+      return { achieved: challengeStableOk(stats), evidence: `噛み平均 ${cm.toFixed(3)}・スキッド平均 ${sm.toFixed(3)}（記録点 ${n}）` };
+    }
+    case 'stable_no_fall': {
+      const n = stats.styleSamples || 0;
+      const cm = n ? (stats.styleCleanSum / n) : 0;
+      const sm = n ? (stats.styleSkidSum / n) : 0;
+      return { achieved: crashes === 0 && challengeStableOk(stats), evidence: `転倒 ${crashes} 回・噛み平均 ${cm.toFixed(3)}・スキッド平均 ${sm.toFixed(3)}` };
+    }
+    case 'medal_bronze':
+    case 'medal_silver':
+    case 'medal_gold': {
+      const tier = ch.goal.slice('medal_'.length);
+      const earned = medalForTime(ch.drop, stats.elapsedMs);
+      const need = MEDAL_TIER_ORDER.indexOf(tier);
+      const got = earned ? MEDAL_TIER_ORDER.indexOf(earned) : -1;
+      const thr = challengeMedalThresholdMs(ch.drop, tier);
+      return { achieved: got >= need, evidence: `タイム ${formatRunTimeMs(stats.elapsedMs)}（${medalTierDef(tier).label}基準 ${thr !== null ? formatRunTimeMs(thr) : '—'}）` };
+    }
+    default:
+      return { achieved: false, evidence: '' };
+  }
+}
+
+function loadDailyHistory() {
+  try {
+    const raw = window.localStorage && window.localStorage.getItem(DAILY_STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.schema === 1 && parsed.daily && parsed.weekly) return parsed;
+    }
+  } catch (_) {}
+  return { schema: 1, daily: {}, weekly: {} };
+}
+function saveDailyHistory(hist) {
+  try {
+    for (const section of ['daily', 'weekly']) {
+      const keys = Object.keys(hist[section]).sort();
+      const cap = section === 'daily' ? 62 : 12;
+      while (keys.length > cap) { delete hist[section][keys.shift()]; }
+    }
+    if (window.localStorage) window.localStorage.setItem(DAILY_STORAGE_KEY, JSON.stringify(hist));
+  } catch (_) {}
+}
+
+let activeChallenge = null; // { kind, key, ch } while a challenge run is armed
+let challengePillTimer = 0;
+function hideChallengePill() {
+  const el = document.getElementById('challenge-pill');
+  if (el) el.classList.remove('visible');
+  if (challengePillTimer) { clearTimeout(challengePillTimer); challengePillTimer = 0; }
+}
+function showChallengePill(text) {
+  const el = document.getElementById('challenge-pill');
+  if (!el) return;
+  el.textContent = text;
+  el.classList.add('visible');
+  if (challengePillTimer) clearTimeout(challengePillTimer);
+  challengePillTimer = setTimeout(hideChallengePill, 6000);
+}
+function clearActiveChallenge() {
+  activeChallenge = null;
+  hideChallengePill();
+}
+function challengeHeadline(ch) {
+  const dropLabel = (DROP_POINTS[ch.drop] || {}).label || ch.drop;
+  return `${dropLabel} ／ ${CHALLENGE_WEATHER_LABELS[ch.weather]}・${CHALLENGE_TOD_LABELS[ch.tod]} ／ 目標：${challengeGoalText(ch)}`;
+}
+function startChallenge(kind, keyOverride) {
+  if (lessonModeOn) return null;
+  const now = Date.now();
+  const key = keyOverride || (kind === 'weekly' ? weeklyKeyFor(now) : dailyKeyFor(now));
+  const ch = challengeFor(kind, key);
+  activeChallenge = { kind, key, ch };
+  setWeather(ch.weather);
+  setTimeOfDay(ch.tod);
+  updateLightingArc(_lightingState.progress);
+  selectDropPoint(ch.drop);
+  showChallengePill(`${kind === 'weekly' ? '今週のお題' : '今日のお題'}：${challengeHeadline(ch)}`);
+  return ch;
+}
+// Called from showResultCard (the only finish path). Returns the
+// verdict to display, or null when no challenge applies. Attempts
+// count finished challenge runs only.
+function settleChallengeOnFinish() {
+  if (!activeChallenge || isReplayingGhost || lessonModeOn || patrolGenParams) return null;
+  const { kind, key, ch } = activeChallenge;
+  if (!manualRun.finished || manualRun.dropId !== ch.drop) return null;
+  const stats = {
+    crashes: manualRun.crashes, grazes: manualRun.grazes,
+    elapsedMs: manualRun.elapsedMs,
+    styleSamples: manualRun.styleSamples,
+    styleCleanSum: manualRun.styleCleanSum, styleSkidSum: manualRun.styleSkidSum
+  };
+  const res = evaluateChallengeGoal(ch, stats);
+  const hist = loadDailyHistory();
+  const section = kind === 'weekly' ? hist.weekly : hist.daily;
+  const prev = section[key] || { attempts: 0, achieved: false };
+  const wasAchieved = !!prev.achieved;
+  prev.attempts = (prev.attempts || 0) + 1;
+  if (res.achieved) prev.achieved = true;
+  section[key] = prev;
+  saveDailyHistory(hist);
+  const head = kind === 'weekly' ? '今週のお題' : '今日のお題';
+  const text = res.achieved
+    ? `${head} 達成！ ${challengeGoalText(ch)} — ${res.evidence}`
+    : `${head} 未達：${challengeGoalText(ch)} — ${res.evidence}` + (wasAchieved ? '（このお題は達成済みです）' : '');
+  return { achieved: res.achieved, alreadyAchieved: wasAchieved, attempts: prev.attempts, text };
+}
+function challengeStatusText(entry) {
+  if (!entry || !entry.attempts) return '未挑戦';
+  return entry.achieved ? `達成済み（挑戦 ${entry.attempts} 回）` : `挑戦 ${entry.attempts} 回・未達`;
+}
+function renderDailyCards() {
+  const now = Date.now();
+  const hist = loadDailyHistory();
+  const dKey = dailyKeyFor(now);
+  const wKey = weeklyKeyFor(now);
+  const dCh = challengeFor('daily', dKey);
+  const wCh = challengeFor('weekly', wKey);
+  const p = challengeJstParts(now);
+  const dDate = document.getElementById('daily-date');
+  const wDate = document.getElementById('weekly-date');
+  const dBody = document.getElementById('daily-body');
+  const wBody = document.getElementById('weekly-body');
+  if (dDate) dDate.textContent = `${p.m}/${p.dd}`;
+  if (wDate) wDate.textContent = challengeWeekRangeText(now);
+  if (dBody) dBody.innerHTML = `${challengeHeadline(dCh)}<div class="daily-status">${challengeStatusText(hist.daily[dKey])}</div>`;
+  if (wBody) wBody.innerHTML = `${challengeHeadline(wCh)}<div class="daily-status">${challengeStatusText(hist.weekly[wKey])}</div>`;
+}
+
+// ---------- test hook (window.__patrol / __lesson precedent) ----------
+window.__daily = {
+  challengeFor, dailyKeyFor, weeklyKeyFor, evaluateChallengeGoal, challengeGoalText,
+  start: (kind, key) => startChallenge(kind, key),
+  active: () => activeChallenge,
+  clear: () => clearActiveChallenge(),
+  settle: () => settleChallengeOnFinish(),
+  history: () => loadDailyHistory(),
+  render: () => renderDailyCards()
+};
+
 function showResultCard() {
   const card = document.getElementById('result-card');
   if (!card) return;
@@ -66452,6 +67366,7 @@ function showResultCard() {
   const elMax = document.getElementById('res-max-speed');
   const elAvg = document.getElementById('res-avg-speed');
   const elDist = document.getElementById('res-dist');
+  const elAir = document.getElementById('res-max-air');
   const elCrashes = document.getElementById('res-crashes');
   const elSplits = document.getElementById('res-splits');
   const elShare = document.getElementById('btn-share-x');
@@ -66459,21 +67374,58 @@ function showResultCard() {
   if (elMax) elMax.textContent = maxKmh + ' km/h';
   if (elAvg) elAvg.textContent = avgKmh + ' km/h';
   if (elDist) elDist.textContent = distKm + ' km';
+  if (elAir) elAir.textContent = manualRun.maxAirSec >= 0.35 ? manualRun.maxAirSec.toFixed(2) + ' 秒' : '—';
   if (elCrashes) elCrashes.textContent = crashLabel;
   if (elSplits) {
+    let prevSplitMs = 0;
     const splitRows = SPLIT_POINTS.map((sp) => {
       const ms = manualRun.splitsMs[sp.id];
       if (typeof ms !== 'number') {
         return `<div class="res-split-row"><span class="res-split-name">${sp.label}</span><span class="res-split-val">—</span></div>`;
       }
+      // v45 (BACKLOG #15): section time (this split minus the previous
+      // recorded split) — place-named section results on the card.
+      const secMs = ms - prevSplitMs;
+      prevSplitMs = ms;
       const dMs = manualRun.splitDeltasMs[sp.id];
       const df = formatSplitDelta(dMs);
-      return `<div class="res-split-row"><span class="res-split-name">${sp.label}</span><span class="res-split-val">${formatRunTimeMs(ms)} <span class="${df.cls}">(${df.text})</span></span></div>`;
+      return `<div class="res-split-row"><span class="res-split-name">${sp.label}</span><span class="res-split-val">${formatRunTimeMs(ms)} <span class="${df.cls}">(${df.text})</span><span class="res-split-sec">区間 ${formatRunTimeMs(secMs)}</span></span></div>`;
     }).join('');
     const ghostHead = manualRun.ghostLabel
       ? `<div class="res-split-row"><span class="res-split-name">差分基準ゴースト</span><span class="res-split-val">${manualRun.ghostLabel}</span></div>`
       : '';
     elSplits.innerHTML = ghostHead + splitRows;
+  }
+  const elTitles = document.getElementById('res-titles');
+  const elAdvice = document.getElementById('res-advice');
+  const honors = computeRunHonors();
+  if (elTitles) {
+    if (honors.titles.length > 0 && !isReplayingGhost) {
+      elTitles.textContent = '称号： ' + honors.titles.join(' ・ ');
+      elTitles.classList.add('visible');
+    } else {
+      elTitles.classList.remove('visible');
+    }
+  }
+  if (elAdvice) {
+    if (!isReplayingGhost) {
+      elAdvice.textContent = honors.advice;
+      elAdvice.classList.add('visible');
+    } else {
+      elAdvice.classList.remove('visible');
+    }
+  }
+  const elChallenge = document.getElementById('res-challenge');
+  if (elChallenge) {
+    const verdict = settleChallengeOnFinish();
+    if (verdict) {
+      elChallenge.textContent = verdict.text;
+      elChallenge.classList.add('visible');
+      elChallenge.classList.toggle('achieved', !!verdict.achieved);
+    } else {
+      elChallenge.classList.remove('visible');
+      elChallenge.classList.remove('achieved');
+    }
   }
   const elMedal = document.getElementById('res-medal');
   const elNext = document.getElementById('res-next');
@@ -66538,6 +67490,7 @@ function recordSplitIfCrossed(sNow) {
       if (!isReplayingGhost) {
         splitToastHtml = `${sp.label}  ${formatRunTimeMs(ms)}  <span class="${df.cls}">${df.text}</span>`;
         splitToastTimer = 3.2;
+        if (!patrolGenParams) playSplitChime(df.cls);
       }
     }
   }
@@ -66556,6 +67509,9 @@ function startManualRunTelemetry() {
   manualRun.crashes = 0;
   manualRun.grazes = 0;
   manualRun.maxAirSec = 0;
+  manualRun.styleSamples = 0;
+  manualRun.styleCleanSum = 0;
+  manualRun.styleSkidSum = 0;
   manualRun.splitsMs = {};
   manualRun.splitDeltasMs = {};
   manualRun.lastSplitLabel = '';
@@ -66565,6 +67521,8 @@ function startManualRunTelemetry() {
   manualRun.ghostLabel = '';
   splitToastTimer = 0;
   splitToastHtml = '';
+  airToastTimer = 0;
+  airToastText = '';
   runRecorder.reset();
   activeBestRun = isReplayingGhost ? null : loadBestRun(activeDropId);
   prevBestBeforeFinish = activeBestRun;
@@ -66672,6 +67630,8 @@ function returnToTitle() {
   resetSkier(true);
   updateLightingArc(0);
   titleDismissed = false;
+  clearActiveChallenge();
+  renderDailyCards();
   if (typeof elTitle !== 'undefined' && elTitle) {
     elTitle.style.opacity = '1';
     elTitle.style.display = 'block';
@@ -66822,6 +67782,11 @@ function generatePatrolRun(tierId, dropId = 'summit_full') {
 window.__patrol = { generatePatrolRun, PATROL_PARAMS, medalForTime, pickGhostForRun, getPatrolRuns: () => PATROL_RUNS };
 // ============================================================
 // v38 BACKLOG #32: Lesson mode Phase 1 (guide mode) — Track A
+// v40 (lesson-fix build): D8 downgraded to an observation drill (no band —
+//   the carve-ratio proxy saturates for every skier; see
+//   review/v40-lesson-fix-report.md and reports/v40-diagnosis/),
+//   cue deferral so blocked zone cues are not silently starved,
+//   D2 threshold = pooled 25th percentile over BOTH courses' guide turns.
 // Design: review/lesson-mode-design.md (v2 spec + §S7 feedback cycle)
 //
 // Contract: this module is READ-ONLY with respect to the skier and the
@@ -66845,8 +67810,8 @@ const LESSON_DRILLS = {
         proxyNote: '荷重はエッジ量・ブレーキ・横滑り速度から作った近似指標です（実測の荷重ではありません）。' },
   D4: { id: 'D4', name: '小刻みに刻む', quote: '小刻みなターンにすれば、急なところでも、スピードはしっかり抑えられる', quoteSrc: '持ち主メモ 2025', defaultCue: 'C1',
         proxyNote: '速度とターン間隔はゲーム内の実測値です。ターン間隔の目標はお手本テープの実測中央値です。' },
-  D8: { id: 'D8', name: '線を読む', quote: 'スキーは滑らすものというのを意識する', quoteSrc: '持ち主メモ 2024', defaultCue: 'C11',
-        proxyNote: 'カーブ率は横滑り速度と前進速度の比から作った近似指標です。' }
+  D8: { id: 'D8', name: '線を読む', quote: 'スキーは滑らすものというのを意識する', quoteSrc: '持ち主メモ 2024', defaultCue: 'C11', observation: true,
+        proxyNote: '観察ドリル（帯・合否はありません）。カーブ率は横滑り速度と前進速度の比から作った近似指標で、実測の記録としてだけ扱います。ラインは中心線からの横ずれの実測です。' }
 };
 
 // Cue catalog (§S2.4). cls: 3 = safety, 2 = drill, 1 = general/posture.
@@ -66879,7 +67844,10 @@ const LESSON_TAGS = {
 const LESSON_GUIDE_PARAMS = {
   D2: { swayAmp: 5.5, steerGain: 2.10, tuckSteer: 0.20, tuckSpeed: 10.0, speedCap: 15.0 },
   D4: { swayAmp: 7.5, steerGain: 2.30, tuckSteer: 0.0,  tuckSpeed: 0.0,  speedCap: 12.0 },
-  D8: { swayAmp: 1.2, steerGain: 2.45, tuckSteer: 0.30, tuckSpeed: 99.0, speedCap: Infinity }
+  // v40: D8 is an observation drill — the demo ghost carves a visible line at a
+  // moderate speed so the spur overlay and cue timing read well. No thresholds
+  // are derived from this tape anymore.
+  D8: { swayAmp: 4.5, steerGain: 2.30, tuckSteer: 0.20, tuckSpeed: 99.0, speedCap: 16.0 }
 };
 
 const lessonState = {
@@ -66951,9 +67919,12 @@ function lessonDeriveTags(detail) {
   } else if (detail.drill === 'D4') {
     if (detail.overspeedSegs >= 1) tags.push('overspeed_steep');
     if (z && detail.spacingTarget > 0 && z.spacingMedian > detail.spacingTarget * 1.2) tags.push('turn_spacing_wide');
-  } else if (detail.drill === 'D8') {
-    if (z && z.turnsTotal > 0 && z.hitRate < 0.60) tags.push('carve_ratio_low');
   }
+  // v40: D8 is an observation drill (no band, hitRate is null) — the
+  // carve_ratio_low predicate is retired; its evidence base (the saturated
+  // carve-ratio band) no longer exists. D8 runs can still earn
+  // surface_transition_unstable via the generic predicate below (it needs a
+  // band, so in practice it stays silent for D8 — no invented misses).
   if (detail.transTurns >= 2 && detail.transOut >= 2) tags.push('surface_transition_unstable');
   return tags;
 }
@@ -66964,9 +67935,14 @@ function lessonAggregate(records, drillId) {
   const last3 = rs.slice(-3);
   const cand = new Map(); // tag -> { tag, source, hits, ofRuns, rate }
   // R1: same tag in >= 2 of the last 3 completed runs of this drill
+  // (v40: 'carve_ratio_low' is a retired tag — v38-era D8 records may still
+  // carry it, but it must not resurface as a focus point.)
   if (last3.length >= 2) {
     const counts = {};
-    for (const r of last3) for (const t of (r.missTags || [])) counts[t] = (counts[t] || 0) + 1;
+    for (const r of last3) for (const t of (r.missTags || [])) {
+      if (t === 'carve_ratio_low') continue;
+      counts[t] = (counts[t] || 0) + 1;
+    }
     for (const t of Object.keys(counts)) {
       if (counts[t] >= 2) cand.set(t, { tag: t, source: 'R1', hits: counts[t], ofRuns: last3.length, rate: null });
     }
@@ -66975,10 +67951,12 @@ function lessonAggregate(records, drillId) {
   // and surface-transition stability (C4/C5), averaged over the last 3 runs
   if (last3.length >= 2) {
     const rates = last3.map(lessonZoneHitRate).filter((v) => v !== null);
-    if (rates.length >= 2) {
+    if (drillId !== 'D8' && rates.length >= 2) {
       const avg = rates.reduce((a, b) => a + b, 0) / rates.length;
       if (avg < 0.60) {
-        const tag = drillId === 'D2' ? 'outside_load_drop' : (drillId === 'D8' ? 'carve_ratio_low' : 'turn_spacing_wide');
+        // v40: D8 observation records have hitRate null and never reach this
+        // branch (rates are filtered non-null); the D8 mapping is removed.
+        const tag = drillId === 'D2' ? 'outside_load_drop' : 'turn_spacing_wide';
         if (!cand.has(tag)) cand.set(tag, { tag, source: 'R2', hits: 0, ofRuns: rates.length, rate: avg });
       }
     }
@@ -67046,6 +68024,22 @@ function lessonGenerateFeedback(detail, record, prevSameDrill) {
   const drill = LESSON_DRILLS[detail.drill];
   const z = detail.zoneStats;
   const lines = [];
+  if (drill.observation) {
+    // Observation drill (v40 D8): descriptive lines from measured fields only.
+    // No band, no hit rate, no miss — the record is something to look at.
+    if (z && z.turnsTotal > 0) {
+      lines.push(`${drill.name}（観察）：全区間で ${z.turnsTotal} ターン。カーブ率の中央値 ${z.carveMedian.toFixed(2)}、最も横滑りが大きかったのは S${z.worstTurnS} のターン（カーブ率 ${z.worstCarve.toFixed(2)}）。`);
+    } else {
+      lines.push(`${drill.name}（観察）：完走。数えられるターンが無かった。`);
+    }
+    if (detail.maxLat) {
+      lines.push(`ライン：中心線から最も離れたのは S${detail.maxLat.s} 付近で ${Math.abs(detail.maxLat.lat).toFixed(1)} m。デブリーフの重ね描きでお手本と見比べる。`);
+    }
+    const surfFires = record.cueSummary ? ((record.cueSummary.C4 ? record.cueSummary.C4.count : 0) + (record.cueSummary.C5 ? record.cueSummary.C5.count : 0)) : 0;
+    if (surfFires > 0) lines.push(`雪面の変わり目のキューは ${surfFires} 回出た。変わり目の前後でラインがどう変わったか、重ね描きで確認する。`);
+    lines.push(`次の一本で持つキュー：「${LESSON_CUES[drill.defaultCue].main}」`);
+    return lines;
+  }
   // 1) what went well (one line, best measured fact first)
   const prevZ = prevSameDrill && prevSameDrill.zones && prevSameDrill.zones[0];
   if (z && prevZ && z.longestStreak > prevZ.longestStreak) {
@@ -67183,14 +68177,16 @@ function lessonDeriveFeatures(dropId) {
   const d2z = inRange.find((z) => (z.cls === 'gentle' || z.cls === 'mid') && (z.s1 - z.s0) >= 250) || null;
   let d4z = null;
   for (const z of inRange) if (z.cls === 'steep' && (!d4z || (z.s1 - z.s0) > (d4z.s1 - d4z.s0))) d4z = z;
-  let d8z = null;
+  // v40: D8 is an observation drill. Its "zone" is the whole descent (the
+  // awareness layer already runs end to end); there is no judged section and
+  // no surface-based zone — the v38 mid-slope/fresh intersection existed on
+  // one course only and the carve band could not discriminate anyway.
+  // The spur overlay's display window is the longest gentle zone, where the
+  // guide's carving line has the most readable lateral swing.
+  const d8z = { cls: 'all', s0: sMin, s1: sMax };
+  let spurWindow = null;
   for (const z of inRange) {
-    if (z.cls !== 'mid') continue;
-    for (const r of surfRuns) {
-      if (r.id !== 'fresh') continue;
-      const a = Math.max(z.s0, r.s0), b = Math.min(z.s1, r.s1);
-      if (b - a >= 100 && (!d8z || (b - a) > (d8z.s1 - d8z.s0))) d8z = { cls: 'mid', s0: a, s1: b };
-    }
+    if (z.cls === 'gentle' && (!spurWindow || (z.s1 - z.s0) > (spurWindow.s1 - spurWindow.s0))) spurWindow = { s0: z.s0, s1: z.s1 };
   }
   const gentleZones = inRange.filter((z) => z.cls === 'gentle');
   const c9z = gentleZones.length ? gentleZones[0] : null;
@@ -67219,17 +68215,23 @@ function lessonDeriveFeatures(dropId) {
   if (c9z) cueFeatures.push({ cueId: 'C9', s: c9z.s0, kind: 'zone' });
   if (c10z) cueFeatures.push({ cueId: 'C10', s: c10z.s0, kind: 'zone' });
   if (d2z) cueFeatures.push({ cueId: 'C8', s: d2z.s0, kind: 'zone' });
-  if (d8z) cueFeatures.push({ cueId: 'C11', s: d8z.s0, kind: 'zone' });
+  // v40: C11 (the line-reading cue) anchors on fresh-surface entries — the
+  // groomed corduroy ahead is where a carved line reads best. Derived from
+  // the real surface runs; on muhyo the only in-range entry is S1450.
+  for (const ch of surfaceChanges) {
+    if (ch.to === 'fresh' && ch.s > sMin + 30 && ch.s < sMax - 30) cueFeatures.push({ cueId: 'C11', s: ch.s, kind: 'surface' });
+  }
   cueFeatures.sort((a, b) => a.s - b.s);
   const out = {
     dropId, sMin, sMax, slopeZones: inRange, surfaceChanges, surfSummary, surfRuns,
     zones: {
       D2: d2z ? { s0: d2z.s0, s1: d2z.s1, label: `緩〜中斜面（S${Math.round(d2z.s0)}〜${Math.round(d2z.s1)}）` } : null,
       D4: d4z ? { s0: d4z.s0, s1: d4z.s1, label: `急斜面ピッチ（S${Math.round(d4z.s0)}〜${Math.round(d4z.s1)}）` } : null,
-      D8: d8z ? { s0: d8z.s0, s1: d8z.s1, label: `中斜面・圧雪コーデュロイ（S${Math.round(d8z.s0)}〜${Math.round(d8z.s1)}）` } : null,
+      D8: { s0: d8z.s0, s1: d8z.s1, label: '観察区間：コース全域（帯なし）' },
       C9: c9z ? { s0: c9z.s0, s1: c9z.s1 } : null,
       C10: c10z ? { s0: c10z.s0, s1: c10z.s1 } : null
     },
+    spurWindow,
     cueFeatures
   };
   lessonState.featuresByDrop[dropId] = out;
@@ -67311,11 +68313,30 @@ function lessonEnsureGuide(drillId, dropId) {
   const spacings = [];
   for (let i = 1; i < zt.length; i++) spacings.push(zt[i].s0 - zt[i - 1].s0);
   const thr = {};
-  if (drillId === 'D2') thr.outside = lessonQuantile(zt.map((t) => t.outsideScore), 0.25);
   if (drillId === 'D4') { thr.cap = meas.maxSpeedZone * 1.15; thr.spacing = lessonMedian(spacings); thr.guideMaxSpeed = meas.maxSpeedZone; }
-  if (drillId === 'D8') thr.carve = lessonMedian(zt.map((t) => t.carveRatio)) * 0.8;
-  const guide = { key, drill: drillId, drop: dropId, zone, record: rec, thresholds: thr, guideZoneTurns: zt.length, guideSpacings: spacings };
+  // v40: D8 derives NO thresholds (observation drill — no band to derive).
+  const guide = { key, drill: drillId, drop: dropId, zone, record: rec, thresholds: thr, guideZoneTurns: zt.length, guideSpacings: spacings, zoneTurnOutside: zt.map((t) => t.outsideScore) };
   lessonState.guides[key] = guide;
+  if (drillId === 'D2') {
+    // v40 item 3: the D2 band is the 25th percentile of the guide's zone
+    // turns POOLED over both lesson courses (n=12 instead of 6), removing
+    // the small-n jitter of a per-course estimate (muhyo's v38 value 0.186
+    // rested on 6 turns). The derivation stays ghost-only — no hand-set
+    // numbers. A p40 band was rejected with evidence: the fastest patrol
+    // tape (master) would fail it 100% (reports/v40-diagnosis/analysis).
+    thr.outside = lessonQuantile(guide.zoneTurnOutside, 0.25);
+    if (!lessonState._d2Pooling) {
+      lessonState._d2Pooling = true;
+      const other = dropId === 'summit_full' ? 'muhyo_60s' : 'summit_full';
+      const og = lessonEnsureGuide('D2', other);
+      if (og) {
+        const pooledThr = lessonQuantile(guide.zoneTurnOutside.concat(og.zoneTurnOutside), 0.25);
+        thr.outside = pooledThr;
+        og.thresholds.outside = pooledThr;
+      }
+      lessonState._d2Pooling = false;
+    }
+  }
   return guide;
 }
 
@@ -67324,10 +68345,11 @@ function lessonNewMeasure(zone) {
   return {
     t: 0, evalAcc: 0, sNow: 0, surfaceId: 'fresh', inZone: false,
     zone, turns: [], turn: null, turnSign: 0,
-    maxSpeedZone: 0, overspeedSegs: 0, inOver: false, speedSamples: [],
+    maxSpeedZone: 0, overspeedSegs: 0, inOver: false, speedSamples: [], latSamples: [],
     fireLog: [], fired: new Set(), cue: null, lastCueStart: -10, lastC12Start: -10, c12Count: 0,
     belowStreak: 0, c13Fired: false, pendingC13: false,
-    transTurns: 0, transOut: 0, lastSurfFireS: -1e9, cueCounts: {}
+    transTurns: 0, transOut: 0, lastSurfFireS: -1e9, cueCounts: {},
+    deferred: new Map() // v40: catalog cues blocked by a showing/higher cue (key -> { cueId, featureS })
   };
 }
 function lessonEdgeProxy() {
@@ -67340,6 +68362,15 @@ function lessonMeasureStep(m, dt) {
   if (!courseSamples[idx]) return;
   m.sNow = courseSamples[idx].s;
   m.surfaceId = getSnowSurfaceAt(skier.x, skier.z).id;
+  // v40: the observer records the lateral line itself (every 3rd step).
+  // runRecorder.samples is NOT populated during ghost/tape replays (the
+  // recorder only records live and patrol-generated runs), so the debrief's
+  // line facts and spur fallback come from this series instead.
+  if (skier.phase === 'skiing' && manualRun.stepCount % 3 === 0) {
+    const cs0 = courseSamples[idx];
+    const lat = (skier.x - cs0.x) * (-cs0.tz) + (skier.z - cs0.z) * cs0.tx;
+    m.latSamples.push({ s: Math.round(m.sNow), lat: Number(lat.toFixed(2)) });
+  }
   const zone = m.zone;
   m.inZone = !!(zone && m.sNow >= zone.s0 && m.sNow <= zone.s1);
   if (m.inZone && skier.phase === 'skiing') {
@@ -67397,11 +68428,25 @@ function lessonZoneStats(m, drillId, thr) {
   const zt = m.turns.filter((t) => t.centerS >= zone.s0 && t.centerS <= zone.s1);
   const spacings = [];
   for (let i = 1; i < zt.length; i++) spacings.push(zt[i].s0 - zt[i - 1].s0);
+  if (LESSON_DRILLS[drillId].observation) {
+    // v40 observation stats: descriptive only — no band, no hit rate.
+    // hitRate/turnsInBand stay null so §S7 aggregation (which filters
+    // non-numeric hit rates) can never turn observation into a judgment.
+    let worst = null;
+    for (const t of zt) if (!worst || t.carveRatio < worst.carveRatio) worst = t;
+    return {
+      id: drillId, s0: Math.round(zone.s0), s1: Math.round(zone.s1), observation: true,
+      turnsTotal: zt.length, turnsInBand: null, hitRate: null, longestStreak: null,
+      spacingMedian: Math.round(lessonMedian(spacings)),
+      carveMedian: zt.length ? Number(lessonMedian(zt.map((t) => t.carveRatio)).toFixed(3)) : null,
+      carveMin: zt.length ? Math.min(...zt.map((t) => t.carveRatio)) : null,
+      worstTurnS: worst ? worst.centerS : null, worstCarve: worst ? worst.carveRatio : null
+    };
+  }
   let inBand = 0, streak = 0, longest = 0;
   zt.forEach((t, i) => {
     let b = null;
     if (drillId === 'D2') b = t.outsideScore >= thr.outside;
-    else if (drillId === 'D8') b = t.carveRatio >= thr.carve;
     else if (drillId === 'D4') {
       const sp = i < spacings.length ? spacings[i] : null;
       b = t.maxSpeed <= thr.cap && (sp === null || sp <= thr.spacing * 1.2);
@@ -67423,7 +68468,10 @@ function lessonFireCue(cand) {
   const def = LESSON_CUES[cand.cueId];
   run.fired.add(cand.key);
   run.cueCounts[cand.cueId] = (run.cueCounts[cand.cueId] || 0) + 1;
-  run.cue = { id: cand.cueId, featureS: cand.featureS, until: run.t + 6, cls: cand.cls, byS: cand.byS !== false };
+  // v40: a deferred cue fired late (feature already passed) shows for 4.5 s
+  // instead of 6 s, and may be preempted by the next queued deferred cue of
+  // the same class after 3 s — this drains the S953-style queue in time.
+  run.cue = { id: cand.cueId, featureS: cand.featureS, until: run.t + (cand.late ? 4.5 : 6), cls: cand.cls, byS: cand.byS !== false, startT: run.t, late: !!cand.late };
   run.lastCueStart = run.t;
   if (cand.cueId === 'C12') { run.lastC12Start = run.t; run.c12Count++; }
   if (cand.cueId === 'C13') run.c13Fired = true;
@@ -67436,7 +68484,9 @@ function lessonFireCue(cand) {
     st.cueEl.classList.toggle('demo-dim', st.phase === 'demo');
   }
   const pulse = st.flagPulses.get(cand.key);
-  if (pulse) pulse.until = run.t + 1.2;
+  // v40: a deferred cue fired well past its feature does not pulse flags
+  // that are already far behind the skier.
+  if (pulse && cand.featureS >= run.sNow - 10) pulse.until = run.t + 1.2;
 }
 function lessonHideCue() {
   if (lessonState.cueEl) {
@@ -67444,6 +68494,17 @@ function lessonHideCue() {
     lessonState.cueEl.classList.remove('demo-dim');
   }
 }
+// v40 cue deferral: in v38 a catalog cue that lost to a showing or
+// higher-class cue was silently discarded, and once its feature point had
+// passed it could never fire (the S953 cluster starved C2/C9 behind C8).
+// Now a blocked cue whose text stays true after its point is DEFERRED: it
+// stays eligible for a per-cue grace distance and fires as soon as the slot
+// frees. Ahead-referring surface warnings (C4/C5) are never deferred —
+// firing them after the change would be false. Synthetic cues (C7/C12/C13)
+// keep their own triggers and are not deferred either.
+const LESSON_CUE_GRACE_M = { C2: 150, C3: 120, C6: 70, C8: 120, C9: 150, C10: 150, C11: 120 };
+const LESSON_CUE_DEFER_M = 70; // a class-1 cue yields when a class>=2 cue is this close beyond its window
+
 function lessonEvalCues() {
   const st = lessonState, run = st.run;
   if (!run || !st.features) return;
@@ -67452,7 +68513,10 @@ function lessonEvalCues() {
     run.cue = null;
     lessonHideCue();
   }
-  let best = null;
+  for (const [k, d] of run.deferred) {
+    if (sNow > d.featureS + (LESSON_CUE_GRACE_M[d.cueId] || 0)) run.deferred.delete(k);
+  }
+  const cands = [];
   const consider = (cueId, featureS, key, byS) => {
     if (run.fired.has(key)) return;
     const def = LESSON_CUES[cueId];
@@ -67462,8 +68526,13 @@ function lessonEvalCues() {
     if (emphasised && cls < 3) cls += 1; // §S7.4 priority step, never above safety
     const T = emphasised ? 5.0 : 3.5;
     const L = clamp(spd * T, 40, 160);
-    if (featureS <= sNow || featureS > sNow + L) return;
-    if (!best || cls > best.cls) best = { cueId, featureS, key, cls, byS };
+    if (featureS > sNow + L) return;
+    if (featureS <= sNow) {
+      // behind the skier: only a deferred cue inside its grace window survives
+      const grace = LESSON_CUE_GRACE_M[cueId] || 0;
+      if (!run.deferred.has(key) || featureS <= sNow - grace) return;
+    }
+    cands.push({ cueId, featureS, key, cls, byS: byS && featureS > sNow, late: featureS <= sNow });
   };
   for (const f of st.features.cueFeatures) consider(f.cueId, f.s, 'F:' + f.cueId + ':' + Math.round(f.s), true);
   if (run.surfaceId === 'powder' && skier.phase === 'skiing') consider('C7', sNow + 1, 'C7', false);
@@ -67471,16 +68540,53 @@ function lessonEvalCues() {
   // C12: in-zone overspeed (safety feedback; own cooldown, max 3 per run)
   if (st.drill === 'D4' && run.inZone && run.guide && spd > run.guide.thresholds.cap &&
       run.t - run.lastC12Start >= 8 && run.c12Count < 3) {
-    const cls = 3;
-    if (!best || cls > best.cls) best = { cueId: 'C12', featureS: sNow + 30, key: 'C12:' + run.c12Count, cls, byS: false };
+    cands.push({ cueId: 'C12', featureS: sNow + 30, key: 'C12:' + run.c12Count, cls: 3, byS: false });
   }
-  if (!best) return;
+  if (!cands.length) return;
+  let best = cands[0];
+  for (const c of cands) if (c.cls > best.cls) best = c;
+  const minIntervalBlocks = !run.cue && run.t - run.lastCueStart < 4;
+  const isBlocked = (c) =>
+    (run.cue && c.cls <= run.cue.cls) ||          // a cue is showing at >= class
+    (best !== c && best.cls > c.cls) ||           // lost to a higher-class candidate
+    (minIntervalBlocks && c.cls < 3);             // min interval 4 s (safety exempt)
+  const deferBlocked = (except) => {
+    for (const c of cands) {
+      if (c === except) continue;
+      if (LESSON_CUE_GRACE_M[c.cueId] && isBlocked(c)) run.deferred.set(c.key, { cueId: c.cueId, featureS: c.featureS });
+    }
+  };
   if (run.cue) {
-    if (best.cls > run.cue.cls) lessonFireCue(best); // higher priority preempts; lower is discarded
+    // Higher priority preempts. v40: a queued deferred cue of the same class
+    // also preempts a showing deferred cue after 3 s (queue draining).
+    const preempt = best.cls > run.cue.cls ||
+      (run.cue.late && best.late && best.cls === run.cue.cls && run.t >= run.cue.startT + 3);
+    if (preempt) { lessonFireCue(best); run.deferred.delete(best.key); }
+    deferBlocked(preempt ? best : null);
     return;
   }
-  if (run.t - run.lastCueStart < 4 && best.cls < 3) return; // min interval 4 s (safety exempt)
+  if (minIntervalBlocks && best.cls < 3) { deferBlocked(null); return; }
+  if (best.cls === 1) {
+    // Defer an observation cue when a drill/safety cue is imminent just
+    // beyond the current look-ahead, so the drill cue gets a clean slot.
+    const L1 = clamp(spd * 3.5, 40, 160) + LESSON_CUE_DEFER_M;
+    const imminent = st.features.cueFeatures.some((f) => {
+      if (f.s <= sNow || f.s > sNow + L1) return false;
+      if (run.fired.has('F:' + f.cueId + ':' + Math.round(f.s))) return false;
+      const def = LESSON_CUES[f.cueId];
+      let cls = def.cls;
+      if (st.focusCueIds.has(f.cueId) && cls < 3) cls += 1;
+      return cls >= 2;
+    });
+    if (imminent) {
+      if (LESSON_CUE_GRACE_M[best.cueId]) run.deferred.set(best.key, { cueId: best.cueId, featureS: best.featureS });
+      deferBlocked(best);
+      return;
+    }
+  }
   lessonFireCue(best);
+  run.deferred.delete(best.key);
+  deferBlocked(best);
 }
 
 // ---------- zone flags (visual only, no collision) ----------
@@ -67539,7 +68645,7 @@ function lessonOnTurnClosed(rec) {
   const thr = m.guide.thresholds, zone = m.zone;
   let b = null;
   if (st.drill === 'D2') b = rec.outsideScore >= thr.outside;
-  else if (st.drill === 'D8') b = rec.carveRatio >= thr.carve;
+  else if (LESSON_DRILLS[st.drill].observation) b = null; // v40: observation drill — no live band, no transition judgment
   else if (st.drill === 'D4') b = rec.maxSpeed <= thr.cap;
   rec.liveBand = b;
   const inZone = zone && rec.centerS >= zone.s0 && rec.centerS <= zone.s1;
@@ -67596,8 +68702,8 @@ function lessonUpdateHud() {
       val = e.reduce((a, b) => a + b, 0) / e.length;
     } else if (m.turns.length) val = m.turns[m.turns.length - 1].outsideScore;
   } else if (st.drill === 'D8' && m.guide) {
-    label = 'カーブ率（近似）';
-    thr = m.guide.thresholds.carve;
+    label = 'カーブ率（近似・観察）';
+    thr = null; // v40: observation drill — the meter shows the live value only, no band marker
     if (m.turn && m.turn.latRatios.length >= 4) {
       const e = m.turn.latRatios.slice(Math.floor(m.turn.latRatios.length / 2));
       val = 1 - clamp(e.reduce((a, b) => a + b, 0) / e.length, 0, 1);
@@ -67605,7 +68711,10 @@ function lessonUpdateHud() {
   }
   if (labelEl) labelEl.textContent = label;
   if (fillEl) fillEl.style.width = val === null ? '0%' : Math.round(clamp(val, 0, 1) * 100) + '%';
-  if (bandEl) bandEl.style.left = thr === null ? '0%' : Math.round(clamp(thr, 0, 1) * 100) + '%';
+  if (bandEl) {
+    bandEl.style.display = (thr === null || thr === undefined) ? 'none' : '';
+    bandEl.style.left = (thr === null || thr === undefined) ? '0%' : Math.round(clamp(thr, 0, 1) * 100) + '%';
+  }
   const wrap = document.getElementById('lesson-meter-wrap');
   if (wrap) wrap.style.display = label ? '' : 'none';
   if (st.drill === 'D4' && m.guide) {
@@ -67710,6 +68819,17 @@ function lessonFinalizeRun() {
     maxSpeedZone: m.maxSpeedZone, spacingTarget: guide.thresholds.spacing || 0,
     transTurns: m.transTurns, transOut: m.transOut
   };
+  if (LESSON_DRILLS[st.drill].observation && zoneStats) {
+    // v40: descriptive line-reading facts for the debrief — the point of
+    // maximum lateral offset from the centreline in the observer's own
+    // lateral series, and the spur overlay's display window (longest
+    // gentle zone).
+    let mx = null;
+    for (const p of m.latSamples) if (!mx || Math.abs(p.lat) > Math.abs(mx.lat)) mx = p;
+    detail.maxLat = mx ? { s: mx.s, lat: Number(mx.lat.toFixed(1)) } : null;
+    detail.latSeries = m.latSamples;
+    detail.spurWindow = (st.features && st.features.spurWindow) || null;
+  }
   const tags = lessonDeriveTags(detail);
   const records = lessonLoadRuns();
   const prevSame = [...records].reverse().find((r) => r.drill === st.drill) || null;
@@ -67888,9 +69008,9 @@ function lessonRenderBrief() {
   const feats = st.features || lessonDeriveFeatures(st.drop);
   document.getElementById('lesson-brief-title').textContent = `${drill.name} — ${DROP_POINTS[st.drop].label}`;
   let thrLine = '';
-  if (st.drill === 'D2') thrLine = `帯の目安：外足スコア ${g.thresholds.outside.toFixed(2)} 以上（お手本のゾーン内ターン下位25%点）`;
+  if (st.drill === 'D2') thrLine = `帯の目安：外足スコア ${g.thresholds.outside.toFixed(2)} 以上（両コースのお手本ターンを合わせた下位25%点）`;
   else if (st.drill === 'D4') thrLine = `速度上限 ${g.thresholds.cap.toFixed(1)} m/s（お手本最高 ${g.thresholds.guideMaxSpeed.toFixed(1)} m/s ×1.15）／ターン間隔の目標 ${Math.round(g.thresholds.spacing)} m（お手本中央値）`;
-  else if (st.drill === 'D8') thrLine = `帯の目安：カーブ率 ${g.thresholds.carve.toFixed(2)} 以上（お手本中央値 ×0.8）`;
+  else if (st.drill === 'D8') thrLine = '帯はありません（観察ドリル）。カーブ率とラインの実測を、デブリーフでお手本と重ねて眺めます';
   const surf = Object.entries(feats.surfSummary).sort((a, b) => b[1] - a[1])
     .map(([id, len]) => `${LESSON_SURFACE_LABEL[id]} 約${Math.round(len)} m`).join(' ／ ');
   const focusHtml = lessonRenderFocusBlock(st.drill);
@@ -67898,7 +69018,9 @@ function lessonRenderBrief() {
   const topCue = agg.focus.length ? LESSON_TAGS[agg.focus[0].tag].cues[0] : drill.defaultCue;
   document.getElementById('lesson-brief-body').innerHTML =
     `<div class="lesson-quote">「${drill.quote}」（${drill.quoteSrc}）</div>` +
-    `<div>ゾーン：${g.zone.label} ／ お手本のゾーン内ターン ${g.guideZoneTurns} 本</div>` +
+    (LESSON_DRILLS[st.drill].observation
+      ? `<div>${g.zone.label} ／ お手本のターン ${g.guideZoneTurns} 本（全区間）</div>`
+      : `<div>ゾーン：${g.zone.label} ／ お手本のゾーン内ターン ${g.guideZoneTurns} 本</div>`) +
     `<div>${thrLine}</div>` +
     `<div>雪面：${surf}</div>` +
     (focusHtml ? `<div class="lesson-focus">${focusHtml}</div>` : '') +
@@ -67912,9 +69034,11 @@ function lessonShowDebrief(record) {
   const detail = st.lastDebrief.detail;
   document.getElementById('lesson-debrief-title').textContent = `デブリーフ — ${LESSON_DRILLS[record.drill].name}（${DROP_POINTS[record.drop].label}）`;
   const z = detail.zoneStats;
-  document.getElementById('lesson-debrief-stats').textContent = z
-    ? `ゾーン：${z.turnsInBand}／${z.turnsTotal} ターンが帯内（ヒット率 ${Math.round(z.hitRate * 100)}%）・最長連続 ${z.longestStreak} ターン`
-    : 'ゾーンデータなし';
+  document.getElementById('lesson-debrief-stats').textContent = !z
+    ? 'ゾーンデータなし'
+    : z.observation
+      ? `観察記録：全区間で ${z.turnsTotal} ターン／カーブ率 中央値 ${z.carveMedian}・最小 ${z.carveMin}（帯はありません）`
+      : `ゾーン：${z.turnsInBand}／${z.turnsTotal} ターンが帯内（ヒット率 ${Math.round(z.hitRate * 100)}%）・最長連続 ${z.longestStreak} ターン`;
   document.getElementById('lesson-debrief-feedback').innerHTML = record.feedback.map((l) => `<div>${l}</div>`).join('');
   document.getElementById('lesson-debrief-proxy').textContent = LESSON_DRILLS[record.drill].proxyNote;
   const spur = document.getElementById('lesson-spur');
@@ -68000,7 +69124,10 @@ function lessonLateralSeries(samples, zone) {
 function lessonDrawSpur() {
   const cv = document.getElementById('lesson-spur');
   if (!cv || !lessonState.lastDebrief) return;
-  const guide = lessonState.lastDebrief.guide, zone = lessonState.lastDebrief.detail.zoneStats;
+  const guide = lessonState.lastDebrief.guide, detail = lessonState.lastDebrief.detail, zoneStats = detail.zoneStats;
+  // v40: the overlay's display window is the longest gentle zone (derived at
+  // feature time), not a judged zone — the observation itself is full-course.
+  const zone = detail.spurWindow || zoneStats;
   if (!zone || !guide) return;
   const ctx = cv.getContext('2d');
   const W = cv.width, H = cv.height;
@@ -68022,13 +69149,27 @@ function lessonDrawSpur() {
     ctx.stroke();
   };
   draw(guide.record.samples, 'rgba(124,228,255,0.85)', 2);
-  draw(runRecorder.samples, 'rgba(255,167,38,0.95)', 2.4);
+  if (runRecorder.samples && runRecorder.samples.length) {
+    draw(runRecorder.samples, 'rgba(255,167,38,0.95)', 2.4);
+  } else if (detail.latSeries && detail.latSeries.length) {
+    // v40 fallback: tape replays record no runRecorder.samples — draw the
+    // player's line from the observer's lateral series instead.
+    ctx.strokeStyle = 'rgba(255,167,38,0.95)'; ctx.lineWidth = 2.4; ctx.beginPath();
+    let started = false;
+    for (const p of detail.latSeries) {
+      if (p.s < zone.s0 - 40 || p.s > zone.s1 + 40) continue;
+      const x = X(p.s), y = Y(clamp(p.lat, -16, 16));
+      if (!started) { ctx.moveTo(x, y); started = true; } else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+  }
   ctx.fillStyle = 'rgba(124,228,255,0.9)'; ctx.font = '11px sans-serif';
   ctx.fillText('— お手本（ガイド）', 8, 16);
   ctx.fillStyle = 'rgba(255,190,90,0.95)';
   ctx.fillText('— 自分の滑り', 8, 32);
   ctx.fillStyle = 'rgba(220,235,250,0.6)';
   ctx.fillText('中心線からの横ずれ ±16 m', W - 170, H - 8);
+  ctx.fillText('表示範囲：S' + Math.round(zone.s0) + '〜' + Math.round(zone.s1) + ' m（最長の緩斜面）', 8, H - 8);
 }
 function lessonShowHistory() {
   const st = lessonState;
@@ -68045,7 +69186,8 @@ function lessonShowHistory() {
     if (ds !== lastDate) { html += `<div class="lesson-hist-date">${ds}</div>`; lastDate = ds; }
     const z = r.zones && r.zones[0];
     const tags = (r.missTags || []).map((t) => LESSON_TAGS[t].label).join('・');
-    html += `<div class="lesson-hist-run"><div class="lesson-hist-head">${LESSON_DRILLS[r.drill].name}（${DROP_POINTS[r.drop].label}）${z ? ` — 帯内 ${z.turnsInBand}／${z.turnsTotal}` : ''}${tags ? ` ／ ${tags}` : ''}</div>` +
+    const zTxt = z ? (z.observation ? ` — 観察記録（ターン ${z.turnsTotal} 本）` : ` — 帯内 ${z.turnsInBand}／${z.turnsTotal}`) : '';
+    html += `<div class="lesson-hist-run"><div class="lesson-hist-head">${LESSON_DRILLS[r.drill].name}（${DROP_POINTS[r.drop].label}）${zTxt}${tags ? ` ／ ${tags}` : ''}</div>` +
       (r.feedback || []).map((l) => `<div class="lesson-hist-fb">${l}</div>`).join('') + '</div>';
   }
   if (hist.length) {
@@ -68091,6 +69233,7 @@ function lessonInitUi() {
   document.getElementById('lesson-btn-abort').addEventListener('click', lessonAbortRun);
 }
 lessonInitUi();
+renderDailyCards();
 
 // ---------- test hook (window.__patrol precedent) ----------
 window.__lesson = {
@@ -68257,6 +69400,9 @@ function resetSkier(snapCamera = false) {
   impactToastText = '';
   splitToastTimer = 0;
   splitToastHtml = '';
+  airToastTimer = 0;
+  airToastText = '';
+  edgeBiteEngaged = false;
   skier.surfaceType = getSnowSurfaceAt(skier.x, skier.z).id;
   skier.surfaceLabel = getSnowSurfaceAt(skier.x, skier.z).label;
   if (ghostGroup) ghostGroup.visible = false;
@@ -68272,6 +69418,9 @@ function resetSkier(snapCamera = false) {
   manualRun.crashes = 0;
   manualRun.grazes = 0;
   manualRun.maxAirSec = 0;
+  manualRun.styleSamples = 0;
+  manualRun.styleCleanSum = 0;
+  manualRun.styleSkidSum = 0;
   manualRun.splitsMs = {};
   manualRun.splitDeltasMs = {};
   hideResultCard();
@@ -68688,6 +69837,7 @@ function stepSimulation(dt) {
 
   if (impactToastTimer > 0) impactToastTimer = Math.max(0, impactToastTimer - dt);
   if (splitToastTimer > 0) splitToastTimer = Math.max(0, splitToastTimer - dt);
+  if (airToastTimer > 0) airToastTimer = Math.max(0, airToastTimer - dt);
 
   // Helper: advance deterministic manual run clock & record/consume replay tick during fallen/recovering/skiing
   function consumeReplayTickIfActive() {
@@ -69243,6 +70393,8 @@ function stepSimulation(dt) {
         camState.landDip = Math.max(camState.landDip, clamp(vLand * 0.045, 0.04, 0.28));
         emitImpactSpray(skier.x, skier.y, skier.z, 0, 0, Math.round(clamp(8 + vLand * 1.8, 8, 22)), 2.8, 0.95, 0.85);
         playImpactSound('landing');
+        // v46 (BACKLOG #16): surface real natural air as a hang-time toast
+        if (!demoMode && !isReplayingGhost && airDur >= 0.35) showAirToast(airDur);
         // Hard misaligned landing triggers Tier 2 soft crash (MANUAL only)
         if (!demoMode && airDur > 0.35 && vLand > 7.5 && Math.abs(skier.slipAngle) > 0.60) {
           enterManualFall({
@@ -69294,8 +70446,27 @@ function stepSimulation(dt) {
     const rx = Math.cos(skier.heading);
     const rz = -Math.sin(skier.heading);
     const edgeLoad = clamp(Math.abs(skier.carve) * 2.2 + (skier.braking ? 0.90 : 0) + manualLatSpeed * 0.14, 0, 1);
-    const widthScale = lerp(0.94, 1.24, edgeLoad);
-    const density = lerp(0.35, 0.95, edgeLoad);
+    // v46 (BACKLOG #16): carve/skid distinction in the spur. v45's
+    // single edgeLoad made a skid read as a marginally heavier line
+    // and a clean carve read like a gentle glide (probe:
+    // reports/v46-diagnosis). Compose it with the effective edge
+    // (the same signal the v37 spray model uses) and the slip angle:
+    // a clean carve (edge engaged, slip small) thins toward the
+    // reference's narrow twin lines and stays defined; a skid smears
+    // wider and more diffuse; braking keeps the heavy v45 read.
+    // Display only — nothing here is read by physics.
+    const effEdgeT = (typeof skierPose !== 'undefined' && typeof skierPose.lastEffectiveEdge === 'number')
+      ? skierPose.lastEffectiveEdge : getPoseCarve(skier.carve);
+    const slipAmtT = clamp(Math.abs(skier.slipAngle || 0) / 0.45, 0, 1);
+    const cleanCarveT = clamp(Math.abs(effEdgeT), 0, 1) * (1 - slipAmtT);
+    let widthScale = lerp(0.94, 1.24, edgeLoad);
+    widthScale = lerp(widthScale, 1.45, slipAmtT * 0.8);
+    if (!skier.braking) widthScale = lerp(widthScale, 0.80, cleanCarveT * 0.85);
+    widthScale = clamp(widthScale, 0.78, 1.50);
+    let density = lerp(0.35, 0.95, edgeLoad);
+    density = Math.max(density, cleanCarveT * 1.15);
+    density *= 1 - 0.30 * slipAmtT * (skier.braking ? 0.25 : 1);
+    density = clamp(density, 0.15, 0.97);
     const skiSep = (typeof skierRig !== 'undefined' && skierRig && skierRig.STANCE_HALF) ? skierRig.STANCE_HALF : 0.14, halfRib = 0.036 * widthScale, trackLift = 0.015;
     const lx = skier.x + rx * skiSep, lz = skier.z + rz * skiSep;
     const rrx = skier.x - rx * skiSep, rrz = skier.z - rz * skiSep;
@@ -69307,9 +70478,19 @@ function stepSimulation(dt) {
       yR1: terrainMeshHeightAt(rrx + rx * halfRib, rrz + rz * halfRib) + trackLift,
       density,
       widthScale,
+      cleanF: cleanCarveT,
+      skidF: slipAmtT,
       age: 0
     });
     if (trackPts.length > MAX_TRACK) trackPts.shift();
+    // v47 (BACKLOG #17): accumulate the run's carve/skid character
+    // for the result card's style titles — once per recorded point,
+    // the player's own runs only. Display only; never read by physics.
+    if (manualRun.active && !demoMode && !isReplayingGhost) {
+      manualRun.styleSamples += 1;
+      manualRun.styleCleanSum += cleanCarveT;
+      manualRun.styleSkidSum += slipAmtT;
+    }
     skier.lastTrackX = skier.x;
     skier.lastTrackZ = skier.z;
   }
@@ -69345,6 +70526,9 @@ function stepSimulation(dt) {
   const surfSize = curSurfSpray.id === 'powder' ? 1.35 : (curSurfSpray.id === 'packed' ? 0.80 : (curSurfSpray.id === 'chopped' ? 1.12 : 1.0));
   const surfLife = curSurfSpray.id === 'powder' ? 1.20 : (curSurfSpray.id === 'packed' ? 0.85 : 1.0);
   const surfLoft = curSurfSpray.id === 'powder' ? 1.22 : (curSurfSpray.id === 'packed' ? 0.82 : 1.0);
+  // v46 (BACKLOG #16): clean-carve factor for spray finesse + the bite
+  // cue below — effective edge engaged with a small slip angle.
+  const cleanCarveP = effEdgeAmt * (1 - clamp(Math.abs(skier.slipAngle || 0) / 0.45, 0, 1));
 
   let carveP = onSnow ? smoothstep(0.52, 0.95, effEdgeAmt) * smoothstep(5, 13, skier.speed) : 0;
   carveP = clamp(carveP * (0.8 + 0.45 * clamp(Math.abs(headingRate) / 1.0, 0, 1)), 0, 1);
@@ -69356,6 +70540,22 @@ function stepSimulation(dt) {
   const shallowMaskNow = (demoMode && typeof skierPose !== 'undefined' && skierPose.lastShallowMask) ? skierPose.lastShallowMask : 0;
   const sheenP = (demoMode && onSnow) ? shallowMaskNow * smoothstep(0.40, 0.62, effEdgeAmt) * smoothstep(12, 20, skier.speed) : 0;
   if (typeof skierPose !== 'undefined') skierPose.lastOverlaySpray = sheenP > 0.02 ? 1 : 0;
+
+  // v46 (BACKLOG #16): edge-bite cue. When the ski settles into a
+  // clean carve (cleanCarveP >= 0.50), one short tick marks the
+  // engagement — the continuous carve channel is a slip-driven
+  // scrape and nothing marked a clean bite before. Hysteresis
+  // (release < 0.32) keeps it to one tick per engagement. Detection
+  // lives in the step so it runs headless; the sound itself is
+  // gesture-gated inside playEdgeBite(). Marker/cue state only.
+  if (onSnow && !demoMode && skier.speed >= 6 && cleanCarveP >= 0.50) {
+    if (!edgeBiteEngaged) {
+      edgeBiteEngaged = true;
+      if (!patrolGenParams) playEdgeBite(skier.surfaceType || 'fresh');
+    }
+  } else if (cleanCarveP < 0.32) {
+    edgeBiteEngaged = false;
+  }
 
   if (onSnow && (carveP > 0.01 || skidP > 0.01 || brakeP > 0.01 || sheenP > 0.01)) {
     const rx = Math.cos(skier.heading);
@@ -69388,7 +70588,7 @@ function stepSimulation(dt) {
         );
       }
     };
-    emitEdge(Math.min(nCarve, 30), 1.1 + 4.3 * carveP, 0.25 + 1.85 * carveP, surfSize, surfLife);
+    emitEdge(Math.min(nCarve, 30), 1.1 + 4.3 * carveP, 0.25 + 1.85 * carveP, surfSize * (1 - 0.18 * cleanCarveP), surfLife);
     emitEdge(Math.min(nSheen, 6), 0.9, 0.30, 0.70, 0.70);
     if (nSkid > 0) {
       // Skid: snow leaves the downhill edges in the slip direction.
@@ -69836,6 +71036,7 @@ const elStallHint = document.getElementById('hud-stall-hint');
 const elDemoCta = document.getElementById('demo-cta-pill');
 const elImpactToast = document.getElementById('impact-toast');
 const elSplitToast = document.getElementById('split-toast');
+const elAirToast = document.getElementById('air-toast');
 const elGondolaPill = document.getElementById('gondola-intro-pill');
 const elDebugOverlay = document.getElementById('debug-overlay');
 const elDebugBody = document.getElementById('debug-body');
@@ -69975,8 +71176,30 @@ function updateHUD() {
   }
   if (elSplitToast) {
     const showSplit = !isCleanMode && !demoMode && splitToastTimer > 0 && splitToastHtml.length > 0;
-    if (showSplit) elSplitToast.innerHTML = splitToastHtml;
+    if (showSplit) {
+      elSplitToast.innerHTML = splitToastHtml;
+      // v45 (BACKLOG #15): border colour follows the delta class; a
+      // one-shot pulse restarts only when a NEW toast appears.
+      const toastCls = manualRun.lastSplitDeltaClass || 'delta-new';
+      elSplitToast.classList.toggle('split-fast', toastCls === 'delta-fast');
+      elSplitToast.classList.toggle('split-slow', toastCls === 'delta-slow');
+      elSplitToast.classList.toggle('split-new', toastCls === 'delta-new');
+      if (splitToastHtml !== lastSplitToastHtml) {
+        lastSplitToastHtml = splitToastHtml;
+        elSplitToast.classList.remove('pulse');
+        void elSplitToast.offsetWidth;
+        elSplitToast.classList.add('pulse');
+      }
+    } else {
+      lastSplitToastHtml = '';
+      elSplitToast.classList.remove('split-fast', 'split-slow', 'split-new', 'pulse');
+    }
     elSplitToast.classList.toggle('visible', showSplit);
+  }
+  if (elAirToast) {
+    const showAir = !isCleanMode && !demoMode && airToastTimer > 0 && airToastText.length > 0;
+    if (showAir) elAirToast.textContent = airToastText;
+    elAirToast.classList.toggle('visible', showAir);
   }
   if (isDebugMode) renderDebugOverlay();
 }
@@ -70157,6 +71380,7 @@ document.querySelectorAll('.drop-btn').forEach((btn) => {
   btn.addEventListener('click', (e) => {
     e.stopPropagation();
     unlockAudioOnGesture(e);
+    clearActiveChallenge();
     selectDropPoint(btn.dataset.drop);
   });
 });
@@ -70168,6 +71392,36 @@ if (btnKeyVisualEl) {
     setKeyVisual(!keyVisualOn);
     updateLightingArc(_lightingState.progress);
   });
+}
+document.querySelectorAll('.wx-btn').forEach((btn) => {
+  btn.addEventListener('pointerdown', (e) => { e.stopPropagation(); });
+  btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    unlockAudioOnGesture(e);
+    setWeather(btn.dataset.weather);
+    updateLightingArc(_lightingState.progress);
+  });
+});
+document.querySelectorAll('.tod-btn').forEach((btn) => {
+  btn.addEventListener('pointerdown', (e) => { e.stopPropagation(); });
+  btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    unlockAudioOnGesture(e);
+    setTimeOfDay(btn.dataset.time);
+    updateLightingArc(_lightingState.progress);
+  });
+});
+// v48 (BACKLOG #18): challenge start buttons.
+for (const [btnId, kind] of [['btn-daily-start', 'daily'], ['btn-weekly-start', 'weekly']]) {
+  const btn = document.getElementById(btnId);
+  if (btn) {
+    btn.addEventListener('pointerdown', (e) => { e.stopPropagation(); });
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      unlockAudioOnGesture(e);
+      startChallenge(kind);
+    });
+  }
 }
 const btnShareXEl = document.getElementById('btn-share-x');
 if (btnShareXEl) {
@@ -70297,6 +71551,7 @@ async function init() {
   buildTrackRibbons();
   buildSpray();
   buildAvalanche();
+  buildSnowfall();
   initPostProcessing();
   updateLightingArc(0);
   resetSkier(true);
@@ -70400,6 +71655,45 @@ async function init() {
     updateLightingArc(_lightingState.progress);
     renderFrame();
   };
+  window.__setWeather = (name) => {
+    setWeather(name);
+    updateLightingArc(_lightingState.progress);
+    renderFrame();
+  };
+  window.__weatherState = () => ({
+    weather: _lightingState.weather,
+    fogDensity: scene.fog ? scene.fog.density : null,
+    fogColor: scene.fog ? '#' + scene.fog.color.getHexString() : null,
+    sunIntensity: sunLight ? sunLight.intensity : null,
+    hemiIntensity: hemiLight ? hemiLight.intensity : null,
+    exposure: _lightingState.exposure,
+    snowVisible: !!(snowPts && snowPts.visible),
+    snowCount: snowGeo ? snowGeo.drawRange.count : 0
+  });
+  window.__setTimeOfDay = (name) => {
+    setTimeOfDay(name);
+    updateLightingArc(_lightingState.progress);
+    renderFrame();
+  };
+  window.__timeState = () => ({
+    timeOfDay: _lightingState.timeOfDay,
+    nightMode: _lightingState.nightMode,
+    duskLook: _lightingState.duskLook,
+    fogDensity: scene.fog ? scene.fog.density : null,
+    fogColor: scene.fog ? '#' + scene.fog.color.getHexString() : null,
+    skyHorizon: '#' + _lightingState.skyHorizon.getHexString(),
+    skyZenith: '#' + _lightingState.skyZenith.getHexString(),
+    sunIntensity: sunLight ? sunLight.intensity : null,
+    sunColor: sunLight ? '#' + sunLight.color.getHexString() : null,
+    hemiIntensity: hemiLight ? hemiLight.intensity : null,
+    exposure: _lightingState.exposure,
+    bloom: _lightingState.bloomStrength,
+    sunsetT: _lightingState.sunsetT,
+    nightDim: _lightingState.nightDim,
+    cloudSeaDim: (typeof cloudSeaUniforms !== 'undefined' && cloudSeaUniforms) ? cloudSeaUniforms.uNightDim.value : null,
+    avDim: (typeof avMat !== 'undefined' && avMat) ? avMat.uniforms.uNightDim.value : null,
+    sunDir: [SUN_DIR.x, SUN_DIR.y, SUN_DIR.z].map((v) => Number(v.toFixed(4)))
+  });
   window.__setKeyVisual = (on) => {
     setKeyVisual(!!on);
     updateLightingArc(_lightingState.progress);
@@ -70542,6 +71836,62 @@ function playSnowCrunch(intensity = 0.5, withPoleClick = false) {
     } else {
       _audioState.crunchCount++;
     }
+  } catch (_) {}
+}
+
+let lastSplitChimeCue = null;
+// v45 (BACKLOG #15): split-passage chime — two rising sine blips when
+// ahead of (or first vs) the ghost, one low blip when behind. Same
+// guards and master-bus pattern as the other cues; deterministic
+// frequencies only, and nothing here is read by physics.
+function playSplitChime(cls) {
+  lastSplitChimeCue = { cls: cls || 'delta-new', t: Number(simTime.toFixed(3)) };
+  if (!actx || audioMuted || actx.state !== 'running' || !aMaster) return;
+  try {
+    const now = actx.currentTime;
+    const blip = (freq, at, dur, peak) => {
+      const o = actx.createOscillator();
+      const g = actx.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(freq, at);
+      g.gain.setValueAtTime(0.0001, at);
+      g.gain.linearRampToValueAtTime(peak, at + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0005, at + dur);
+      o.connect(g); g.connect(aMaster);
+      o.start(at); o.stop(at + dur + 0.02);
+    };
+    if (cls === 'delta-slow') {
+      blip(440, now, 0.14, 0.055);
+    } else {
+      blip(740, now, 0.11, 0.06);
+      blip(1108, now + 0.085, 0.16, 0.06);
+    }
+  } catch (_) {}
+}
+
+let lastEdgeBiteCue = null;
+let edgeBiteCount = 0;
+// v46 (BACKLOG #16): edge-bite tick — one short band-passed noise
+// tick when a clean carve engages, pitch by surface (packed snow
+// rings highest, powder is muffled). Distinct from the continuous
+// scrape channel and the low granular crunch. Marker first (so the
+// cue is headless-verifiable), then the usual gesture/master guards.
+function playEdgeBite(surfId) {
+  lastEdgeBiteCue = { surf: surfId || 'fresh', t: Number(simTime.toFixed(3)) };
+  edgeBiteCount++;
+  if (!actx || audioMuted || actx.state !== 'running' || !aMaster || !aWhiteBuf) return;
+  try {
+    const now = actx.currentTime;
+    const freq = surfId === 'packed' ? 2900 : (surfId === 'powder' ? 850 : (surfId === 'chopped' ? 1500 : 2100));
+    const bSrc = actx.createBufferSource(); bSrc.buffer = aWhiteBuf;
+    const bBP = actx.createBiquadFilter(); bBP.type = 'bandpass'; bBP.frequency.value = freq; bBP.Q.value = 1.6;
+    const bGain = actx.createGain();
+    bGain.gain.setValueAtTime(0.0001, now);
+    bGain.gain.linearRampToValueAtTime(0.085, now + 0.008);
+    bGain.gain.exponentialRampToValueAtTime(0.0005, now + 0.085);
+    bSrc.connect(bBP); bBP.connect(bGain); bGain.connect(aMaster);
+    bSrc.start(now, (now * 0.53) % 1.2, 0.1);
+    bSrc.stop(now + 0.1);
   } catch (_) {}
 }
 
