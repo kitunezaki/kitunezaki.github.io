@@ -753,6 +753,31 @@
   #title-card.lesson-on #practice-card { display: none; }
   .practice-head { font-size: 12px; font-weight: 800; letter-spacing: 0.06em; color: #ffe9b8; }
   .practice-note { font-size: 11px; color: rgba(178, 208, 238, 0.88); margin-top: 2px; line-height: 1.5; white-space: normal; }
+  /* v61: title-card organization — foldable blocks + jump nav.
+     The card grew one block per build (v48 daily, v49 practice,
+     v56 day, v57 tour, v58 share-ghost) to ~1.6k px of content
+     in a ~0.7k px viewport; blocks now fold to their heads and
+     a chip row jumps straight to each one. */
+  #title-nav {
+    pointer-events: none;
+    margin: 10px auto 0; max-width: 440px;
+    display: flex; flex-wrap: wrap; gap: 6px; justify-content: center;
+  }
+  #title-card.lesson-on #title-nav { display: none; }
+  .tnav-chip {
+    pointer-events: auto;
+    padding: 4px 11px; border-radius: 999px;
+    border: 1px solid rgba(164, 224, 255, 0.42);
+    background: rgba(18, 34, 58, 0.72);
+    color: #dfeeff; font-size: 11px; font-weight: 700; letter-spacing: 0.03em;
+    cursor: pointer; touch-action: manipulation;
+  }
+  .tnav-chip:hover { background: rgba(46, 84, 128, 0.75); }
+  .fold-head { cursor: pointer; pointer-events: auto; }
+  .fold-head .fold-arrow { margin-left: 6px; color: rgba(164, 224, 255, 0.95); font-weight: 800; }
+  .fold-block.fold-closed > :not(.fold-head) { display: none !important; }
+  .fold-flash { outline: 2px solid rgba(255, 213, 79, 0.9); outline-offset: 2px; }
+
   .practice-row {
     display: flex; align-items: center; gap: 8px;
     margin-top: 7px; padding-top: 7px;
@@ -54250,20 +54275,27 @@ window.__bootWatchdog = setInterval(function () {
       <button class="tod-btn" data-time="evening" type="button" aria-pressed="false">夕方</button>
       <button class="tod-btn" data-time="night" type="button" aria-pressed="false">ナイター</button>
     </div>
+    <div id="title-nav">
+      <button class="tnav-chip" data-nav="daily">🎯 お題</button>
+      <button class="tnav-chip" data-nav="shareghost">⚔ 挑戦状</button>
+      <button class="tnav-chip" data-nav="day">🗓 1日滞在</button>
+      <button class="tnav-chip" data-nav="tour">🚡 リフト観光</button>
+      <button class="tnav-chip" data-nav="practice">🎿 区間練習</button>
+    </div>
     <div id="daily-card">
-      <div class="daily-block">
+      <div class="daily-block" data-fold="daily">
         <div class="daily-head">今日のトマム<span id="daily-date" class="daily-date"></span></div>
         <div id="daily-body" class="daily-body"></div>
         <button id="btn-daily-start" class="daily-btn" type="button">今日のお題で滑る</button>
       </div>
-      <div class="daily-block">
+      <div class="daily-block" data-fold="weekly">
         <div class="daily-head">今週のお題<span id="weekly-date" class="daily-date"></span></div>
         <div id="weekly-body" class="daily-body"></div>
         <button id="btn-weekly-start" class="daily-btn" type="button">今週のお題で滑る</button>
       </div>
     </div>
     <div id="shareghost-card">
-      <div class="daily-block">
+      <div class="daily-block" data-fold="shareghost">
         <div class="daily-head">⚔ 挑戦状ゴースト<span id="shareghost-state" class="daily-date"></span></div>
         <div id="shareghost-body" class="daily-body"></div>
         <button id="btn-shareghost-start" class="daily-btn" type="button">この挑戦で滑る</button>
@@ -54272,7 +54304,7 @@ window.__bootWatchdog = setInterval(function () {
       </div>
     </div>
     <div id="day-card">
-      <div class="daily-block">
+      <div class="daily-block" data-fold="day">
         <div class="daily-head">🗓 トマム1日滞在（朝・昼・夕・夜）</div>
         <div id="day-body" class="daily-body"></div>
         <button id="btn-day-start" class="daily-btn" type="button">▶ 次の滑走を始める</button>
@@ -54282,13 +54314,13 @@ window.__bootWatchdog = setInterval(function () {
       </div>
     </div>
     <div id="tour-card">
-      <div class="daily-block">
+      <div class="daily-block" data-fold="tour">
         <div class="daily-head">🚡 リフト観光（乗って眺める）</div>
         <div id="tour-list"></div>
         <div class="daily-note">リフト・ゴンドラに乗って景色を眺めるだけのモード。滑走記録には影響しません。途中でいつでも終了でき、倍速もできます。</div>
       </div>
     </div>
-    <div id="practice-card">
+    <div id="practice-card" data-fold="practice">
       <div class="practice-head">区間練習<span class="daily-date">山頂フル</span></div>
       <div class="practice-note">苦手な区間だけを繰り返し滑れます。入口は達人パトロールの通過速度に合わせたローリングスタートで、記録は練習専用に保存されます（本編のベスト記録には入りません）。</div>
       <div id="practice-list"></div>
@@ -67157,9 +67189,241 @@ function bumpFunnel(key) {
 function resetFunnelCounts() {
   funnelCounts = { run_start: 0, passed_1km: 0, finish: 0, share_click: 0 };
   saveFunnelCounts();
+  resetFunnel2Counts();
   renderDebugOverlay();
 }
 loadFunnelCounts();
+
+/* ================================================================
+   FUNNEL v2 (v59, BACKLOG #11 + #12): per-drop / per-split /
+   dropout / run-length / device-class counters + session counts.
+   Local only: counters and coarse buckets — no IDs, no network.
+   The cross-player aggregation method (BACKLOG #13) is an owner
+   decision and is NOT implemented here; until it is decided, the
+   current regime (local counters + monthly transcription into
+   analytics-log.md) continues, per CONTINUOUS-IMPROVEMENT.md.
+
+   Counting definitions (fixed BEFORE implementation, per the
+   #11 risk note):
+   - Eligibility is captured once per run at startManualRunTelemetry
+     with the same expression v1 uses for run_start/finish:
+     !isReplayingGhost && !suppressBestSave. This excludes ghost
+     replays, patrol generation and practice runs (each sets one
+     of those flags) and includes player runs, lesson player runs,
+     challenge / day-leg runs and night free-roam runs.
+   - start: at eligible telemetry start. km1: at the passed_1km
+     transition of an eligible run (v1 counts km1 more loosely —
+     its guard lacks suppressBestSave, so patrol generation also
+     bumps v1 passed_1km; measured in reports/v59-diagnosis, and
+     v1 is intentionally left as-is). split: when
+     recordSplitIfCrossed records a split of an eligible run
+     (once per run by construction). finish: in completeManualRun
+     for an eligible run.
+   - dropout: an eligible run that ends without finish is counted
+     exactly once, finalized at the earliest of the next run's
+     start (restartManualRun — before resetSkier wipes manualRun;
+     a startManualRunTelemetry backstop covers the direct
+     generation/replay callers), returnToTitle, or pagehide. It
+     records the section reached (the number of the drop's own
+     splits passed — the drop's SPLIT_POINTS inside
+     (startS + 5, goalS), the same window recordSplitIfCrossed
+     can record) and a run-length bucket. The run's facts are
+     mirrored into funnel2Run as events arrive, because every
+     start path resets manualRun (via resetSkier) BEFORE
+     telemetry restarts: finalize-time reads of manualRun alone
+     would see a wiped run (measured during the v59 build —
+     the first verify-f run recorded sec0 for a run that had
+     passed a split; see review/v59-analytics-report.md).
+   - Run-length buckets (spec: session length = run start to
+     end): b0 <30s, b1 30s-<2m, b2 2m-<5m, b3 >=5m, by
+     manualRun.elapsedMs at the run's end (finish or dropout).
+   - Device class is coarse (pc / sp / tab) from UA + touch; no
+     fingerprinting. Session counts live in sessionStorage and
+     count eligible starts in this page session; "restarts" are
+     eligible starts beyond the first (re-runs).
+   - Migration (#12): the v1 key and its counters are untouched
+     and keep updating exactly as before. v2 starts at zero: v1
+     history carries no dimensions and is not retro-bucketed.
+   ================================================================ */
+const FUNNEL2_STORAGE_KEY = 'tomamu_ski_funnel_v2';
+const FUNNEL2_SESSION_KEY = 'tomamu_ski_session_v2';
+const FUNNEL2_BUILD = 'v59';
+let funnel2 = null;
+let funnel2Run = null;
+
+function funnel2EmptyState() {
+  return { v: 2, totals: { start: 0, km1: 0, finish: 0, dropout: 0 }, byDrop: {}, byDevice: {}, byVersion: {} };
+}
+function funnel2Load() {
+  const st = funnel2EmptyState();
+  try {
+    const raw = window.localStorage.getItem(FUNNEL2_STORAGE_KEY);
+    if (raw) {
+      const p = JSON.parse(raw);
+      if (p && p.v === 2) {
+        if (p.totals) for (const k of Object.keys(st.totals)) {
+          const n = Number(p.totals[k]);
+          if (Number.isFinite(n) && n >= 0) st.totals[k] = Math.floor(n);
+        }
+        if (p.byDrop && typeof p.byDrop === 'object') st.byDrop = p.byDrop;
+        if (p.byDevice && typeof p.byDevice === 'object') st.byDevice = p.byDevice;
+        if (p.byVersion && typeof p.byVersion === 'object') st.byVersion = p.byVersion;
+      }
+    }
+  } catch (err) { /* storage unavailable: session-only counts */ }
+  return st;
+}
+function funnel2Save() {
+  try { window.localStorage.setItem(FUNNEL2_STORAGE_KEY, JSON.stringify(funnel2)); } catch (err) { /* ignore */ }
+}
+function funnel2DropRec(dropId) {
+  let d = funnel2.byDrop[dropId];
+  if (!d) {
+    d = { start: 0, km1: 0, finish: 0, dropout: 0, splits: {}, dropoutSec: {}, len: { b0: 0, b1: 0, b2: 0, b3: 0 } };
+    funnel2.byDrop[dropId] = d;
+  }
+  if (!d.splits) d.splits = {};
+  if (!d.dropoutSec) d.dropoutSec = {};
+  if (!d.len) d.len = { b0: 0, b1: 0, b2: 0, b3: 0 };
+  return d;
+}
+function funnel2DeviceRec(dev) {
+  let d = funnel2.byDevice[dev];
+  if (!d) { d = { start: 0, finish: 0, dropout: 0 }; funnel2.byDevice[dev] = d; }
+  return d;
+}
+function funnel2VersionRec() {
+  let d = funnel2.byVersion[FUNNEL2_BUILD];
+  if (!d) { d = { start: 0, finish: 0, dropout: 0 }; funnel2.byVersion[FUNNEL2_BUILD] = d; }
+  return d;
+}
+function funnel2DeviceClass() {
+  try {
+    const ua = navigator.userAgent || '';
+    const touch = (navigator.maxTouchPoints || 0) > 1;
+    if (/iPad/.test(ua) || (/Android/.test(ua) && !/Mobile/.test(ua)) || (touch && /Macintosh/.test(ua))) return 'tab';
+    if (/iPhone|iPod/.test(ua) || /Mobi/.test(ua)) return 'sp';
+    return 'pc';
+  } catch (err) { return 'pc'; }
+}
+function funnel2LenBucket(elapsedMs) {
+  if (elapsedMs < 30000) return 'b0';
+  if (elapsedMs < 120000) return 'b1';
+  if (elapsedMs < 300000) return 'b2';
+  return 'b3';
+}
+function funnel2DropSplits(dropId) {
+  const dp = DROP_POINTS[dropId];
+  if (!dp) return [];
+  const goalS = (dp.goalS !== null && dp.goalS !== undefined) ? dp.goalS : goalArcS;
+  return SPLIT_POINTS.filter((sp) => sp.id !== 'goal' && sp.getS() > dp.startS + 5 && sp.getS() < goalS);
+}
+function funnel2Session() {
+  const s = { runs: 0, restarts: 0 };
+  try {
+    const raw = window.sessionStorage.getItem(FUNNEL2_SESSION_KEY);
+    if (raw) {
+      const p = JSON.parse(raw);
+      if (p) { s.runs = Number(p.runs) || 0; s.restarts = Number(p.restarts) || 0; }
+    }
+  } catch (err) { /* ignore */ }
+  return s;
+}
+function funnel2SessionSave(s) {
+  try { window.sessionStorage.setItem(FUNNEL2_SESSION_KEY, JSON.stringify(s)); } catch (err) { /* ignore */ }
+}
+function funnel2OnRunStart() {
+  if (isReplayingGhost || suppressBestSave) { funnel2Run = null; return; }
+  const dropId = manualRun.dropId || activeDropId;
+  funnel2Run = { dropId, device: funnel2DeviceClass(), splitsSeen: {}, lastElapsedMs: 0 };
+  funnel2DropRec(dropId).start += 1;
+  funnel2.totals.start += 1;
+  funnel2DeviceRec(funnel2Run.device).start += 1;
+  funnel2VersionRec().start += 1;
+  const s = funnel2Session();
+  s.runs += 1;
+  if (s.runs > 1) s.restarts += 1;
+  funnel2SessionSave(s);
+  funnel2Save();
+  renderDebugOverlay();
+}
+function funnel2OnSplit(splitId) {
+  if (!funnel2Run) return;
+  funnel2Run.splitsSeen[splitId] = true;
+  if (manualRun.elapsedMs) funnel2Run.lastElapsedMs = manualRun.elapsedMs;
+  const d = funnel2DropRec(funnel2Run.dropId);
+  d.splits[splitId] = (d.splits[splitId] || 0) + 1;
+  funnel2Save();
+}
+function funnel2OnKm1() {
+  if (!funnel2Run) return;
+  if (manualRun.elapsedMs) funnel2Run.lastElapsedMs = manualRun.elapsedMs;
+  funnel2DropRec(funnel2Run.dropId).km1 += 1;
+  funnel2.totals.km1 += 1;
+  funnel2Save();
+  renderDebugOverlay();
+}
+function funnel2CloseRun(finished) {
+  if (!funnel2Run) return;
+  const run = funnel2Run;
+  funnel2Run = null;
+  const d = funnel2DropRec(run.dropId);
+  const bucket = funnel2LenBucket(Math.max(manualRun.elapsedMs || 0, run.lastElapsedMs || 0));
+  d.len[bucket] = (d.len[bucket] || 0) + 1;
+  if (finished) {
+    d.finish += 1;
+    funnel2.totals.finish += 1;
+    funnel2DeviceRec(run.device).finish += 1;
+    funnel2VersionRec().finish += 1;
+  } else {
+    d.dropout += 1;
+    funnel2.totals.dropout += 1;
+    funnel2DeviceRec(run.device).dropout += 1;
+    funnel2VersionRec().dropout += 1;
+    let sec = 0;
+    for (const sp of funnel2DropSplits(run.dropId)) {
+      if (run.splitsSeen[sp.id]) sec += 1;
+    }
+    const key = 'sec' + sec;
+    d.dropoutSec[key] = (d.dropoutSec[key] || 0) + 1;
+  }
+  funnel2Save();
+  renderDebugOverlay();
+}
+function funnel2OnFinish() {
+  funnel2CloseRun(true);
+}
+function funnel2FinalizeRun(reason) {
+  // reason: 'superseded' (next telemetry start) / 'title' / 'pagehide' / 'hook'
+  funnel2CloseRun(false);
+}
+function resetFunnel2Counts() {
+  funnel2 = funnel2EmptyState();
+  funnel2Run = null;
+  funnel2Save();
+  try { window.sessionStorage.removeItem(FUNNEL2_SESSION_KEY); } catch (err) { /* ignore */ }
+}
+function funnel2SummaryLines() {
+  const t = funnel2.totals;
+  const lines = [`f2 total:    st ${t.start} km ${t.km1} fin ${t.finish} drop ${t.dropout}`];
+  for (const id of Object.keys(funnel2.byDrop)) {
+    const d = funnel2.byDrop[id];
+    lines.push(`f2 ${id}: st ${d.start} fin ${d.finish} dr ${d.dropout}`);
+  }
+  const s = funnel2Session();
+  lines.push(`f2 session:  runs ${s.runs} restarts ${s.restarts} dev ${funnel2DeviceClass()}`);
+  return lines;
+}
+funnel2 = funnel2Load();
+window.addEventListener('pagehide', () => { funnel2FinalizeRun('pagehide'); });
+window.__funnel2 = {
+  state: () => JSON.parse(JSON.stringify(funnel2)),
+  session: () => funnel2Session(),
+  run: () => (funnel2Run ? { ...funnel2Run } : null),
+  finalize: (reason) => funnel2FinalizeRun(reason || 'hook'),
+  deviceClass: () => funnel2DeviceClass(),
+  dropSplits: (dropId) => funnel2DropSplits(dropId).map((sp) => sp.id)
+};
 
 // M20b Drop-Point Select (4 Tomamu start choices, selectable from & exitable back to title)
 const DROP_POINTS = Object.freeze({
@@ -67513,6 +67777,8 @@ function computeRunHonors() {
   // changes are differences of consecutive cumulative split deltas
   // (the same numbers the split rows already show).
   let advice = '';
+  let adviceKind = 'first';
+  let worstSecObj = null, bestSecObj = null;
   const secs = [];
   let prevDelta = 0;
   for (const sp of SPLIT_POINTS) {
@@ -67523,26 +67789,62 @@ function computeRunHonors() {
   }
   if (crashes >= 2) {
     advice = `次の一手：転倒 ${crashes} 回がいちばんのロス。まずは転ばない1本を — それが最速の近道`;
+    adviceKind = 'falls2';
   } else if (secs.length > 0) {
     let worst = secs[0], best = secs[0];
     for (const sc of secs) {
       if (sc.changeMs > worst.changeMs) worst = sc;
       if (sc.changeMs < best.changeMs) best = sc;
     }
+    worstSecObj = worst; bestSecObj = best;
     if (worst.changeMs >= 500) {
       advice = `次の一手：「${worst.label}」までの区間で +${(worst.changeMs / 1000).toFixed(2)} 秒。ここを詰めるのが近道`;
+      adviceKind = 'worst';
     } else if (best.changeMs <= -500) {
       advice = `次の一手：「${best.label}」までの区間で −${(Math.abs(best.changeMs) / 1000).toFixed(2)} 秒稼いだ。この区間の攻めを他の区間にも広げよう`;
+      adviceKind = 'gain';
     } else {
       advice = '次の一手：区間の出入りは ±0.5 秒以内で安定した1本。次は自己ベスト更新を狙おう';
+      adviceKind = 'stable';
     }
   } else if (crashes === 1) {
     advice = '次の一手：転倒 1 回。その1回をなくすのが一番の近道';
+    adviceKind = 'falls1';
   } else {
     advice = '次の一手：もう1本滑ると、区間ごとの比較（どこで稼いで、どこで落としたか）がここに出ます';
+    adviceKind = 'first';
   }
-  return { titles: titles.slice(0, 2), advice };
+  return { titles: titles.slice(0, 2), advice, adviceKind, crashes, worst: worstSecObj, best: bestSecObj };
 }
+
+// v60 (v47 merge candidate): compose the result card's ONE
+// forward-looking line. Until v59 the card carried two — the
+// medal block's #res-next (次の目標: medal gap) and the honors
+// #res-advice (次の一手: section loss) — computed from
+// different quantities, so side by side they read as two
+// separate proposals, and for a master/stable run both
+// literally ended with 次は自己ベスト更新を狙おう (measured in
+// reports/v60-diagnosis/probe.json). Here the medal objective
+// is folded into the next-step sentence; every figure is one
+// the two old lines already showed. medalObj is null when the
+// drop has no medal tiers (base_night) — then the v47 advice
+// renders unchanged.
+function composeForwardLine(honors, medalObj) {
+  if (!medalObj) return honors.advice;
+  const core = honors.advice.replace(/^次の一手：/, '');
+  if (medalObj.master) return `次の一手：達人達成！ ${core}`;
+  if (medalObj.within) return `次の一手：${medalObj.nextLabel}メダル圏内のタイム — 次の滑走でゴーストが切り替わります。${core}`;
+  const goal = `${medalObj.nextLabel}メダル（あと ${medalObj.needSec} 秒）`;
+  switch (honors.adviceKind) {
+    case 'falls2': return `次の一手：転倒 ${honors.crashes} 回がいちばんのロス。まずは転ばない1本を — それが ${goal}への最速の近道`;
+    case 'worst': return `次の一手：「${honors.worst.label}」までの区間で +${(honors.worst.changeMs / 1000).toFixed(2)} 秒。ここを詰めるのが、${goal}への近道`;
+    case 'gain': return `次の一手：「${honors.best.label}」までの区間で −${(Math.abs(honors.best.changeMs) / 1000).toFixed(2)} 秒稼いだ。この区間の攻めを他の区間にも広げて、${goal}を狙おう`;
+    case 'stable': return `次の一手：区間の出入りは ±0.5 秒以内で安定した1本。${medalObj.nextLabel}メダルまで あと ${medalObj.needSec} 秒 — 自己ベスト更新と一緒に狙おう`;
+    case 'falls1': return `次の一手：転倒 1 回。その1回をなくすのが、${goal}への一番の近道`;
+    default: return `次の一手：${medalObj.nextLabel}メダルまで あと ${medalObj.needSec} 秒。${core}`;
+  }
+}
+
 
 
 // ============================================================
@@ -69929,6 +70231,22 @@ function showResultCard() {
       : '';
     elSplits.innerHTML = ghostHead + splitRows;
   }
+  // v60: the medal objective is computed once, here, so the
+  // forward line below can fold it in; the medal block further
+  // down reuses the same values for #res-medal.
+  const medalTiers = PATROL_RUNS[manualRun.dropId];
+  let medalEarned = null;
+  let medalObj = null;
+  if (medalTiers && !isReplayingGhost) {
+    medalEarned = medalForTime(manualRun.dropId, manualRun.elapsedMs);
+    const nx = nextTierAbove(medalEarned);
+    if (nx && medalTiers[nx]) {
+      const needMs = manualRun.elapsedMs - medalTiers[nx].finishTimeMs;
+      medalObj = { nextLabel: medalTierDef(nx).label, needSec: (needMs / 1000).toFixed(2), within: needMs <= 0, master: false };
+    } else if (medalEarned === 'master') {
+      medalObj = { master: true };
+    }
+  }
   const elTitles = document.getElementById('res-titles');
   const elAdvice = document.getElementById('res-advice');
   const honors = computeRunHonors();
@@ -69942,7 +70260,7 @@ function showResultCard() {
   }
   if (elAdvice) {
     if (!isReplayingGhost) {
-      elAdvice.textContent = honors.advice;
+      elAdvice.textContent = composeForwardLine(honors, medalObj);
       elAdvice.classList.add('visible');
     } else {
       elAdvice.classList.remove('visible');
@@ -69988,13 +70306,10 @@ function showResultCard() {
   }
   const elMedal = document.getElementById('res-medal');
   const elNext = document.getElementById('res-next');
-  if (elMedal && elNext) {
-    const tiers = PATROL_RUNS[manualRun.dropId];
-    if (tiers && !isReplayingGhost) {
-      const ms = manualRun.elapsedMs;
-      const earned = medalForTime(manualRun.dropId, ms);
-      if (earned) {
-        const def = medalTierDef(earned);
+  if (elMedal) {
+    if (medalTiers && !isReplayingGhost) {
+      if (medalEarned) {
+        const def = medalTierDef(medalEarned);
         elMedal.textContent = `メダル: ${def.label}`;
         elMedal.style.color = def.css;
       } else {
@@ -70002,21 +70317,17 @@ function showResultCard() {
         elMedal.style.color = 'rgba(255,255,255,0.75)';
       }
       elMedal.classList.add('visible');
-      const next = nextTierAbove(earned);
-      if (next && tiers[next]) {
-        const needMs = ms - tiers[next].finishTimeMs;
-        const defN = medalTierDef(next);
-        elNext.textContent = needMs > 0
-          ? `次の目標: ${defN.label}メダルまで あと ${(needMs / 1000).toFixed(2)}s`
-          : `次の目標: ${defN.label}メダル圏内 — 次の滑走でゴーストが切り替わります`;
-      } else {
-        elNext.textContent = '達人達成！ 次は自己ベスト更新を狙おう';
-      }
-      elNext.classList.add('visible');
     } else {
       elMedal.classList.remove('visible');
-      elNext.classList.remove('visible');
     }
+  }
+  if (elNext) {
+    // v60: the standalone next-target line is retired — its
+    // content now lives inside the merged forward line above
+    // (#res-advice). Cleared explicitly so no stale text can
+    // linger in the hidden element.
+    elNext.textContent = '';
+    elNext.classList.remove('visible');
   }
   if (elShare) {
     const crashTag = crashCount === 0 ? 'ノーミス完走！' : `転倒${crashCount}回`;
@@ -70042,6 +70353,7 @@ function recordSplitIfCrossed(sNow) {
     if (sNow >= spS) {
       const ms = manualRun.elapsedMs;
       manualRun.splitsMs[sp.id] = ms;
+    funnel2OnSplit(sp.id);
       const bestSp = activeGhostRun && activeGhostRun.splitsMs && typeof activeGhostRun.splitsMs[sp.id] === 'number'
         ? activeGhostRun.splitsMs[sp.id] : null;
       const dMs = bestSp !== null ? (ms - bestSp) : null;
@@ -70060,6 +70372,7 @@ function recordSplitIfCrossed(sNow) {
 }
 
 function startManualRunTelemetry() {
+  funnel2FinalizeRun('superseded');
   manualRun.active = true;
   manualRun.finished = false;
   manualRun.dropId = activeDropId;
@@ -70111,6 +70424,7 @@ function startManualRunTelemetry() {
   hideResultCard();
   if (lessonModeOn) lessonOnRunStart();
   if (!isReplayingGhost && !suppressBestSave) bumpFunnel('run_start');
+  funnel2OnRunStart();
 }
 
 function completeManualRun() {
@@ -70149,6 +70463,7 @@ function completeManualRun() {
   skier.airborne = false;
   skier.vy = 0;
   if (!isReplayingGhost && !suppressBestSave) bumpFunnel('finish');
+  funnel2OnFinish();
   if (lessonModeOn) lessonOnRunComplete();
   showResultCard();
 }
@@ -70163,6 +70478,7 @@ function enterManualMode() {
 }
 
 function restartManualRun() {
+  funnel2FinalizeRun('superseded');
   exitZenMode();
   dismissTitleOverlay();
   skipGondolaIntro();
@@ -70189,6 +70505,7 @@ function selectDropPoint(dropId) {
 }
 
 function returnToTitle() {
+  funnel2FinalizeRun('title');
   exitZenMode();
   skipGondolaIntro();
   activeDropId = 'summit_full';
@@ -73023,6 +73340,7 @@ function stepSimulation(dt) {
       if (!manualRun.passed1km && (manualRun.distM >= 1000 || postSample.s >= 1000)) {
         manualRun.passed1km = true;
         if (!isReplayingGhost) bumpFunnel('passed_1km');
+        funnel2OnKm1();
       }
       const activeDp = getActiveDrop();
       // v49 (BACKLOG #19): a practice run finishes at its
@@ -73758,7 +74076,8 @@ function renderDebugOverlay() {
     `mode/phase:  ${demoMode ? 'DEMO' : 'MANUAL'} / ${skier.phase}\n` +
     `crashes/grz: ${manualRun.crashes} / ${manualRun.grazes}\n` +
     `s / time:    ${Math.round(sCur)}m / ${formatRunTime(manualRun.elapsed)}\n` +
-    `init:        ${initInfo}`;
+    `init:        ${initInfo}` +
+    funnel2SummaryLines().map((l) => `\n${l}`).join('');
   body.style.whiteSpace = 'pre';
 }
 
@@ -75154,6 +75473,126 @@ document.getElementById('btn-audio').addEventListener('click', (e) => {
   }
 });
 syncAudioButton();
+
+// v61: title-card organization — foldable feature blocks + jump
+// nav. Display layer only: no feature logic, no other storage
+// schema, no physics. If anything here throws, the blocks stay
+// open exactly as in v60.
+(function () {
+  var FOLD_KEY = 'tomamu_title_v1';
+  var IDS = ['daily', 'weekly', 'shareghost', 'day', 'tour', 'practice'];
+  function blockEl(id) { return document.querySelector('[data-fold="' + id + '"]'); }
+  function dayStarted() {
+    try {
+      var rec = JSON.parse(window.localStorage.getItem('tomamu_day_v1') || 'null');
+      if (!rec || rec.schema !== 1 || !rec.legs) return false;
+      return Object.keys(rec.legs).some(function (k) { return !!rec.legs[k]; });
+    } catch (_) { return false; }
+  }
+  function defaults() {
+    return { daily: true, weekly: false, shareghost: true, day: dayStarted(), tour: false, practice: false };
+  }
+  function load() {
+    var st = defaults();
+    try {
+      var saved = JSON.parse(window.localStorage.getItem(FOLD_KEY) || 'null');
+      if (saved && saved.folds) {
+        for (var i = 0; i < IDS.length; i++) {
+          if (typeof saved.folds[IDS[i]] === 'boolean') st[IDS[i]] = saved.folds[IDS[i]];
+        }
+      }
+    } catch (_) { /* keep defaults */ }
+    return st;
+  }
+  var state = load();
+  function save() {
+    try { window.localStorage.setItem(FOLD_KEY, JSON.stringify({ folds: state })); } catch (_) { /* in-memory only */ }
+  }
+  function apply(id) {
+    var el = blockEl(id);
+    if (!el) return;
+    var open = !!state[id];
+    el.classList.toggle('fold-closed', !open);
+    var head = el.querySelector('.fold-head');
+    if (head) {
+      head.setAttribute('aria-expanded', open ? 'true' : 'false');
+      var arrow = head.querySelector('.fold-arrow');
+      if (arrow) arrow.textContent = open ? '▾' : '▸';
+    }
+  }
+  function applyAll() { IDS.forEach(apply); }
+  function setOpen(id, open) {
+    if (IDS.indexOf(id) < 0) return;
+    state[id] = !!open;
+    save();
+    apply(id);
+  }
+  function flash(el) {
+    el.classList.remove('fold-flash');
+    void el.offsetWidth;
+    el.classList.add('fold-flash');
+    setTimeout(function () { el.classList.remove('fold-flash'); }, 1100);
+  }
+  function navTo(id) {
+    var el = blockEl(id);
+    if (!el) return;
+    setOpen(id, true);
+    el.scrollIntoView({ block: 'nearest' });
+    flash(el);
+  }
+  function syncShareChip() {
+    var chip = document.querySelector('.tnav-chip[data-nav="shareghost"]');
+    var card = document.getElementById('shareghost-card');
+    if (chip && card) chip.style.display = card.classList.contains('visible') ? '' : 'none';
+  }
+  function init() {
+    IDS.forEach(function (id) {
+      var el = blockEl(id);
+      if (!el) return;
+      el.classList.add('fold-block');
+      var head = el.querySelector('.daily-head, .practice-head');
+      if (head) {
+        head.classList.add('fold-head');
+        head.setAttribute('role', 'button');
+        head.setAttribute('tabindex', '0');
+        var arrow = document.createElement('span');
+        arrow.className = 'fold-arrow';
+        head.appendChild(arrow);
+        // The window-level steering pointerdown starts a run and
+        // dismisses the title overlay for any unguarded target;
+        // every existing title control guards itself with a
+        // pointerdown stopPropagation, and the fold heads and nav
+        // chips must do the same or a tap would start skiing
+        // instead of folding.
+        head.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+        head.addEventListener('click', function () { setOpen(id, !state[id]); });
+        head.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setOpen(id, !state[id]); }
+        });
+      }
+    });
+    applyAll();
+    document.querySelectorAll('.tnav-chip').forEach(function (chip) {
+      chip.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+      chip.addEventListener('click', function () { navTo(chip.getAttribute('data-nav')); });
+    });
+    syncShareChip();
+    var sg = document.getElementById('shareghost-card');
+    if (sg && window.MutationObserver) {
+      new MutationObserver(syncShareChip).observe(sg, { attributes: true, attributeFilter: ['class'] });
+    }
+  }
+  window.__titleorg = {
+    state: function () { var o = {}; IDS.forEach(function (id) { o[id] = !!state[id]; }); return o; },
+    isOpen: function (id) { return !!state[id]; },
+    toggle: function (id) { setOpen(id, !state[id]); },
+    open: function (id) { setOpen(id, true); },
+    close: function (id) { setOpen(id, false); },
+    navTo: navTo,
+    defaults: defaults
+  };
+  init();
+})();
 
 init().catch((err) => {
   if (window.__showBootError) window.__showBootError(err && err.message ? err.message : String(err));
