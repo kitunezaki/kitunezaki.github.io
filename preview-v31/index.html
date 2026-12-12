@@ -1120,6 +1120,18 @@
     position: fixed; inset: 0; z-index: 20; background: #070a12;
     opacity: 0; pointer-events: none;
   }
+  /* v62: phone title-screen overlap fix. On touch phones the
+     demo CTA pill (bottom:162px under pointer:coarse) floated
+     over the title card and covered the daily card's text and
+     its start button at any scroll position (pre-existing in
+     v60; v61's chip row changed what sits underneath). In this
+     media range only, the card now ends 201px above the
+     viewport bottom, so the pill floats in open space between
+     the card and the touch controls. */
+  @media (max-width: 760px) and (pointer: coarse) {
+    #title-card { max-height: calc(100vh - 162px - 201px); }
+  }
+
 </style>
 <script>
 const THREE = (() => {
