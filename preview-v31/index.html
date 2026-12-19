@@ -88,6 +88,16 @@
     color: #b8e2ff;
     white-space: nowrap;
   }
+  /* v63 P1: course-return guide pill (off-course / stall / final zone) */
+  #hud-return {
+    display: none;
+    font-size: 11px; font-weight: 800; letter-spacing: 0.03em;
+    color: #ffd97d; white-space: nowrap;
+    background: rgba(122, 74, 0, 0.38);
+    border: 1px solid rgba(255, 201, 92, 0.60);
+    border-radius: 6px; padding: 3px 7px;
+  }
+  #hud-return.visible { display: block; }
   .hud-row { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; }
   .hud-label { font-size: 11px; letter-spacing: 0.08em; color: rgba(236, 244, 255, 0.78); }
   .hud-val { font-variant-numeric: tabular-nums; font-weight: 700; }
@@ -319,6 +329,11 @@
 .lesson-card .lesson-card-name { font-size: 13.5px; font-weight: 800; color: #ffffff; }
 .lesson-card .lesson-card-quote { font-size: 11.5px; color: #cfe4f4; margin-top: 2px; }
 .lesson-card .lesson-card-zone { font-size: 11px; color: #9fc3dd; margin-top: 2px; }
+#lesson-start-note { font-size: 11.5px; font-weight: 700; color: #ffe9a8; margin-bottom: 10px; }
+.lesson-card { position: relative; }
+.lesson-card::after { content: 'ブリーフを開く ›'; position: absolute; top: 9px; right: 12px; font-size: 10.5px; font-weight: 700; color: #9fc3dd; }
+.lesson-card.active::after { content: '選択中'; color: #ffd54f; }
+.lesson-card.disabled::after { content: ''; }
 #lesson-brief { border-top: 1px solid rgba(190, 220, 245, 0.3); margin-top: 10px; padding-top: 10px; font-size: 12.5px; line-height: 1.65; color: #e6f2fb; }
 #lesson-brief-title { font-size: 14px; font-weight: 800; color: #ffffff; margin-bottom: 4px; }
 .lesson-quote { color: #ffe9a8; }
@@ -54241,6 +54256,7 @@ window.__bootWatchdog = setInterval(function () {
   <div id="hud-tl">
     <div id="hud-course">シルバーベル（山頂）</div>
     <div id="hud-next">次: 霧氷テラス分岐 185m</div>
+    <div id="hud-return"></div>
     <div class="hud-row">
       <span class="hud-label">速度</span>
       <div><span id="hud-speed" class="hud-val">0</span><span class="hud-unit">km/h</span></div>
@@ -54347,6 +54363,7 @@ window.__bootWatchdog = setInterval(function () {
     <button type="button" class="lesson-drop-btn" data-drop="muhyo_60s">霧氷テラス60秒</button>
   </div>
   <div id="lesson-surface-line"></div>
+  <div id="lesson-start-note">ドリルカードを選ぶとブリーフが開きます。「自分で滑る」から滑走開始です。</div>
   <div class="lesson-card" id="lesson-card-D2">
     <div class="lesson-card-name">D2 外足一本</div>
     <div class="lesson-card-quote">「まずはカーブでしっかり外足に乗る練習をする」</div>
@@ -58299,6 +58316,15 @@ function buildTrees() {
             float graz = abs(dot(normalize(vCardN), viewDirW));
             float cardFade = mix(1.0, smoothstep(0.05, 0.30, graz), vCardFade);
             if (cardFade < 0.999 && treeBayer4(gl_FragCoord.xy + vec2(17.0, 9.0)) > cardFade) discard;
+          }
+          {
+            // v63 P2: foliage of a tree whose origin is very close to
+            // the camera thins out (ordered dither, full at 2.6 m,
+            // gone at 0.55 m) so branches cannot blanket the view in
+            // first person, during falls, or on close tree passes.
+            float camNearP = length(vTreeWorldPos - cameraPosition);
+            float nearFadeP = smoothstep(0.55, 2.6, camNearP);
+            if (nearFadeP < 0.999 && treeBayer4(gl_FragCoord.xy + vec2(31.0, 47.0)) > nearFadeP) discard;
           }
           {
             vec2 uvG = vec2(vPhotoPick.x * 0.5 + vPhotoUv.x * 0.5, 0.5 + vPhotoUv.y * 0.5);
@@ -63523,8 +63549,8 @@ function buildCourseMarkersAndNets() {
       fTex.anisotropy = 8;
       const fMat = registerEmissive(new THREE.MeshStandardMaterial({
         map: fTex, emissive: new THREE.Color(0xffffff), emissiveMap: fTex,
-        emissiveIntensity: 0.65, roughness: 0.42
-      }), 0.65, 1.15);
+        emissiveIntensity: 0.9, roughness: 0.42
+      }), 0.9, 1.3);
       const bannerGeo = new THREE.PlaneGeometry(18.0, 2.08);
       const bannerFront = new THREE.Mesh(bannerGeo, fMat);
       bannerFront.position.set(gPt.x + Math.sin(gYaw) * 0.10, archCenterY + archH - 0.25, gPt.z + Math.cos(gYaw) * 0.10);
@@ -63565,7 +63591,10 @@ function buildCourseMarkersAndNets() {
   function isInJunctionArrowZone(s) {
     for (let i = 0; i < COURSE_JUNCTIONS.length; i++) {
       const js = COURSE_JUNCTIONS[i].s;
-      if (s >= js - JUNCTION_ARROW_LEAD_M && s <= js - 12) return COURSE_JUNCTIONS[i].id;
+      // v63 P1: the goal gets a longer guide lead (340 m) so the final
+      // approach reads as one guided run-in; other junctions keep 150 m.
+      const lead = COURSE_JUNCTIONS[i].isGoal ? 340 : JUNCTION_ARROW_LEAD_M;
+      if (s >= js - lead && s <= js - 12) return COURSE_JUNCTIONS[i].id;
     }
     return null;
   }
@@ -63782,6 +63811,36 @@ function buildCourseMarkersAndNets() {
     finishLineMesh.rotation.set(pitch, yaw, roll);
     finishLineMesh.renderOrder = 1;
     scene.add(finishLineMesh);
+  }
+
+  // --- 2D. v63 P1: finish-approach gate pairs (real race expression) ---
+  // Paired red/blue flexible gate poles at +/-7.5 m line the last
+  // 240 m so the finish corridor reads from the final approach.
+  // Visual only: no colliders (real gates are breakaway), no telemetry.
+  {
+    const gateGeosL = [], gateGeosR = [];
+    for (let s = goalArcS - 240; s <= goalArcS - 16; s += 24) {
+      const pt = sampleCourseAtS(s);
+      for (const side of [-1, 1]) {
+        const wx = pt.x + pt.rx * side * 7.5;
+        const wz = pt.z + pt.rz * side * 7.5;
+        const wy = terrainMeshHeightAt(wx, wz);
+        const yaw = Math.atan2(pt.tx, pt.tz);
+        const pole = new THREE.CylinderGeometry(0.035, 0.045, 1.15, 6);
+        pole.translate(0, 0.45, 0);
+        const flag = new THREE.BoxGeometry(0.52, 0.30, 0.03);
+        flag.translate(0, 0.92, 0);
+        const m = new THREE.Matrix4().makeRotationY(yaw).setPosition(wx, wy, wz);
+        pole.applyMatrix4(m); flag.applyMatrix4(m);
+        fillVertexColor(pole, side < 0 ? 0xd93025 : 0x2456c8);
+        fillVertexColor(flag, side < 0 ? 0xd93025 : 0x2456c8);
+        (side < 0 ? gateGeosL : gateGeosR).push(pole, flag);
+      }
+    }
+    const gateMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6 });
+    for (const geos of [gateGeosL, gateGeosR]) {
+      if (geos.length > 0) { const mesh = new THREE.Mesh(mergeGeometries(geos), gateMat); mesh.castShadow = false; scene.add(mesh); }
+    }
   }
 
   // --- 3. Bamboo-style Orange/Red Course-Edge Boundary Poles (1 InstancedMesh, count < 500) ---
@@ -67029,8 +67088,11 @@ const PHYSICS = Object.freeze({
   airTurnScale: 0.22,
   latGripCapG: 1.15,           // 1.15 G lateral grip cap (within 1.0-1.3 G target)
   skidBetaThreshold: 0.30,
-  brakeBaseDrag: 9.8,          // 79 km/h -> near stop in ~2.2-2.5s
+  brakeBaseDrag: 9.8,          // 79 km/h -> near stop in ~2.2-2.5s (at full brakeLevel)
   brakeSpeedDrag: 0.22,
+  brakeAttackRate: 3.0,        // v63 P3: brake application ramp (0 -> 1 in ~0.33 s)
+  brakeReleaseRate: 5.0,       // v63 P3: brake release ramp (1 -> 0 in 0.20 s)
+  brakeTurnScrub: 0.30,        // v63 P3: braking+turning forward scrub per residual |vLat| (was literal 0.38)
   polingBaseAccel: 2.60,
   polingUphillCancel: 1.08,
   polingFadeStartMs: 2.9,
@@ -67058,6 +67120,7 @@ const skier = {
   plantPhaseR: 0,
   tuck: false,
   braking: false,
+  brakeLevel: 0,  // v63 P3: ramped brake application 0..1 (deterministic state, replay-safe)
   poling: 0,
   polingPhase: 0,
   autoPoling: false,
@@ -69178,6 +69241,19 @@ function tourPointAt(dist, outPos, outLook) {
   if (sl > 1e-6) { sx = sx / sl * TOUR_LOOK_SIDE_M; sz = sz / sl * TOUR_LOOK_SIDE_M; }
   else { sx = 0; sz = 0; }
   outLook.set(ax + sx, ay, az + sz);
+  // v63: arrival framing (see build note) — blend gaze to the
+  // basin overlook over the final 30 m of the ride.
+  if (tourState.endDist > 0) {
+    const u2 = clamp((dist - (tourState.endDist - 30)) / 30, 0, 1);
+    if (u2 > 0) {
+      const gl = Math.hypot(gx, gz) || 1;
+      const bx = cx + (gx / gl) * 30, bz = cz + (gz / gl) * 30;
+      const w = u2 * u2 * (3 - 2 * u2) * 0.88;
+      outLook.x = outLook.x + (bx - outLook.x) * w;
+      outLook.y = outLook.y + ((cy - 7) - outLook.y) * w;
+      outLook.z = outLook.z + (bz - outLook.z) * w;
+    }
+  }
 }
 
 function fmtTourTime(sec) {
@@ -72011,6 +72087,11 @@ function lessonDrawStrip() {
   ctx.fillText('S ' + Math.round(x0) + 'm', 4, H - 4);
   ctx.textAlign = 'right'; ctx.fillText('S ' + Math.round(x1) + 'm', W - 4, H - 4);
   ctx.textAlign = 'left'; ctx.fillText('ゾーン ' + zone.s0 + '〜' + zone.s1 + 'm', X(zone.s0) + 4, 14);
+  // v63: strip legend (this chart previously had no legend at all)
+  ctx.fillStyle = 'rgba(220,235,250,0.85)'; ctx.font = '10px sans-serif'; ctx.textAlign = 'right';
+  ctx.fillText('▼ キュー地点 ／ 縦線＝ターン（青=帯内・赤=帯外・灰=対象外）', W - 4, 14);
+  if (detail.drill === 'D4' && guide) ctx.fillText('橙線＝速度 ・ 破線＝速度上限', W - 4, 27);
+  ctx.textAlign = 'left';
 }
 function lessonLateralSeries(samples, zone) {
   const out = [];
@@ -72080,6 +72161,15 @@ function lessonDrawSpur() {
   ctx.fillStyle = 'rgba(220,235,250,0.6)';
   ctx.fillText('中心線からの横ずれ ±16 m', W - 170, H - 8);
   ctx.fillText('表示範囲：S' + Math.round(zone.s0) + '〜' + Math.round(zone.s1) + ' m（最長の緩斜面）', 8, H - 8);
+  // v63: axis meaning at a glance (the spur previously had a line
+  // legend but no axis labels)
+  ctx.fillStyle = 'rgba(220,235,250,0.75)';
+  ctx.fillText('横軸＝コース距離 S（m）→', 8, 48);
+  ctx.textAlign = 'right';
+  ctx.fillText('中心線 0m', W - 6, H / 2 - 6);
+  ctx.fillText('右 +16m', W - 6, 14);
+  ctx.fillText('左 −16m', W - 6, H - 20);
+  ctx.textAlign = 'left';
 }
 function lessonShowHistory() {
   const st = lessonState;
@@ -72283,6 +72373,7 @@ function resetSkier(snapCamera = false) {
   skier.plantPhaseR = 0;
   skier.tuck = false;
   skier.braking = false;
+  skier.brakeLevel = 0;
   skier.poling = 0;
   skier.polingPhase = 0;
   skier.autoPoling = false;
@@ -72455,6 +72546,47 @@ function computeSafeRecoveryPose() {
 
   // Stand up facing DOWNHILL along course direction (clear snow, ready to ski cleanly)
   skier.fallRecoverTargetHdg = Math.atan2(cs.tx, cs.tz);
+
+  // v63 P1: when the fall ended well off the course line (owner case:
+  // net contact near the Dragon merge left the skier facing across /
+  // up the slope at ~1 km/h), stand up toward a rejoin point ahead on
+  // the line whose tangent has a real downhill component, instead of
+  // beside the obstacle facing the local traverse tangent.
+  {
+    const latOff = Math.abs((skier.x - cs.x) * (-cs.tz) + (skier.z - cs.z) * (cs.tx));
+    let v63Mode = 'local';
+    if (latOff > 12) {
+      let chosen = null;
+      const localHdg = Math.atan2(cs.tx, cs.tz);
+      for (let ahead = 10; ahead <= 90; ahead += 5) {
+        const cand = sampleCourseAtS(cs.s + ahead);
+        // The course folds at merges: an "ahead" sample can be
+        // physically coincident with the fall point (measured at the
+        // Dragon merge: s+35 sample ~0.7 m away) or lie on a return
+        // leg whose tangent points back the way the course came.
+        // Require real relocation (>= 12 m away) and a tangent that
+        // broadly agrees with the local course direction.
+        if (Math.hypot(cand.x - skier.x, cand.z - skier.z) < 12) continue;
+        if (Math.abs(wrapAngle(Math.atan2(cand.tx, cand.tz) - localHdg)) > 1.2) continue;
+        const [cgx, cgz] = gradientAt(cand.x, cand.z, 6.0);
+        const along = -(cgx * cand.tx + cgz * cand.tz) / Math.sqrt(1 + cgx * cgx + cgz * cgz);
+        if (along > 0.06 && skier.y - cand.y > 0.4) { chosen = cand; break; }
+      }
+      if (!chosen) chosen = sampleCourseAtS(cs.s + clamp(latOff * 0.9, 18, 65));
+      const blocked = sweepWorldColliders(chosen.x, chosen.z, chosen.x + 0.001, chosen.z + 0.001, 1.55, true);
+      if (!blocked) {
+        let gx2 = chosen.x, gz2 = chosen.z;
+        const dFull = Math.hypot(gx2 - skier.x, gz2 - skier.z);
+        if (dFull > 22) { const u = 22 / dFull; gx2 = skier.x + (gx2 - skier.x) * u; gz2 = skier.z + (gz2 - skier.z) * u; }
+        skier.fallRecoverTargetX = gx2;
+        skier.fallRecoverTargetZ = gz2;
+        skier.fallRecoverTargetHdg = Math.atan2(chosen.tx, chosen.tz);
+        if (dFull > 14) skier.fallRecoverDur = Math.min(2.6, skier.fallRecoverDur * (1 + dFull / 34));
+        v63Mode = 'rejoin';
+      }
+      window.__v63RecoveryTarget = { mode: v63Mode, s: +chosen.s.toFixed(1), latOff: +latOff.toFixed(1) };
+    }
+  }
 }
 
 function enterManualFall({ kind, label, nx, nz, slideVx, slideVz, severity, slideDur, settleDur, recoverDur, preSpeed }) {
@@ -73054,6 +73186,17 @@ function stepSimulation(dt) {
   skier.tuck = tuckAmt;
   skier.braking = brakeAmt > 0.1;
 
+  // v63 P3: brake application ramps toward the input level instead of
+  // switching 0 -> 1 in one step (softens the onset of deceleration,
+  // most noticeably in high-speed braking combined with turning).
+  // brakeLevel is plain deterministic state derived from the recorded
+  // input stream, so replays reproduce it exactly.
+  {
+    const brakeRate = brakeAmt > skier.brakeLevel ? PHYSICS.brakeAttackRate : PHYSICS.brakeReleaseRate;
+    skier.brakeLevel = clamp(skier.brakeLevel + clamp(brakeAmt - skier.brakeLevel, -brakeRate * dt, brakeRate * dt), 0, 1);
+  }
+  const brakeEff = skier.brakeLevel;
+
   // Unified poling/skating assist: identical for MANUAL input, touch auto-pole, and DEMO low-speed poling
   const autoPoleActive = !demoMode && skier.autoPoling && brakeAmt < 0.1;
   const polingWant = !skier.airborne && brakeAmt < 0.1 && (tuckAmt || autoPoleActive);
@@ -73141,12 +73284,16 @@ function stepSimulation(dt) {
       const maxLatAccel = PHYSICS.latGripCapG * 9.8 * lerp(0.88, 1.0, Math.abs(skier.carve)) * lerp(1.0, 0.58, mushyFrac) * lerp(1.0, snowSurf.gripMul, 0.45);
       let appliedLatChange = 0;
 
-      if (brakeAmt >= 0.1) {
-        // Hockey-stop / braking band: preserved verbatim so 79 km/h -> near stop stays ~2.5s
-        const skidDrag = (3.6 * edgeGrip + brakeAmt * 7.8) * Math.abs(vLat);
+      if (brakeEff >= 0.1) {
+        // Hockey-stop / braking band: application is the ramped
+        // brakeEff (v63 P3); full-application strength is unchanged so
+        // 79 km/h -> near stop stays ~2.5 s once the ramp completes.
+        // The forward scrub while braking+turning is a separate term
+        // (PHYSICS.brakeTurnScrub) from the pure brake drag below.
+        const skidDrag = (3.6 * edgeGrip + brakeEff * 7.8) * Math.abs(vLat);
         appliedLatChange = Math.sign(vLat) * Math.min(Math.abs(vLat), skidDrag * dt);
         vLat -= appliedLatChange;
-        vFwd -= Math.sign(vFwd) * Math.min(Math.abs(vFwd), Math.abs(vLat) * 0.38 * dt);
+        vFwd -= Math.sign(vFwd) * Math.min(Math.abs(vFwd), Math.abs(vLat) * PHYSICS.brakeTurnScrub * dt);
       } else if (Math.abs(beta) < PHYSICS.skidBetaThreshold) {
         // Carving band: lateral snow reaction capped at PHYSICS.latGripCapG (1.15 G)
         const rawDrop = vLat * (1 - Math.exp(-dt * (5.4 * edgeGrip)));
@@ -73172,7 +73319,7 @@ function stepSimulation(dt) {
       const spdNow = Math.hypot(vFwd, vLat);
       const aeroCoeff = skier.tuck ? PHYSICS.aeroTuck : PHYSICS.aeroUpright;
       const fwdDrag = (PHYSICS.baseSnowDrag * snowSurf.dragMul + aeroCoeff * spdNow * spdNow) +
-        brakeAmt * (PHYSICS.brakeBaseDrag + PHYSICS.brakeSpeedDrag * spdNow);
+        brakeEff * (PHYSICS.brakeBaseDrag + PHYSICS.brakeSpeedDrag * spdNow);
       if (vFwd > 0) {
         vFwd = Math.max(0, vFwd - fwdDrag * dt);
       } else {
@@ -73752,6 +73899,18 @@ function updateCameraAndSkis(dt, advancePose = true) {
   }
 
   const speedNorm = clamp(skier.speed / 26, 0, 1);
+  // v63 P2: the camera follows a smoothed carve (not the raw input
+  // carve), and its roll is speed-linked with a hard low-speed cap —
+  // at walking pace the frame now stays near level even mid-turn.
+  if (dt > 0) {
+    camState.carveSmooth = lerp(camState.carveSmooth || 0, skier.carve, Math.min(1, dt * 5.0));
+  }
+  const camCarve = camState.carveSmooth || 0;
+  const rollSpeedT = smoothstep(2.0, 11.0, skier.speed);
+  const rollSpeedFactor = 0.25 + 0.75 * rollSpeedT;
+  const rollCap = lerp(0.10, 0.52, rollSpeedT);
+  const camRollFor = (raw) => clamp(raw * rollSpeedFactor, -rollCap, rollCap);
+  const lowSpeedBlend = 1 - smoothstep(3.0, 8.0, skier.speed);
   let desiredPos = new THREE.Vector3();
   let desiredLook = new THREE.Vector3();
   let desiredRoll = 0;
@@ -73838,16 +73997,16 @@ function updateCameraAndSkis(dt, advancePose = true) {
     const camZ = skier.z + hz * eyeFwd + rz * leanSide;
     const camY = Math.max(terrainMeshHeightAt(camX, camZ) + lerp(0.95, 0.34, fallCamBlend), skier.y + eyeUp);
     const lookDist = lerp(18.0, 6.0, fallCamBlend);
-    const gazeSide = poseCarve * 2.2 * (1 - fallCamBlend);
+    const gazeSide = camCarve * 2.2 * (1 - fallCamBlend);
     const lookX = skier.x + hx * lookDist + rx * gazeSide;
     const lookZ = skier.z + hz * lookDist + rz * gazeSide;
     const lookY = terrainMeshHeightAt(lookX, lookZ) + 0.35;
     desiredPos.set(camX, camY, camZ);
     desiredLook.set(lookX, lookY, lookZ);
-    desiredRoll = -skier.carve * 0.48 * (1 - fallCamBlend) + (skier.fallSide || 1) * 1.05 * fallCamBlend;
+    desiredRoll = camRollFor(-camCarve * 0.48) * (1 - fallCamBlend) + (skier.fallSide || 1) * 1.05 * fallCamBlend;
     desiredFov = 68 + speedNorm * 16 + camState.fovKick;
-    posLerpRate = 28.0;
-    lookLerpRate = 20.0;
+    posLerpRate = 20.0;
+    lookLerpRate = 14.0;
   } else if (cameraMode === 'drone') {
     const orbitAng = skier.heading + Math.PI + 0.52 + simTime * 0.22;
     const radius = 25.0;
@@ -73895,11 +74054,11 @@ function updateCameraAndSkis(dt, advancePose = true) {
     } else {
       // M20a Chase Camera: closer 4.6-5.2m follow + curve-outside damped offset + crash framing
       const baseBack = lerp(4.6, 5.2, speedNorm);
-      const camBack = baseBack + (isFallenCam || isRecoverCam ? 1.45 : 0);
+      const camBack = baseBack + (isFallenCam || isRecoverCam ? 1.45 : 0) + lowSpeedBlend * 0.9;
       const slipTerm = demoMode ? 0 : clamp(skier.slipAngle, -0.5, 0.5) * 1.9;
       const targetLat = (isFallenCam || isRecoverCam)
         ? 0
-        : -clamp(poseCarve * 1.65 + slipTerm, -1.85, 1.85);
+        : -clamp(camCarve * 1.65 + slipTerm, -1.85, 1.85);
       const latOff = driveSpring(camState.latOffset, targetLat, 4.2, dt, !camState.initialized);
       posLerpRate = 13.5;
 
@@ -73908,7 +74067,7 @@ function updateCameraAndSkis(dt, advancePose = true) {
       [camX, camZ] = pushPointOutOfBuildings(camX, camZ, 1.5);
       const camGround = terrainMeshHeightAt(camX, camZ);
       const heightBoost = (isFallenCam || isRecoverCam) ? 0.55 : 0;
-      const camY = Math.max(camGround + 1.35, skier.y + lerp(1.88, 2.04, speedNorm) + heightBoost - camState.landDip);
+      const camY = Math.max(camGround + 1.35, skier.y + lerp(1.88, 2.04, speedNorm) + heightBoost + lowSpeedBlend * 0.30 - camState.landDip);
 
       if (isFallenCam || isRecoverCam) {
         // Keep fallen/recovering skier centered clearly in frame during tumble & stand-up
@@ -73918,12 +74077,12 @@ function updateCameraAndSkis(dt, advancePose = true) {
         posLerpRate = 6.5;
         lookLerpRate = 9.0;
       } else {
-        const lookDist = 22.0;
+        const lookDist = lerp(22.0, 9.0, lowSpeedBlend);
         const lookX = skier.x + hx * lookDist + rx * (latOff * 0.22);
         const lookZ = skier.z + hz * lookDist + rz * (latOff * 0.22);
-        const lookY = terrainMeshHeightAt(lookX, lookZ) + 0.95;
+        const lookY = lerp(terrainMeshHeightAt(lookX, lookZ) + 0.95, skier.y + 1.05, lowSpeedBlend * 0.7);
         desiredLook.set(lookX, lookY, lookZ);
-        desiredRoll = -skier.carve * 0.30;
+        desiredRoll = camRollFor(-camCarve * 0.30);
         desiredFov = 56 + speedNorm * 12 + camState.fovKick;
       }
       desiredPos.set(camX, camY, camZ);
@@ -73965,6 +74124,22 @@ function updateCameraAndSkis(dt, advancePose = true) {
     camState.look.lerp(desiredLook, 1 - Math.exp(-dt * lookLerpRate));
     camState.roll = lerp(camState.roll, desiredRoll, 1 - Math.exp(-dt * 7.5));
     camState.fov = lerp(camState.fov, desiredFov, 1 - Math.exp(-dt * 5.5));
+    // v63 P2: pull the camera in before it enters a tree / net / pole
+    // collider on the skier->camera segment (third-person close tree
+    // passes and fall/recovery framing included).
+    if ((cameraMode === 'chase' || cameraMode === 'fp') && !tourState.active && !replayState.active) {
+      const gfNow = (!demoMode && skier.phase === 'finished') || (demoMode && skier.phase === 'holding');
+      if (!gfNow) {
+        const hit = sweepWorldColliders(skier.x, skier.z, camState.pos.x, camState.pos.z, 0.55, true);
+        if (hit && hit.t < 1.0) {
+          const pullT = Math.max(0.22, hit.t - 0.05);
+          camState.pos.x = skier.x + (camState.pos.x - skier.x) * pullT;
+          camState.pos.z = skier.z + (camState.pos.z - skier.z) * pullT;
+          camState.pos.y = Math.max(camState.pos.y, terrainMeshHeightAt(camState.pos.x, camState.pos.z) + (cameraMode === 'fp' ? 0.90 : 1.30));
+        }
+        camState.camPullT = hit ? hit.t : 1;
+      }
+    }
   }
 
   // M20b Compressed 雲海ゴンドラ Ride Intro (short 4.2s ascent past rime forest to 霧氷テラス -> summit start; skippable on any input, auto-skipped on retries)
@@ -74118,7 +74293,96 @@ function getNextLandmarkCue() {
   return `ゴール: リゾートセンター ${remEnd}m`;
 }
 
+// v63 P1: course-return guide. Active only while the skier is off
+// the course line (|lat| > 30 m), stalled on it (> 1.6 s under
+// 1.6 m/s), or lost in the final 500 m; hides again on rejoin. The
+// pill shows an 8-way arrow + distance to a rejoin point ahead on
+// the line (the goal gate itself in the final zone) and the local
+// downhill direction; an in-world light pillar marks the target so
+// the guide still works with the HUD hidden (btn-hud / H).
+const elReturn = document.getElementById('hud-return');
+const returnGuide = { active: false, mode: 'off', lat: 0, targetS: 0, dist: 0, relDeg: 0, downhillRelDeg: 0, lastFastT: -9 };
+window.__returnGuideState = returnGuide;
+let returnMarker = null;
+function ensureReturnMarker() {
+  if (returnMarker) return returnMarker;
+  const g = new THREE.Group();
+  const beam = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.35, 0.35, 26, 10, 1, true),
+    new THREE.MeshBasicMaterial({ color: 0xffc44d, transparent: true, opacity: 0.32, depthWrite: false, side: THREE.DoubleSide })
+  );
+  beam.position.y = 13;
+  g.add(beam);
+  const chev = new THREE.Mesh(
+    new THREE.ConeGeometry(1.5, 2.6, 4),
+    new THREE.MeshBasicMaterial({ color: 0xffb52e })
+  );
+  chev.rotation.x = Math.PI;
+  chev.position.y = 4.2;
+  g.add(chev);
+  g.userData.chev = chev;
+  g.visible = false;
+  scene.add(g);
+  returnMarker = g;
+  return g;
+}
+const RETURN_ARROWS = ['↑', '↗', '→', '↘', '↓', '↙', '←', '↖'];
+function returnArrowFor(relDeg) {
+  const idx = ((Math.round(relDeg / 45) % 8) + 8) % 8;
+  return RETURN_ARROWS[idx];
+}
+function updateReturnGuide() {
+  const st = returnGuide;
+  const suppressed = demoMode || isReplayingGhost || isCleanMode || tourState.active || replayState.active ||
+    skier.phase === 'finished' || skier.phase === 'fallen' || skier.phase === 'recovering';
+  const cs = courseSamples[skier.courseIdx];
+  if (suppressed || !cs) {
+    st.active = false; st.mode = 'off';
+  } else {
+    const lat = (skier.x - cs.x) * (-cs.tz) + (skier.z - cs.z) * (cs.tx);
+    st.lat = lat;
+    const absLat = Math.abs(lat);
+    if (skier.speed >= 1.6) st.lastFastT = simTime;
+    const stalled = skier.phase === 'skiing' && skier.speed < 1.6 && (simTime - st.lastFastT) > 1.6;
+    const offCourse = absLat > 30;
+    const finalZone = cs.s > goalArcS - 500 && cs.s < goalArcS;
+    const finalLost = finalZone && (absLat > 14 || stalled);
+    if (offCourse || stalled || finalLost) st.active = true;
+    else if (absLat < 18 && !stalled) st.active = false;
+    if (st.active) {
+      let targetS;
+      let mode;
+      if (finalZone && goalArcS - cs.s <= 220) { targetS = goalArcS; mode = 'goal'; }
+      else if (offCourse || finalLost) { targetS = Math.min(goalArcS, cs.s + clamp(absLat * 0.9, 18, 65)); mode = 'rejoin'; }
+      else { targetS = Math.min(goalArcS, cs.s + 30); mode = 'stall'; }
+      const tp = sampleCourseAtS(targetS);
+      st.mode = mode;
+      st.targetS = targetS;
+      st.dist = Math.hypot(tp.x - skier.x, tp.z - skier.z);
+      const bearing = Math.atan2(tp.x - skier.x, tp.z - skier.z);
+      st.relDeg = wrapAngle(bearing - skier.heading) * 180 / Math.PI;
+      const [dgx, dgz] = gradientAt(skier.x, skier.z, 6.0);
+      const dBearing = Math.atan2(-dgx, -dgz);
+      st.downhillRelDeg = wrapAngle(dBearing - skier.heading) * 180 / Math.PI;
+      if (elReturn) {
+        elReturn.textContent = (mode === 'goal' ? `${returnArrowFor(st.relDeg)} ゴール方向 ${Math.round(st.dist)}m` : `${returnArrowFor(st.relDeg)} コース復帰 ${Math.round(st.dist)}m`) +
+          `（下り ${returnArrowFor(st.downhillRelDeg)}）`;
+      }
+      const mk = ensureReturnMarker();
+      mk.position.set(tp.x, terrainMeshHeightAt(tp.x, tp.z), tp.z);
+      mk.userData.chev.position.y = 4.2 + Math.sin(simTime * 2.4) * 0.3;
+      mk.visible = true;
+    }
+  }
+  if (!st.active) {
+    if (returnMarker) returnMarker.visible = false;
+  }
+  if (elReturn) elReturn.classList.toggle('visible', st.active && !isCleanMode);
+  return st;
+}
+
 function updateHUD() {
+  updateReturnGuide();
   syncStallHintCopy();
   if (elCourse) elCourse.textContent = getActiveCourseLabel();
   if (elNext) elNext.textContent = getNextLandmarkCue();
@@ -74215,6 +74479,16 @@ function toggleHudVisibility() {
   const btn = document.getElementById('btn-hud');
   if (btn) btn.textContent = hudHidden ? 'HUD OFF' : 'HUD';
 }
+
+// v63 P0 (preventive; the reported brake non-response did not
+// reproduce in the probe or the owner's retest): a clicked UI button
+// otherwise keeps keyboard focus, where Space/Enter would re-trigger
+// it and arrow keys would scroll/activate the button in some browser
+// states. Return focus to the page after every button click.
+document.addEventListener('click', (e) => {
+  const b = e.target && e.target.closest ? e.target.closest('button') : null;
+  if (b) setTimeout(() => { if (document.activeElement === b) b.blur(); }, 0);
+}, true);
 
 window.addEventListener('keydown', (e) => {
   if (introDiveTimer > 0) skipGondolaIntro();
