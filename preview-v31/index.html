@@ -72554,38 +72554,86 @@ function computeSafeRecoveryPose() {
   // beside the obstacle facing the local traverse tangent.
   {
     const latOff = Math.abs((skier.x - cs.x) * (-cs.tz) + (skier.z - cs.z) * (cs.tx));
-    let v63Mode = 'local';
+    // v64 M1 (Astra second review 2026-12-20): candidate validation
+    // is end-to-end. v63 checked the course sample, then clamped
+    // the move to 22 m and adopted the CLAMPED point without ever
+    // checking it; its fallback sample skipped the selection
+    // conditions entirely. v64 order: (1) selection conditions on
+    // the sample, (2) the 22 m move limit, (3) re-validation of the
+    // ACTUAL adopted coordinates (terrain drop and downhill
+    // component along the facing tangent, at the adopted point),
+    // (4) collision clearance at the adopted point (r = 1.55, the
+    // base-pose convention) plus a body-radius sweep of the
+    // straight recovery path (solid mid-path obstacles reject;
+    // net crossings and the obstacle the fall itself ended against
+    // are tolerated and recorded — see tryCandidate). The fallback sample passes through the same
+    // validation; if nothing passes, the conventional local pose
+    // above stands — an unverified forward sample is never adopted.
+    let v64Mode = 'local';
+    let v64Pick = null;
     if (latOff > 12) {
-      let chosen = null;
       const localHdg = Math.atan2(cs.tx, cs.tz);
-      for (let ahead = 10; ahead <= 90; ahead += 5) {
-        const cand = sampleCourseAtS(cs.s + ahead);
+      const tryCandidate = (cand) => {
         // The course folds at merges: an "ahead" sample can be
-        // physically coincident with the fall point (measured at the
-        // Dragon merge: s+35 sample ~0.7 m away) or lie on a return
-        // leg whose tangent points back the way the course came.
-        // Require real relocation (>= 12 m away) and a tangent that
-        // broadly agrees with the local course direction.
-        if (Math.hypot(cand.x - skier.x, cand.z - skier.z) < 12) continue;
-        if (Math.abs(wrapAngle(Math.atan2(cand.tx, cand.tz) - localHdg)) > 1.2) continue;
+        // physically coincident with the fall point (measured at
+        // the Dragon merge: s+35 sample ~0.7 m away) or lie on a
+        // return leg whose tangent points back the way the course
+        // came. Require real relocation (>= 12 m away) and a
+        // tangent that broadly agrees with the local direction.
+        if (Math.hypot(cand.x - skier.x, cand.z - skier.z) < 12) return null;
+        if (Math.abs(wrapAngle(Math.atan2(cand.tx, cand.tz) - localHdg)) > 1.2) return null;
         const [cgx, cgz] = gradientAt(cand.x, cand.z, 6.0);
         const along = -(cgx * cand.tx + cgz * cand.tz) / Math.sqrt(1 + cgx * cgx + cgz * cgz);
-        if (along > 0.06 && skier.y - cand.y > 0.4) { chosen = cand; break; }
+        if (!(along > 0.06 && skier.y - cand.y > 0.4)) return null;
+        let gx = cand.x, gz = cand.z;
+        const dFull = Math.hypot(gx - skier.x, gz - skier.z);
+        if (dFull > 22) { const u = 22 / dFull; gx = skier.x + (gx - skier.x) * u; gz = skier.z + (gz - skier.z) * u; }
+        // Re-validate the adopted (possibly clamped) point itself:
+        // still below the fall point, with a real downhill
+        // component along the heading the skier will face.
+        const gy = terrainMeshHeightAt(gx, gz);
+        if (!(skier.y - gy > 0.1)) return null;
+        const [agx, agz] = gradientAt(gx, gz, 6.0);
+        const alongA = -(agx * cand.tx + agz * cand.tz) / Math.sqrt(1 + agx * agx + agz * agz);
+        if (!(alongA > 0.06)) return null;
+        if (sweepWorldColliders(gx, gz, gx + 0.001, gz + 0.001, 1.55, true)) return null;
+        // Path check, with two documented tolerances: the recovery
+        // interpolation is a non-colliding glide in every version
+        // (the conventional pose included), so the path is NOT
+        // held to a full clearance standard — but a solid obstacle
+        // (tree / pole / rock / building) in the middle of the path
+        // still rejects the candidate. Tolerances: (a) hits within
+        // the first 8% are the obstacle the fall itself deposited
+        // the skier against (the fall slide stops the skier at the
+        // collider surface, inside body-radius sweep range);
+        // (b) safety-net crossings are accepted — the skier fell
+        // over the net to get here, and the glide back across the
+        // net line is the same visual class as the base recovery.
+        // The measured hit is recorded in the debug global either
+        // way, so the acceptance is auditable, not silent.
+        const pathHit = sweepWorldColliders(skier.x, skier.z, gx, gz, SKIER_COLLIDER_R, true);
+        if (pathHit && pathHit.t >= 0.08 && !(pathHit.obj && pathHit.obj.kind === 'net')) return null;
+        return { cand, gx, gz, dFull, pathHitT: pathHit ? +pathHit.t.toFixed(3) : null, pathHitKind: pathHit && pathHit.obj ? pathHit.obj.kind : null };
+      };
+      for (let ahead = 10; ahead <= 90 && !v64Pick; ahead += 5) {
+        v64Pick = tryCandidate(sampleCourseAtS(cs.s + ahead));
       }
-      if (!chosen) chosen = sampleCourseAtS(cs.s + clamp(latOff * 0.9, 18, 65));
-      const blocked = sweepWorldColliders(chosen.x, chosen.z, chosen.x + 0.001, chosen.z + 0.001, 1.55, true);
-      if (!blocked) {
-        let gx2 = chosen.x, gz2 = chosen.z;
-        const dFull = Math.hypot(gx2 - skier.x, gz2 - skier.z);
-        if (dFull > 22) { const u = 22 / dFull; gx2 = skier.x + (gx2 - skier.x) * u; gz2 = skier.z + (gz2 - skier.z) * u; }
-        skier.fallRecoverTargetX = gx2;
-        skier.fallRecoverTargetZ = gz2;
-        skier.fallRecoverTargetHdg = Math.atan2(chosen.tx, chosen.tz);
-        if (dFull > 14) skier.fallRecoverDur = Math.min(2.6, skier.fallRecoverDur * (1 + dFull / 34));
-        v63Mode = 'rejoin';
+      if (!v64Pick) v64Pick = tryCandidate(sampleCourseAtS(cs.s + clamp(latOff * 0.9, 18, 65)));
+      if (v64Pick) {
+        skier.fallRecoverTargetX = v64Pick.gx;
+        skier.fallRecoverTargetZ = v64Pick.gz;
+        skier.fallRecoverTargetHdg = Math.atan2(v64Pick.cand.tx, v64Pick.cand.tz);
+        // v64 M2: floor the base duration before extending it, so
+        // a short/zero base can no longer zero the extension.
+        if (v64Pick.dFull > 14) skier.fallRecoverDur = Math.min(2.6, Math.max(skier.fallRecoverDur, 0.55) * (1 + v64Pick.dFull / 34));
+        v64Mode = 'rejoin';
       }
-      window.__v63RecoveryTarget = { mode: v63Mode, s: +chosen.s.toFixed(1), latOff: +latOff.toFixed(1) };
     }
+    window.__v64RecoveryTarget = {
+      mode: v64Mode, latOff: +latOff.toFixed(1),
+      s: v64Pick ? +v64Pick.cand.s.toFixed(1) : null,
+      adopted: v64Pick ? { x: +v64Pick.gx.toFixed(2), z: +v64Pick.gz.toFixed(2), dFull: +v64Pick.dFull.toFixed(2), pathHitT: v64Pick.pathHitT, pathHitKind: v64Pick.pathHitKind } : null
+    };
   }
 }
 
@@ -73003,14 +73051,21 @@ function stepSimulation(dt) {
       }
     } else {
       // 'recovering': smooth slide to safe clear snow + stand-up across fall line
-      const u = smoothstep(0, 1, clamp(skier.fallTimer / Math.max(0.3, skier.fallRecoverDur), 0, 1));
+      // v64 M2: ONE effective duration drives both the interpolation
+      // and the completion test below, so control always returns at
+      // u = 1 — the skier is AT the adopted recovery target, facing
+      // the target heading, when skiing resumes. (v63 interpolated
+      // with max(0.3, ...) but completed on the raw fallRecoverDur;
+      // a short/zero duration resumed mid-interpolation.)
+      const recDur = Math.max(0.3, skier.fallRecoverDur);
+      const u = smoothstep(0, 1, clamp(skier.fallTimer / recDur, 0, 1));
       skier.x = lerp(skier.fallRecoverStartX, skier.fallRecoverTargetX, u);
       skier.z = lerp(skier.fallRecoverStartZ, skier.fallRecoverTargetZ, u);
       skier.y = terrainMeshHeightAt(skier.x, skier.z);
       skier.heading = wrapAngle(skier.fallRecoverStartHdg + wrapAngle(skier.fallRecoverTargetHdg - skier.fallRecoverStartHdg) * u);
       skier.speed = 0;
       skier.vx = 0; skier.vz = 0;
-      if (skier.fallTimer >= skier.fallRecoverDur) {
+      if (skier.fallTimer >= recDur) {
         // Resume facing DOWNHILL at 4.0 m/s (within 3-4 m/s target) with post-recovery collision grace & push-off stride
         const resumeSpd = 4.0;
         skier.phase = 'skiing';
