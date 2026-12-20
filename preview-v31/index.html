@@ -60687,10 +60687,18 @@ function buildUnkaiTerrace() {
   }
 
   // (A) Gondola Summit Station Terminal (x in [-6.5, +5.0], z in [-6.2, +5.6])
-  const [stCx, stCz] = localToWorld(-0.75, -0.3);
-  registerBuildingOBB(stCx, stCz, 11.8, 12.0, valleyYaw, 'building', 1.0, '霧氷テラス駅舎');
-  const [cfCx, cfCz] = localToWorld(-11.6, -0.6);
-  registerBuildingOBB(cfCx, cfCz, 10.6, 10.4, valleyYaw, 'building', 1.0, '霧氷テラス');
+  // v65 (M1 partial fix, owner decision 2026-12-20): the gondola
+  // summit station and the terrace cafe are one physical building
+  // complex (overlapping geometry boxes, shared roof mass), so
+  // register ONE merged OBB — the bounding box of the two v64
+  // footprints in this shared local frame (same yaw): station
+  // 11.8x12.0 at (-0.75,-0.3) + cafe 10.6x10.4 at (-11.6,-0.6)
+  // -> x [-16.9, 5.15], z [-6.3, 5.7]. (v64's two-OBB split let a
+  // recovery path cross the cafe OBB inside the tolerated first
+  // 8% and then reach the station OBB unchecked — M1 composite
+  // test cluster A, 6 measured falls.)
+  const [stCx, stCz] = localToWorld(-5.875, -0.3);
+  registerBuildingOBB(stCx, stCz, 22.05, 12.0, valleyYaw, 'building', 1.0, '霧氷テラス駅舎');
   pushBox(darkCladGeos, 11.6, 8.5, 11.8, -0.75, -1.25, -0.3);
   pushBox(darkCladGeos, 2.2, 6.2, 11.8, -5.45, 5.9, -0.3);
   pushBox(darkCladGeos, 1.5, 6.2, 11.8, 4.3, 5.9, -0.3);
