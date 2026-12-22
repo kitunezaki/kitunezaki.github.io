@@ -997,6 +997,46 @@
     background: rgba(14, 24, 44, 0.48);
   }
 
+  /* v69: freestyle session — HUD panel and result card */
+  #freestyle-hud {
+    position: fixed; top: 60px; right: 16px; z-index: 24; display: none;
+    pointer-events: none; min-width: 148px;
+    padding: 8px 13px; border-radius: 12px;
+    background: rgba(12, 24, 42, 0.72);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(132, 226, 255, 0.5);
+    color: #f1faff; font-size: 12px; font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  #freestyle-hud.visible { display: block; }
+  #freestyle-hud .fs-row { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; line-height: 1.6; }
+  #freestyle-hud .fs-lbl { color: rgba(200, 228, 246, 0.85); font-size: 11px; letter-spacing: 0.05em; }
+  #fs-score { font-size: 19px; font-weight: 800; }
+  body.hud-hidden #freestyle-hud, body.photo-on #freestyle-hud,
+  body.zen-on #freestyle-hud, body.tour-on #freestyle-hud { display: none !important; }
+  @media (max-width: 760px) {
+    #freestyle-hud { top: 78px; right: 10px; min-width: 122px; padding: 5px 10px; font-size: 11px; }
+    #fs-score { font-size: 16px; }
+  }
+  #freestyle-result {
+    position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    z-index: 45;
+    width: min(360px, calc(100vw - 28px));
+    padding: 20px 20px 18px; border-radius: 16px;
+    background: rgba(12, 20, 36, 0.86);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(132, 226, 255, 0.42);
+    box-shadow: 0 16px 42px rgba(0, 0, 0, 0.55);
+    color: #f6fcff; text-align: center;
+    display: none;
+  }
+  #freestyle-result.visible { display: block; }
+  #freestyle-result .fr-head { font-size: 11px; font-weight: 700; letter-spacing: 0.12em; color: #a8e8ff; margin-bottom: 4px; }
+  #freestyle-result h2 { font-size: 26px; font-weight: 800; margin-bottom: 14px; font-variant-numeric: tabular-nums; }
+  #fr-status { font-size: 13px; font-weight: 700; color: #ffd76a; margin: 0 0 12px; }
+  #btn-freestyle-retry { background: rgba(96, 192, 255, 0.28); border: 1px solid rgba(146, 218, 255, 0.65); color: #eef9ff; }
+  #btn-freestyle-title { background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.3); color: #ffffff; }
+
   /* Manual run finish result card */
   #result-card {
     position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
@@ -54288,6 +54328,7 @@ window.__bootWatchdog = setInterval(function () {
       <button class="drop-btn" data-drop="muhyo_60s" type="button">霧氷テラス60秒</button>
       <button class="drop-btn" data-drop="sunset_tower" type="button">夕景タワー急降下</button>
       <button class="drop-btn" data-drop="base_night" type="button">麓ナイト探索</button>
+      <button id="btn-freestyle" class="drop-btn" type="button">フリースタイル</button>
     </div>
     <div id="drop-medal-info"></div>
     <div id="night-rally"></div>
@@ -54520,6 +54561,29 @@ window.__bootWatchdog = setInterval(function () {
       <button id="btn-practice-retry" class="res-btn" type="button">もう一度 (R)</button>
       <button id="btn-practice-next" class="res-btn" type="button">次の区間へ</button>
       <button id="btn-practice-title" class="res-btn" type="button">タイトルへ</button>
+    </div>
+  </div>
+
+  <div id="freestyle-hud" aria-label="フリースタイル">
+    <div class="fs-row"><span class="fs-lbl">Score</span><span id="fs-score">0</span></div>
+    <div class="fs-row"><span class="fs-lbl">Crystals</span><span id="fs-crystals">0/0</span></div>
+    <div class="fs-row"><span class="fs-lbl">Combo</span><span id="fs-combo">0</span></div>
+  </div>
+  <div id="freestyle-result" role="dialog" aria-modal="false" aria-label="フリースタイルリザルト">
+    <div class="fr-head">フリースタイル</div>
+    <h2 id="fr-score">0</h2>
+    <div class="res-grid">
+      <div class="res-cell"><div class="res-label">クリスタル</div><div id="fr-crystals" class="res-val">0/0</div></div>
+      <div class="res-cell"><div class="res-label">成功トリック</div><div id="fr-tricks" class="res-val">0</div></div>
+      <div class="res-cell"><div class="res-label">最大コンボ</div><div id="fr-combo" class="res-val">0</div></div>
+      <div class="res-cell"><div class="res-label">最大エア</div><div id="fr-air" class="res-val">—</div></div>
+      <div class="res-cell"><div class="res-label">タイム</div><div id="fr-time" class="res-val">0:00.00</div></div>
+      <div class="res-cell"><div class="res-label">転倒回数</div><div id="fr-crashes" class="res-val">0回</div></div>
+    </div>
+    <div id="fr-status"></div>
+    <div class="res-actions">
+      <button id="btn-freestyle-retry" class="res-btn" type="button">もう一度 (R)</button>
+      <button id="btn-freestyle-title" class="res-btn" type="button">タイトルへ</button>
     </div>
   </div>
 
@@ -55594,6 +55658,106 @@ function sweepWorldColliders(x0, z0, x1, z1, skierR = SKIER_COLLIDER_R, skipBoun
   return best;
 }
 
+// v66 (M1 root fix): same traversal and primitives as
+// sweepWorldColliders, but returns the earliest hit of EVERY object
+// on the segment, sorted by t (ties keep traversal order, so
+// element 0 is the hit sweepWorldColliders would return).
+function sweepWorldCollidersAll(x0, z0, x1, z1, skierR = SKIER_COLLIDER_R, skipBoundaryPoles = false) {
+  const dx = x1 - x0, dz = z1 - z0;
+  const cell = worldColliders.CELL;
+  const pad = skierR + 1.8;
+  const cx0 = Math.floor((Math.min(x0, x1) - pad) / cell);
+  const cx1 = Math.floor((Math.max(x0, x1) + pad) / cell);
+  const cz0 = Math.floor((Math.min(z0, z1) - pad) / cell);
+  const cz1 = Math.floor((Math.max(z0, z1) + pad) / cell);
+
+  // Each object is swept once, and the primitives return that
+  // object's earliest hit, so one push per object is enough.
+  const hits = [];
+  const visited = new Set();
+
+  for (let cz = cz0; cz <= cz1; cz++) {
+    for (let cx = cx0; cx <= cx1; cx++) {
+      const key = `${cx},${cz}`;
+      const cBucket = worldColliders.circleGrid.get(key);
+      if (cBucket) {
+        for (let i = 0; i < cBucket.length; i++) {
+          const obj = cBucket[i];
+          if (skipBoundaryPoles && obj.kind === 'boundary_pole') continue;
+          if (visited.has(obj)) continue;
+          visited.add(obj);
+          const h = sweepCircleHit(x0, z0, dx, dz, obj.x, obj.z, skierR + obj.r);
+          if (h) hits.push({ t: h.t, nx: h.nx, nz: h.nz, pen: h.pen, obj });
+        }
+      }
+      const nBucket = worldColliders.netGrid.get(key);
+      if (nBucket) {
+        for (let i = 0; i < nBucket.length; i++) {
+          const net = nBucket[i];
+          if (visited.has(net)) continue;
+          visited.add(net);
+          const h = sweepNetHit(x0, z0, dx, dz, net, skierR);
+          if (h) hits.push({ t: h.t, nx: h.nx, nz: h.nz, pen: h.pen, obj: net });
+        }
+      }
+    }
+  }
+
+  for (let i = 0; i < worldColliders.buildings.length; i++) {
+    const obb = worldColliders.buildings[i];
+    const h = sweepOBBHit(x0, z0, dx, dz, obb, skierR);
+    if (h) hits.push({ t: h.t, nx: h.nx, nz: h.nz, pen: h.pen, obj: obb });
+  }
+  hits.sort((a, b) => a.t - b.t);
+  return hits;
+}
+
+// v66 (M1 root fix): length (m) of the segment lying inside a
+// solid's own footprint, NOT inflated by the skier radius. Nets
+// have no volume and return 0.
+function segmentInsideSolidLength(x0, z0, x1, z1, obj) {
+  const dx = x1 - x0, dz = z1 - z0;
+  const len = Math.hypot(dx, dz);
+  if (len < 1e-6) return 0;
+  let tIn = 0, tOut = 1;
+  if (obj.r !== undefined) {
+    const fx = x0 - obj.x, fz = z0 - obj.z;
+    const a = dx * dx + dz * dz;
+    const b = fx * dx + fz * dz;
+    const c = fx * fx + fz * fz - obj.r * obj.r;
+    const disc = b * b - a * c;
+    if (disc <= 0) return 0;
+    const sq = Math.sqrt(disc);
+    tIn = Math.max(tIn, (-b - sq) / a);
+    tOut = Math.min(tOut, (-b + sq) / a);
+  } else if (obj.hx !== undefined) {
+    const rx0 = x0 - obj.cx, rz0 = z0 - obj.cz;
+    const lx0 = rx0 * obj.cosY - rz0 * obj.sinY;
+    const lz0 = rx0 * obj.sinY + rz0 * obj.cosY;
+    const ldx = dx * obj.cosY - dz * obj.sinY;
+    const ldz = dx * obj.sinY + dz * obj.cosY;
+    // X slab
+    if (Math.abs(ldx) < 1e-8) {
+      if (Math.abs(lx0) > obj.hx) return 0;
+    } else {
+      const t1 = (-obj.hx - lx0) / ldx, t2 = (obj.hx - lx0) / ldx;
+      tIn = Math.max(tIn, Math.min(t1, t2));
+      tOut = Math.min(tOut, Math.max(t1, t2));
+    }
+    // Z slab
+    if (Math.abs(ldz) < 1e-8) {
+      if (Math.abs(lz0) > obj.hz) return 0;
+    } else {
+      const t1 = (-obj.hz - lz0) / ldz, t2 = (obj.hz - lz0) / ldz;
+      tIn = Math.max(tIn, Math.min(t1, t2));
+      tOut = Math.min(tOut, Math.max(t1, t2));
+    }
+  } else {
+    return 0;
+  }
+  return tOut > tIn ? (tOut - tIn) * len : 0;
+}
+
 // Point clearance test against all building OBBs (used by chase/goal camera to prevent building clipping)
 function pushPointOutOfBuildings(wx, wz, pad = 1.6) {
   let x = wx, z = wz;
@@ -56217,7 +56381,10 @@ function buildSky() {
 // Lights (dynamic daytime -> sunset arc) & ~120m radius skier-following directional shadow map
 let sunLight = null;
 let hemiLight = null;
-const terrainShaderUniforms = { uSunsetT: { value: 0.0 } };
+const terrainShaderUniforms = { uSunsetT: { value: 0.0 }, uDetail: { value: 1.0 } };
+// v68: share of The Tower's daylight facade: 1 by day, 0.30 at dusk, 0 at
+// night. Every updateLightingArc branch ends up in syncAtmosNightDim.
+const towerFacadeUniforms = { uDayT: { value: 1.0 } };
 function buildLights() {
   const sun = new THREE.DirectionalLight(0xfff9ee, 2.85);
   sun.castShadow = true;
@@ -56279,6 +56446,8 @@ const _nightMoonDir = new THREE.Vector3(-0.35, 0.56, 0.75).normalize();
 // snow range of the night palette (sun 0.78 vs day 2.85).
 const ATMOS_NIGHT_DIM = 0.35;
 function syncAtmosNightDim() {
+  towerFacadeUniforms.uDayT.value = _lightingState.nightDim < 1
+    ? 0 : lerp(1, 0.30, smoothstep(0.20, 0.70, _lightingState.sunsetT));
   if (typeof cloudSeaUniforms !== 'undefined' && cloudSeaUniforms) {
     cloudSeaUniforms.uNightDim.value = _lightingState.nightDim;
   }
@@ -56710,6 +56879,7 @@ function buildTerrain() {
     shader.uniforms.uSunDir = { value: SUN_DIR };
     shader.uniforms.uFogHorizon = { value: _lightingState.fogColor };
     shader.uniforms.uSunsetT = terrainShaderUniforms.uSunsetT;
+    shader.uniforms.uDetail = terrainShaderUniforms.uDetail;
     shader.uniforms.uPisteMask = { value: terrainPisteMaskTex };
     shader.uniforms.uSnowCord = { value: PHOTO_TEX.corduroy };
     shader.uniforms.uSnowCordNR = { value: PHOTO_TEX.corduroyNR };
@@ -56733,6 +56903,7 @@ function buildTerrain() {
         uniform vec3 uSunDir;
         uniform vec3 uFogHorizon;
         uniform float uSunsetT;
+        uniform float uDetail;
         uniform sampler2D uPisteMask;
         uniform sampler2D uSnowCord;
         uniform sampler2D uSnowCordNR;
@@ -56934,7 +57105,7 @@ function buildTerrain() {
             vec3 dayShadowAdd = vec3(0.004, 0.024, 0.068);
             vec3 setShadowAdd = vec3(0.004, 0.024, 0.082);
             vec3 shadowBlue = gl_FragColor.rgb * mix(dayShadowMul, setShadowMul, uSunsetT) + mix(dayShadowAdd, setShadowAdd, uSunsetT);
-            gl_FragColor.rgb = mix(gl_FragColor.rgb, shadowBlue, blueDepth * mix(0.58, 0.74, uSunsetT) * snowMask);
+            gl_FragColor.rgb = mix(gl_FragColor.rgb, shadowBlue, blueDepth * mix(0.72, 0.80, uSunsetT) * snowMask); // v68: 0.58/0.74
 
             // Soft grazing-angle snow sheen (warm alpenglow strictly on sun-facing slopes at sunset)
             vec4 pSurf = texture2D(uPisteMask, vMapUv);
@@ -57019,7 +57190,7 @@ function buildTerrain() {
               float sp2 = pow(max(dot(mN2, H), 0.0), 260.0) * gate2;
               float glint = (sp1 * 0.65 + sp2 * 0.55) * glintFade * sunlitSnow * snowMask;
               vec3 glintCol = mix(vec3(0.95, 0.98, 1.0), vec3(1.0, 0.88, 0.74), uSunsetT);
-              gl_FragColor.rgb += glintCol * glint * 0.26 * (1.0 - 0.45 * uSunsetT);
+              gl_FragColor.rgb += glintCol * glint * 0.32 * (1.0 - 0.45 * uSunsetT);
             }
 
             // v36: distance snow sparkle. The glint above only reaches
@@ -57030,20 +57201,22 @@ function buildTerrain() {
             // and is pulled toward the fog color with range so distant
             // sparkle never stays paper-white. Amplitudes are low and
             // each band fades by distance to avoid shimmer/aliasing.
-            if (sunlitSnow > 0.01 && camDist > 24.0) {
+            // v68: band 1 starts nearer (26 -> 16 m) and is a little stronger,
+            // both scaled by uDetail (the spray budget).
+            if (sunlitSnow > 0.01 && camDist > mix(24.0, 15.0, uDetail)) {
               vec3 Hv = normalize(L + V);
               vec3 sparkCol = mix(vec3(0.95, 0.98, 1.0), vec3(1.0, 0.88, 0.74), uSunsetT);
               sparkCol = mix(sparkCol, uFogHorizon, clamp((camDist - 150.0) / 900.0, 0.0, 0.45));
               float sparkDim = 1.0 - 0.45 * uSunsetT;
               // band 1: ~0.45m cells, effective 26..150m
-              float band1 = smoothstep(26.0, 60.0, camDist) * (1.0 - smoothstep(90.0, 150.0, camDist));
+              float band1 = smoothstep(mix(26.0, 16.0, uDetail), mix(60.0, 42.0, uDetail), camDist) * (1.0 - smoothstep(90.0, 150.0, camDist));
               if (band1 > 0.002) {
                 vec2 cell1 = floor(vSnowWorldPos.xz * 2.2);
                 vec2 rnd1 = snowVHash2(cell1 + vec2(3.7, 8.9));
                 float gate1f = step(0.88, snowVHash(cell1 + vec2(11.3, 4.1)));
                 vec3 mN1f = normalize(N + vec3((rnd1.x - 0.5) * 1.15, 0.32, (rnd1.y - 0.5) * 1.15));
                 float sp1f = pow(max(dot(mN1f, Hv), 0.0), 240.0) * gate1f;
-                gl_FragColor.rgb += sparkCol * (sp1f * 0.22 * band1 * sunlitSnow * snowMask * sparkDim);
+                gl_FragColor.rgb += sparkCol * (sp1f * mix(0.22, 0.29, uDetail) * band1 * sunlitSnow * snowMask * sparkDim);
               }
               // band 2: ~2.2m cells, effective 100..780m
               float band2 = smoothstep(100.0, 220.0, camDist) * (1.0 - smoothstep(480.0, 780.0, camDist));
@@ -60141,6 +60314,7 @@ function createTowerWindowMaterials({ colsBroad, colsNarrow, rows, litRatio, pal
       metalness: 0.08,
       roughness: 0.42,
       mosaicAccent: true,
+      dayFacade: true,
       suiteCluster: false
     },
     // The Tower II: Winter forest gray mosaic (distinct cool silver-gray / slate / birch-white cladding)
@@ -60153,6 +60327,7 @@ function createTowerWindowMaterials({ colsBroad, colsNarrow, rows, litRatio, pal
       metalness: 0.10,
       roughness: 0.40,
       mosaicAccent: true,
+      dayFacade: true,
       suiteCluster: false
     },
     // Risonare Tomamu: Upscale dark bronze-taupe / warm espresso-charcoal architectural tone
@@ -60186,6 +60361,14 @@ function createTowerWindowMaterials({ colsBroad, colsNarrow, rows, litRatio, pal
     rc.width = tw; rc.height = th;
     const rctx = rc.getContext('2d');
 
+    // v68: daylight copy of the facade (The Tower only): same panels in a
+    // light tone, every pane as sky-lit glass. Draws no rng, so the night
+    // texture keeps its exact v67 pattern.
+    const dc = pal.dayFacade ? document.createElement('canvas') : null;
+    const dctx = dc ? dc.getContext('2d') : null;
+    if (dc) { dc.width = tw; dc.height = th; }
+    const lightTone = (hex) => '#' + new THREE.Color(hex).lerp(new THREE.Color(0xf2f3ee), 0.42).getHexString();
+
     ctx.fillStyle = pal.frame;
     ctx.fillRect(0, 0, tw, th);
     ectx.fillStyle = '#000000';
@@ -60213,6 +60396,13 @@ function createTowerWindowMaterials({ colsBroad, colsNarrow, rows, litRatio, pal
           const tileCol = pal.spandrelBands[Math.floor(rng() * pal.spandrelBands.length)];
           ctx.fillStyle = tileCol;
           ctx.fillRect(col * cellW, y0, cellW, cellH);
+          if (dctx) {
+            dctx.fillStyle = lightTone(tileCol);
+            dctx.fillRect(col * cellW, y0, cellW, cellH);
+            dctx.fillStyle = 'rgba(40, 52, 58, 0.22)';
+            dctx.fillRect(col * cellW, y0, 1, cellH);
+            dctx.fillRect(col * cellW, y0 + cellH - 2, cellW, 2);
+          }
           // Subtle top bevel highlight + crisp dark panel joint
           ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
           ctx.fillRect(col * cellW + 1, y0 + 1, cellW - 2, 1);
@@ -60262,6 +60452,17 @@ function createTowerWindowMaterials({ colsBroad, colsNarrow, rows, litRatio, pal
           ctx.fillStyle = 'rgba(218, 228, 238, 0.30)';
           ctx.fillRect(x - 1, y + h, w + 2, 2);
 
+          if (dctx) {
+            const sky = dctx.createLinearGradient(0, y, 0, y + h);
+            sky.addColorStop(0.0, '#86a5c2');
+            sky.addColorStop(1.0, '#40586f');
+            dctx.fillStyle = sky;
+            dctx.fillRect(x, y, w, h);
+            dctx.fillStyle = 'rgba(238, 243, 246, 0.70)';
+            dctx.fillRect(x + Math.floor(w * 0.5), y, 1, h);
+            dctx.fillRect(x - 1, y + h, w + 2, 2);
+          }
+
           // Glossy glass roughness on window panes
           rctx.fillStyle = '#242424';
           rctx.fillRect(x, y, w, h);
@@ -60310,6 +60511,11 @@ function createTowerWindowMaterials({ colsBroad, colsNarrow, rows, litRatio, pal
     ctx.fillStyle = pal.frame;
     ctx.fillRect(0, 0, 6, th);
     ctx.fillRect(tw - 6, 0, 6, th);
+    if (dctx) {
+      dctx.fillStyle = lightTone(pal.frame);
+      dctx.fillRect(0, 0, 6, th);
+      dctx.fillRect(tw - 6, 0, 6, th);
+    }
 
     const diffTex = new THREE.CanvasTexture(c);
     diffTex.colorSpace = THREE.SRGBColorSpace;
@@ -60320,7 +60526,7 @@ function createTowerWindowMaterials({ colsBroad, colsNarrow, rows, litRatio, pal
     const roughTex = new THREE.CanvasTexture(rc);
     roughTex.anisotropy = 8;
 
-    return registerEmissive(new THREE.MeshStandardMaterial({
+    const faceMat = new THREE.MeshStandardMaterial({
       map: diffTex,
       emissive: new THREE.Color(0xffffff),
       emissiveMap: emisTex,
@@ -60330,7 +60536,28 @@ function createTowerWindowMaterials({ colsBroad, colsNarrow, rows, litRatio, pal
       bumpScale: 0.06,
       roughness: 0.85,
       metalness: pal.metalness + 0.08
-    }), 0.08, 1.48);
+    });
+    if (dc) {
+      const dayTex = new THREE.CanvasTexture(dc);
+      dayTex.colorSpace = THREE.SRGBColorSpace;
+      dayTex.anisotropy = 8;
+      faceMat.onBeforeCompile = (shader) => {
+        shader.uniforms.uDayMap = { value: dayTex };
+        shader.uniforms.uDayT = towerFacadeUniforms.uDayT;
+        shader.fragmentShader = shader.fragmentShader
+          .replace('#include <common>', `
+            #include <common>
+            uniform sampler2D uDayMap;
+            uniform float uDayT;
+          `)
+          .replace('#include <map_fragment>', `
+            #include <map_fragment>
+            diffuseColor.rgb = mix(diffuseColor.rgb, texture2D(uDayMap, vMapUv).rgb, uDayT);
+          `);
+      };
+    }
+    // v68: The Tower's windows are unlit by day (0.08 -> 0)
+    return registerEmissive(faceMat, dc ? 0.0 : 0.08, 1.48);
   }
 
   const broadMat = buildFaceMat(colsBroad, 11);
@@ -62164,6 +62391,8 @@ function resizePostProcessing() {
 function renderFrame() {
   if (typeof updateTreeLOD === 'function') updateTreeLOD(camera.position);
   if (typeof updateSnowfall === 'function') updateSnowfall();
+  syncFpPresentation();
+  if (freestyle.active) syncFreestyleCrystals();
   if (!postFX || !postFX.enabled) {
     updateChapelReflection(camera);
     renderer.render(scene, camera);
@@ -64264,114 +64493,16 @@ function makeSkiTopsheetTexture() {
       ctx.stroke();
     }
 
-    // Signal race-red to deep crimson forebody gradient (y = 0..465)
-    const foreGrad = ctx.createLinearGradient(0, 0, 0, 470);
-    foreGrad.addColorStop(0.0, '#eb2b1b');
-    foreGrad.addColorStop(0.65, '#d61c17');
-    foreGrad.addColorStop(1.0, '#8f1112');
-    ctx.fillStyle = foreGrad;
-    ctx.beginPath();
-    ctx.moveTo(0, 0);
-    ctx.lineTo(w, 0);
-    ctx.lineTo(w, 425);
-    ctx.lineTo(w * 0.5, 488);
-    ctx.lineTo(0, 425);
-    ctx.closePath();
-    ctx.fill();
-
-    // Sharp white chevron split accent between red forebody and carbon waist
-    ctx.strokeStyle = '#f7f9fc';
-    ctx.lineWidth = 10;
-    ctx.beginPath();
-    ctx.moveTo(0, 425);
-    ctx.lineTo(w * 0.5, 488);
-    ctx.lineTo(w, 425);
-    ctx.stroke();
-
-    // Tail signal-red racing wedge (y = 890..1024)
-    const tailGrad = ctx.createLinearGradient(0, 880, 0, 1024);
-    tailGrad.addColorStop(0.0, '#b51714');
-    tailGrad.addColorStop(1.0, '#e8321c');
-    ctx.fillStyle = tailGrad;
-    ctx.beginPath();
-    ctx.moveTo(0, 912);
-    ctx.lineTo(w * 0.5, 876);
-    ctx.lineTo(w, 912);
-    ctx.lineTo(w, h);
-    ctx.lineTo(0, h);
-    ctx.closePath();
-    ctx.fill();
-
-    // Crisp white outer edge racing pinstripes (readable even at chase distance)
-    ctx.fillStyle = '#f4f7fb';
-    ctx.fillRect(16, 12, 16, h - 24);
-    ctx.fillRect(w - 32, 12, 16, h - 24);
-
-    // Revoshock-style metallic-silver / white central damper blocks on forebody
-    for (let i = 0; i < 4; i++) {
-      const ry = 88 + i * 82;
-      ctx.fillStyle = 'rgba(20, 24, 31, 0.85)';
-      ctx.fillRect(w * 0.5 - 38, ry - 4, 76, 56);
-      ctx.fillStyle = '#dfe5ee';
-      ctx.fillRect(w * 0.5 - 30, ry + 2, 60, 44);
-      ctx.fillStyle = '#e8361c';
-      ctx.fillRect(w * 0.5 - 30, ry + 2, 10, 44);
-    }
-
-    // Center bold white model graphic band on forebody (dark backing + crisp white lettering, clear of toe piece)
-    ctx.fillStyle = 'rgba(16, 19, 25, 0.92)';
-    ctx.fillRect(w * 0.5 - 88, 66, 176, 326);
-    ctx.strokeStyle = '#f7f9fc';
-    ctx.lineWidth = 4;
-    ctx.strokeRect(w * 0.5 - 88, 66, 176, 326);
-
-    // Shovel horizontal fictional brand emblem
-    ctx.fillStyle = '#f7f9fc';
-    ctx.font = '900 44px "Arial Narrow", "Helvetica Neue", Arial, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText('KITAMI', w * 0.5, 36);
-
-    // Bold longitudinal "KITAMI X9" lettering along forebody
-    ctx.save();
-    ctx.translate(w * 0.5, 229);
-    ctx.rotate(-Math.PI * 0.5);
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.font = '900 48px "Arial Black", Impact, sans-serif';
-    ctx.lineWidth = 6;
-    ctx.strokeStyle = '#12151b';
-    ctx.strokeText('KITAMI X9', 0, -14);
-    ctx.fillStyle = '#ffffff';
-    ctx.fillText('KITAMI X9', 0, -14);
-    ctx.font = '800 22px "Helvetica Neue", Arial, sans-serif';
-    ctx.fillStyle = '#ff4b33';
-    ctx.fillText('WORLD CUP CARVE', 0, 26);
-    ctx.restore();
-
-    // High-contrast tail branding behind rear binding (y = 735..875, visible in chase view!)
-    ctx.fillStyle = '#f7f9fc';
-    ctx.fillRect(w * 0.5 - 92, 742, 184, 118);
-    ctx.fillStyle = '#15181f';
-    ctx.font = '900 42px "Arial Black", Arial, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText('KITAMI', w * 0.5, 782);
-    ctx.fillStyle = '#e8361c';
-    ctx.font = '900 44px "Arial Black", Arial, sans-serif';
-    ctx.fillText('X9', w * 0.5, 830);
-
-    // Tail tip small white graphic
-    ctx.fillStyle = '#f7f9fc';
-    ctx.font = '900 32px Arial, sans-serif';
-    ctx.fillText('KITAMI', w * 0.5, 968);
+    // v68: one red centre line on black, tail to tip (cinematic v4 ski)
+    ctx.fillStyle = '#d61c17';
+    ctx.fillRect(w * 0.5 - 24, 0, 48, h);
   }, 8);
 }
 
 function makeSkiSidewallTexture() {
   return makeGearCanvasTex(512, 64, (ctx, w, h) => {
     // Top chamfer accent
-    ctx.fillStyle = '#d6221a';
+    ctx.fillStyle = '#15181f';
     ctx.fillRect(0, 0, w, 14);
     // Bold pure-white race sidewall stripe
     ctx.fillStyle = '#f6f8fc';
@@ -64389,21 +64520,11 @@ function makeSkiTipTexture() {
     // Rotate 180 deg so BoxGeometry py reads tip-up from chase camera
     ctx.translate(w, h);
     ctx.rotate(Math.PI);
-    const g = ctx.createLinearGradient(0, 0, 0, h);
-    g.addColorStop(0.0, '#f0341e');
-    g.addColorStop(1.0, '#cc1c16');
-    ctx.fillStyle = g;
+    // v68: the topsheet's black base and red centre line run up the tip
+    ctx.fillStyle = '#15181f';
     ctx.fillRect(0, 0, w, h);
-    // Matching white edge pinstripes
-    ctx.fillStyle = '#f7f9fc';
-    ctx.fillRect(10, 0, 12, h);
-    ctx.fillRect(w - 22, 0, 12, h);
-    // Crisp fictional star/bar graphic
-    ctx.fillStyle = '#f7f9fc';
-    ctx.font = '900 38px "Arial Black", Arial, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText('KITAMI', w * 0.5, h * 0.5);
+    ctx.fillStyle = '#d61c17';
+    ctx.fillRect(w * 0.5 - 13, 0, 26, h);
   }, 4);
 }
 
@@ -64595,7 +64716,7 @@ function makeJacketChestTexture() {
   return makeGearCanvasTex(1024, 512, (ctx, w, h) => {
     // u=0.0/1.0: left side (+X), u=0.25 (x=256): BACK (-Z), u=0.50 (x=512): right side (-X), u=0.75 (x=768): FRONT (+Z)
     // Authentic Tomamu rental SALOMON alpine cobalt & deep ink color-blocking
-    ctx.fillStyle = '#1254c4';
+    ctx.fillStyle = '#9e1b30';
     ctx.fillRect(0, 0, w, h);
 
     // Matte deep-ink side panels wrapping ribs
@@ -64711,7 +64832,7 @@ function makeJacketChestTexture() {
 
 function makeJacketWaistTexture() {
   return makeGearCanvasTex(512, 256, (ctx, w, h) => {
-    ctx.fillStyle = '#1254c4';
+    ctx.fillStyle = '#9e1b30';
     ctx.fillRect(0, 0, w, h);
     ctx.fillStyle = '#111722';
     ctx.fillRect(0, 0, 44, h);
@@ -64738,7 +64859,7 @@ function makeJacketWaistTexture() {
 
 function makeUpperSleeveTexture() {
   return makeGearCanvasTex(512, 256, (ctx, w, h) => {
-    ctx.fillStyle = '#1254c4';
+    ctx.fillStyle = '#9e1b30';
     ctx.fillRect(0, 0, w, h);
     // Deep-ink shoulder cap transitioning into cobalt alpine arm
     ctx.fillStyle = '#111722';
@@ -64766,7 +64887,7 @@ function makeUpperSleeveTexture() {
 
 function makeForeSleeveTexture(withLiftPass) {
   return makeGearCanvasTex(256, 256, (ctx, w, h) => {
-    ctx.fillStyle = '#1254c4';
+    ctx.fillStyle = '#9e1b30';
     ctx.fillRect(0, 0, w, h);
     // Deep-ink technical cuff band & articulated elbow gusset
     ctx.fillStyle = '#111722';
@@ -64832,10 +64953,10 @@ function makePantsShinTexture() {
 
 function makeHelmetTexture() {
   return makeGearCanvasTex(512, 256, (ctx, w, h) => {
-    ctx.fillStyle = '#f6f8fb';
+    ctx.fillStyle = '#14171c';
     ctx.fillRect(0, 0, w, h);
     // Subtle aerodynamic crown vent recesses
-    ctx.fillStyle = '#1d222b';
+    ctx.fillStyle = '#050608';
     for (const vx of [112, 144, 368, 400]) {
       ctx.fillRect(vx, 34, 8, 52);
     }
@@ -64843,19 +64964,19 @@ function makeHelmetTexture() {
     ctx.fillStyle = '#e8361c';
     ctx.fillRect(92, 224, 72, 6);
     // Rear crown brand mark (x = 128, visible in chase/back views)
-    ctx.fillStyle = '#161a21';
+    ctx.fillStyle = '#eef2f6';
     ctx.font = '900 22px "Arial Black", Arial, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText('KITAMI', 128, 198);
     // Front forehead brand mark (u = 0.75 -> x = 384, cleanly above brim & goggles)
-    ctx.fillStyle = '#161a21';
+    ctx.fillStyle = '#eef2f6';
     ctx.font = '900 18px "Arial Black", Arial, sans-serif';
     ctx.fillText('KITAMI', 384, 108);
     ctx.fillStyle = '#e8361c';
     ctx.fillRect(354, 121, 60, 4);
     // Subtle temple marks (sides: u=0.05 & u=0.45)
-    ctx.fillStyle = '#161a21';
+    ctx.fillStyle = '#eef2f6';
     ctx.font = '900 14px "Arial Black", Arial, sans-serif';
     ctx.fillText('KITAMI', 224, 194);
     ctx.fillText('KITAMI', 36, 194);
@@ -64918,7 +65039,7 @@ function makeGloveCuffTexture() {
   return makeGearCanvasTex(128, 64, (ctx, w, h) => {
     ctx.fillStyle = '#111722';
     ctx.fillRect(0, 0, w, h);
-    ctx.fillStyle = '#1254c4';
+    ctx.fillStyle = '#9e1b30';
     ctx.fillRect(0, 6, w, 6);
     ctx.fillStyle = '#ffffff';
     ctx.font = '900 11px Arial, sans-serif';
@@ -66420,6 +66541,79 @@ function updateSkierFigure(edgeRoll, dt = 1 / 30) {
   skierPose.initialized = true;
 }
 
+// v68: soft contact shadow under the player. A small disc draped on the
+// rendered terrain mesh; drawn only, never read by collision or physics.
+const BLOB_RINGS = [0.35, 0.70, 1.0], BLOB_SEGS = 16;
+const BLOB_HALF_W = 0.75, BLOB_HALF_L = 1.25, BLOB_ALPHA = 0.62; // tone mapping compresses this to ~-15% on lit snow
+let blobMesh = null;
+function buildBlobShadow() {
+  const count = 1 + BLOB_RINGS.length * BLOB_SEGS;
+  const rad = new Float32Array(count);
+  const indices = [];
+  for (let r = 0; r < BLOB_RINGS.length; r++) {
+    for (let s = 0; s < BLOB_SEGS; s++) {
+      const a = 1 + r * BLOB_SEGS + s, b = 1 + r * BLOB_SEGS + (s + 1) % BLOB_SEGS;
+      rad[a] = BLOB_RINGS[r];
+      if (r === 0) indices.push(0, a, b);
+      else indices.push(a - BLOB_SEGS, a, b, a - BLOB_SEGS, b, b - BLOB_SEGS);
+    }
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(count * 3), 3));
+  geo.setAttribute('aRad', new THREE.BufferAttribute(rad, 1));
+  geo.setIndex(indices);
+  const mat = new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+    polygonOffset: true,
+    polygonOffsetFactor: -1,
+    polygonOffsetUnits: -1,
+    uniforms: { uAlpha: { value: 0 } },
+    vertexShader: `
+      attribute float aRad;
+      varying float vRad;
+      void main() {
+        vRad = aRad;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: `
+      uniform float uAlpha;
+      varying float vRad;
+      void main() {
+        float a = uAlpha * (1.0 - smoothstep(0.10, 1.0, vRad));
+        if (a <= 0.004) discard;
+        gl_FragColor = vec4(0.030, 0.062, 0.135, a);
+      }
+    `
+  });
+  blobMesh = new THREE.Mesh(geo, mat);
+  blobMesh.frustumCulled = false;
+  scene.add(blobMesh);
+}
+function updateBlobShadow() {
+  if (!blobMesh) return;
+  blobMesh.visible = !replayState.active;
+  if (!blobMesh.visible) return;
+  const hx = Math.sin(skier.heading), hz = Math.cos(skier.heading);
+  const pos = blobMesh.geometry.attributes.position;
+  const put = (i, u, v) => {
+    const x = skier.x + hz * u + hx * v, z = skier.z - hx * u + hz * v;
+    pos.setXYZ(i, x, terrainMeshHeightAt(x, z) + 0.012, z);
+  };
+  put(0, 0, 0);
+  for (let r = 0; r < BLOB_RINGS.length; r++) {
+    for (let s = 0; s < BLOB_SEGS; s++) {
+      const a = (s / BLOB_SEGS) * Math.PI * 2;
+      put(1 + r * BLOB_SEGS + s, Math.cos(a) * BLOB_HALF_W * BLOB_RINGS[r], Math.sin(a) * BLOB_HALF_L * BLOB_RINGS[r]);
+    }
+  }
+  pos.needsUpdate = true;
+  const lift = Math.max(0, skier.y - terrainMeshHeightAt(skier.x, skier.z)); // fades out in the air
+  blobMesh.material.uniforms.uAlpha.value = BLOB_ALPHA * (1 - smoothstep(0.1, 2.0, lift)) * (_lightingState.nightDim < 1 ? 0.6 : 1);
+}
+
 // Carved track ribbons behind both skis (~55% narrower, alpha-faded edges, blue-gray snow shadow, denser on turns)
 const MAX_TRACK = 600;
 let trackPts = []; // { x, y, z, rx, rz, age, density, widthScale }
@@ -66454,23 +66648,29 @@ function buildTrackRibbons() {
     polygonOffsetFactor: -1,
     polygonOffsetUnits: -1,
     uniforms: {
-      uColor: { value: new THREE.Color(0x6a90ba) }
+      uColor: { value: new THREE.Color(0x6a90ba) },
+      uDetail: terrainShaderUniforms.uDetail
     },
     vertexShader: `
       attribute float aAlpha;
       attribute float aCross;
       varying float vAlpha;
       varying float vCross;
+      varying float vDist;
       void main() {
         vAlpha = aAlpha;
         vCross = aCross;
-        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        vec4 mv = modelViewMatrix * vec4(position, 1.0);
+        vDist = -mv.z;
+        gl_Position = projectionMatrix * mv;
       }
     `,
     fragmentShader: `
       uniform vec3 uColor;
+      uniform float uDetail;
       varying float vAlpha;
       varying float vCross;
+      varying float vDist;
       void main() {
         if (vAlpha <= 0.005) discard;
         // Soft lateral edge feathering (0 at center, 1 at outer edges)
@@ -66479,6 +66679,13 @@ function buildTrackRibbons() {
         // Subtle groove shadow impression: darker inner trough, cool-blue lit rim
         vec3 col = uColor * (0.78 + 0.30 * prof);
         float a = vAlpha * edgeFeather * 0.68;
+        // v68: groove relief within ~45 m: darker trough, pale lifted rim
+        float relief = uDetail * (1.0 - smoothstep(20.0, 45.0, vDist));
+        float rim = smoothstep(0.52, 0.76, prof) * (1.0 - smoothstep(0.86, 1.0, prof));
+        vec3 rimCol = mix(uColor, vec3(dot(uColor, vec3(0.3333))), 0.5) * 2.6;
+        col *= 1.0 - 0.24 * relief * (1.0 - smoothstep(0.0, 0.50, prof));
+        col = mix(col, rimCol, 0.65 * relief * rim);
+        a = max(a, vAlpha * 0.42 * relief * rim);
         if (a <= 0.004) discard;
         gl_FragColor = vec4(col, a);
       }
@@ -66546,14 +66753,14 @@ function updateTrackGeometry() {
 }
 
 // Snow spray particle system (strictly speed- and edge-angle-gated carve spray; straight glide stays clean)
-const MAX_SPRAY = 960;
+const MAX_SPRAY = 2048; // v67: 960 -> 2048
 const sprayPool = [];
-let sprayGeo, sprayRng = makeRng(90125);
+let sprayGeo, sprayUniforms = null, sprayRng = makeRng(90125);
 let sprayActiveCount = 0;
 
 function buildSpray() {
   for (let i = 0; i < MAX_SPRAY; i++) {
-    sprayPool.push({ x: 0, y: -9999, z: 0, vx: 0, vy: 0, vz: 0, age: 1, life: 0.5, maxLife: 0.5, size: 1, size0: 1, alphaPeak: 0, settled: false, settleAge: 0, clump: false, seed: (i * 0.6180339887) % 1 });
+    sprayPool.push({ x: 0, y: -9999, z: 0, vx: 0, vy: 0, vz: 0, age: 1, life: 0.5, maxLife: 0.5, size: 1, size0: 1, alphaPeak: 0, settled: false, settleAge: 0, clump: false, plume: false, grow: 1, drawSeed: 0, seed: (i * 0.6180339887) % 1 });
   }
   sprayGeo = new THREE.BufferGeometry();
   const pos = new Float32Array(MAX_SPRAY * 3);
@@ -66571,19 +66778,27 @@ function buildSpray() {
     depthWrite: false,
     uniforms: {
       uSunCol: { value: _lightingState.sunColor },
-      uSkyCol: { value: _lightingState.hemiSky }
+      uSkyCol: { value: _lightingState.hemiSky },
+      uPlumeNear: { value: new THREE.Vector2(1.5, 5.0) } // v68: plume near-fade range, closer in fp
     },
     vertexShader: `
       attribute float aAlpha;
       attribute float aSize;
       attribute float aSeed;
+      uniform vec2 uPlumeNear;
       varying float vAlpha;
       varying float vSeed;
+      varying float vPlume;
       void main() {
         vAlpha = aAlpha;
-        vSeed = aSeed;
+        vSeed = fract(aSeed);
         vec4 mv = modelViewMatrix * vec4(position, 1.0);
-        gl_PointSize = clamp(aSize * (520.0 / max(-mv.z, 1.0)), 2.5, 84.0);
+        // v67: aSeed >= 1.0 marks a powder plume (seed + 1.0). Plumes may
+        // draw larger, and fade near the camera so they never fog it.
+        float isPlume = step(1.0, aSeed);
+        vPlume = isPlume;
+        vAlpha *= mix(1.0, smoothstep(uPlumeNear.x, uPlumeNear.y, -mv.z), isPlume);
+        gl_PointSize = clamp(aSize * (520.0 / max(-mv.z, 1.0)), 2.5, mix(84.0, 192.0, isPlume));
         gl_Position = projectionMatrix * mv;
       }
     `,
@@ -66592,6 +66807,7 @@ function buildSpray() {
       uniform vec3 uSkyCol;
       varying float vAlpha;
       varying float vSeed;
+      varying float vPlume;
       float spHash(vec2 p) {
         p = fract(p * vec2(127.1, 311.7));
         p += dot(p, p + 34.23);
@@ -66616,6 +66832,9 @@ function buildSpray() {
           smoothstep(0.42, 0.08, r + (n - 0.5) * 0.16),
           isClump
         );
+        // v68: fine crystals read as grains: solid core, thin halo
+        float grain = max(smoothstep(0.30, 0.14, r + (n - 0.5) * 0.08), 0.40 * edge);
+        edge = mix(edge, grain, (1.0 - isClump) * (1.0 - vPlume));
         // Vertical self-shading so sunlit mist & shadowed plume core read cleanly over sunlit snow at 854x480
         float topLit = smoothstep(-0.32, 0.36, -d.y);
         vec3 litSnow = mix(uSunCol, vec3(1.0), 0.55);
@@ -66627,6 +66846,7 @@ function buildSpray() {
     `
   });
 
+  sprayUniforms = mat.uniforms;
   const pts = new THREE.Points(sprayGeo, mat);
   pts.frustumCulled = false;
   scene.add(pts);
@@ -66731,33 +66951,104 @@ function updateSnowfall() {
 }
 
 let sprayCursor = 0;
+// v67: adaptive spray budget. Scales emission and the usable pool, and
+// is read by nothing else (never by physics or skier state). It applies
+// only to steps issued by the live rAF loop (sprayLiveStep); __seek,
+// ?t=, patrol generation and tape replays always run at 1.0.
+const SPRAY_BUDGET_TIERS = [1.0, 0.65, 0.4, 0.2];
+let sprayLiveStep = false;
+let sprayBudgetTier = (() => {
+  const ua = navigator.userAgent || '';
+  const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && (navigator.maxTouchPoints || 0) > 1);
+  const smallTouch = isCoarsePointer() && Math.min(window.innerWidth, window.innerHeight) <= 820;
+  return (ios || smallTouch) ? 1 : 0;
+})();
+let sprayFrameMsAvg = 1000 / 60, spraySlowMs = 0, sprayFastMs = 0;
+function sprayBudgetNow() {
+  return (sprayLiveStep && !patrolGenParams && !isReplayingGhost) ? SPRAY_BUDGET_TIERS[sprayBudgetTier] : 1.0;
+}
+// Called once per live frame with the raw rAF interval. One tier down
+// after 2 s below 45 fps, one tier up after 10 s above 57 fps.
+function updateSprayBudget(frameMs) {
+  if (patrolGenParams || isReplayingGhost || !(frameMs > 0) || frameMs > 1000) {
+    spraySlowMs = 0; sprayFastMs = 0; // replay, or a gap (hidden tab): not a performance sample
+    return;
+  }
+  sprayFrameMsAvg += (frameMs - sprayFrameMsAvg) * (1 - Math.exp(-frameMs / 500));
+  const fps = 1000 / sprayFrameMsAvg;
+  spraySlowMs = fps < 45 ? spraySlowMs + frameMs : 0;
+  sprayFastMs = fps > 57 ? sprayFastMs + frameMs : 0;
+  if (spraySlowMs >= 2000) {
+    sprayBudgetTier = Math.min(sprayBudgetTier + 1, SPRAY_BUDGET_TIERS.length - 1);
+    spraySlowMs = 0;
+  } else if (sprayFastMs >= 10000) {
+    sprayBudgetTier = Math.max(sprayBudgetTier - 1, 0);
+    sprayFastMs = 0;
+  }
+}
+// Ring allocation over the budgeted part of the pool.
+function nextSprayParticle() {
+  const cap = Math.floor(MAX_SPRAY * sprayBudgetNow());
+  if (sprayCursor >= cap) sprayCursor = 0;
+  const p = sprayPool[sprayCursor];
+  sprayCursor = (sprayCursor + 1) % cap;
+  return p;
+}
 // v37: spray emission module state — per-channel rate accumulators and
 // heading/edge/speed history for turn-rate and deceleration estimates.
 let sprayAccCarve = 0, sprayAccSkid = 0, sprayAccBrake = 0, sprayAccSheen = 0;
 let edgeBiteEngaged = false; // v46 (BACKLOG #16): clean-carve engagement latch for the bite cue
 let sprayPrevHeading = null, sprayPrevEdge = 0, sprayPrevSpeed = 0;
-function emitSprayParticle(x, y, z, vx, vy, vz, sizeScale = 1.0, lifeScale = 1.0) {
-  const p = sprayPool[sprayCursor];
-  sprayCursor = (sprayCursor + 1) % MAX_SPRAY;
-  const clump = p.seed > 0.72;   // same split as the shader's isClump
+function emitSprayParticle(x, y, z, vx, vy, vz, sizeScale = 1.0, lifeScale = 1.0, grainShare = 0) {
+  const p = nextSprayParticle();
+  // v68: grainShare turns that share of would-be clumps into fine grains
+  // by drawing them with a fine-class seed (0 .. 0.28).
+  let clump = p.seed > 0.72;   // same split as the shader's isClump
+  p.drawSeed = p.seed;
+  if (clump && sprayRng() < grainShare) { clump = false; p.drawSeed = p.seed - 0.72; }
   p.clump = clump;
   p.x = x; p.y = y; p.z = z;
   p.vx = vx + (sprayRng() - 0.5) * 0.55;
-  p.vy = vy * (0.75 + sprayRng() * 0.55);
+  p.vy = vy * (1.10 + sprayRng() * 0.70); // v68: thrown higher, falls faster (updateSpray)
   p.vz = vz + (sprayRng() - 0.5) * 0.55;
   p.age = 0; p.settled = false; p.settleAge = 0;
-  p.maxLife = (clump ? 1.3 : 0.55) * lifeScale * (0.8 + sprayRng() * 0.4);
+  p.maxLife = (clump ? 1.3 : 0.62) * lifeScale * (0.8 + sprayRng() * 0.4);
   p.life = p.maxLife;
-  p.size0 = (clump ? 0.80 + sprayRng() * 0.70 : 0.40 + sprayRng() * 0.45) * sizeScale;
+  p.size0 = (clump ? 0.30 + sprayRng() * 0.35 : 0.10 + sprayRng() * 0.16) * sizeScale;
   p.size = p.size0;
-  p.alphaPeak = clump ? 1.0 : 0.62;
+  p.alphaPeak = clump ? 0.80 : 0.90;
+  p.plume = false;
+}
+
+// v67: powder plume — the airborne dust a turn leaves hanging. Same
+// launch direction as the channel's other particles but slower, with
+// its own growth, drag and fade (updateSpray).
+function emitSprayPlume(x, y, z, vx, vy, vz, sizeScale = 1.0, lifeScale = 1.0) {
+  const p = nextSprayParticle();
+  const k = 0.35 + sprayRng() * 0.20;
+  p.plume = true; p.clump = false;
+  p.x = x; p.y = y + 0.10 + sprayRng() * 0.25; p.z = z;
+  p.vx = vx * k + (sprayRng() - 0.5) * 0.40;
+  p.vy = vy * k + 0.25 + sprayRng() * 0.35;
+  p.vz = vz * k + (sprayRng() - 0.5) * 0.40;
+  p.age = 0; p.settled = false; p.settleAge = 0;
+  p.maxLife = clamp((1.1 + sprayRng() * 0.9) * lifeScale, 1.1, 2.0);
+  p.life = p.maxLife;
+  p.size0 = clamp((1.4 + sprayRng() * 1.6) * sizeScale, 1.4, 3.0);
+  p.size = p.size0;
+  p.grow = 1.8 + sprayRng() * 0.8;
+  p.alphaPeak = 0.10 + sprayRng() * 0.12; // v68: 0.14..0.30 -> 0.10..0.22, a thin veil
 }
 
 function updateSpray(dt) {
   const pos = sprayGeo.attributes.position.array;
   const alpha = sprayGeo.attributes.aAlpha.array;
   const size = sprayGeo.attributes.aSize.array;
+  const seed = sprayGeo.attributes.aSeed.array;
   let active = 0;
+  // v68: optional surface shading (sparkle reach, track groove) follows
+  // the spray budget, so it is 1.0 on every deterministic step.
+  terrainShaderUniforms.uDetail.value = sprayBudgetNow();
   for (let i = 0; i < MAX_SPRAY; i++) {
     const p = sprayPool[i];
     if (!p.settled && p.age >= p.maxLife) {
@@ -66766,6 +67057,25 @@ function updateSpray(dt) {
       continue;
     }
     active++;
+    seed[i] = p.plume ? p.seed + 1 : p.drawSeed;
+    if (p.plume) {
+      // v67: suspended powder. Strong air drag, slow sink, rests on the
+      // surface instead of sticking; swells while it thins out.
+      p.age += dt;
+      const drag = Math.exp(-1.5 * dt);
+      p.vx *= drag; p.vz *= drag;
+      p.vy = p.vy * drag - 0.6 * dt;
+      p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt;
+      const floorY = terrainMeshHeightAt(p.x, p.z) + 0.10;
+      if (p.y < floorY) { p.y = floorY; p.vy = Math.max(0, p.vy); }
+      const pt = clamp(p.age / p.maxLife, 0, 1);
+      p.size = p.size0 * (1 + (p.grow - 1) * pt * (2 - pt));
+      pos[i * 3] = p.x; pos[i * 3 + 1] = p.y; pos[i * 3 + 2] = p.z;
+      alpha[i] = p.alphaPeak * clamp(p.age / 0.10, 0, 1) * (1 - smoothstep(0.10, 1.0, pt));
+      size[i] = p.size;
+      if (p.age >= p.maxLife) { alpha[i] = 0; pos[i * 3 + 1] = -9999; }
+      continue;
+    }
     if (p.settled) {
       // Landed snow: sticks to the surface, fades out in 0.16s.
       p.settleAge += dt;
@@ -66783,10 +67093,12 @@ function updateSpray(dt) {
     p.age += dt;
     // Class-split drag: clumps (seed>0.72) are dense and keep their
     // momentum; fine crystals are light and decelerate fast.
-    const dr = Math.exp(-(p.clump ? 0.5 : 2.4) * dt);
+    // v68: grains keep more of their throw and drop harder, so the
+    // arc (up, over, down) is readable before they land.
+    const dr = Math.exp(-(p.clump ? 0.5 : 1.4) * dt);
     p.vx *= dr; p.vz *= dr;
-    if (!p.clump) p.vy *= Math.exp(-0.9 * dt);
-    p.vy -= 9.8 * dt;   // full gravity: snow does not hang in the air
+    if (!p.clump) p.vy *= Math.exp(-0.35 * dt);
+    p.vy -= 12.0 * dt;
     p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt;
     // Ground contact against the rendered terrain mesh: land and stick
     // instead of sinking through the slope or floating past it.
@@ -66798,8 +67110,8 @@ function updateSpray(dt) {
     const t = clamp(p.age / p.maxLife, 0, 1);
     const fadeIn = clamp(p.age / 0.045, 0, 1);
     pos[i * 3] = p.x; pos[i * 3 + 1] = p.y; pos[i * 3 + 2] = p.z;
-    alpha[i] = p.alphaPeak * fadeIn * (p.clump ? (1 - t * t * 0.35) : Math.pow(1 - t, 1.35));
-    p.size = p.size0 * (p.clump ? (1 + 0.30 * t) : (1 + 1.15 * t));
+    alpha[i] = p.alphaPeak * fadeIn * (p.clump ? (1 - t * t * 0.35) : (1 - t * t * 0.75));
+    p.size = p.size0 * (p.clump ? (1 + 0.30 * t) : (1 + 0.30 * t));
     size[i] = p.size;
     if (p.age >= p.maxLife) { alpha[i] = 0; pos[i * 3 + 1] = -9999; }
   }
@@ -66807,6 +67119,7 @@ function updateSpray(dt) {
   sprayGeo.attributes.position.needsUpdate = true;
   sprayGeo.attributes.aAlpha.needsUpdate = true;
   sprayGeo.attributes.aSize.needsUpdate = true;
+  sprayGeo.attributes.aSeed.needsUpdate = true;
 }
 
 
@@ -68589,6 +68902,7 @@ function startPracticeSection(id) {
   const def = practiceSectionDef(id);
   if (!def) return null;
   clearActiveChallenge();
+  clearFreestyleRun();
   activeDropId = 'summit_full';
   syncDropButtonsUI();
   const endS = def.endS === null ? getActiveDropGoalS() : def.endS;
@@ -68691,6 +69005,355 @@ window.__practice = {
   state: () => practiceState,
   store: () => loadPracticeStore(),
   render: () => renderPracticeCard()
+};
+
+// ============================================================
+// v69: freestyle session — kickers, crystals, hang-time / spin score.
+// Armed like section practice (v49), on the summit_full line. Nothing
+// here runs unless freestyle.active; the world is built on the first
+// start and its group is hidden outside a session. No rng anywhere:
+// placement is computed from the course and the static colliders. Best
+// times, medals and ghosts are never written (own store key only).
+// ============================================================
+const FREESTYLE_STORE_KEY = 'tomamu_freestyle_v1';
+const FREESTYLE_KICKER_S = [330, 545, 760, 960, 1350, 1530, 1710, 1890, 2030]; // ramp foot, nominal
+const FREESTYLE_CRYSTALS = 30;
+const RAMP_LEN = 8, RAMP_HALF_W = 3.2, RAMP_H = 0.9;
+const TRICK_MIN_AIR = 0.35; // the game's own "real air" threshold
+const SPIN_POINTS = { 0: 0, 180: 300, 360: 800, 540: 1500, 720: 2500 };
+const freestyle = {
+  active: false, testing: false, finished: false,
+  score: 0, combo: 0, maxCombo: 0, crystalsGot: 0, tricks: 0, launches: 0, lastTrick: null,
+  inAir: false, airSec: 0, spin: 0, prevHeading: 0, rampLift: 0
+};
+const freestyleWorld = { group: null, kickers: [], crystals: [], crystalMesh: null };
+
+// Points on a kicker's straight axis: along from the ramp foot, lat to the right.
+function kickerPoint(k, along, lat) {
+  return [k.x + k.tx * along + k.rx * lat, k.z + k.tz * along + k.rz * lat];
+}
+function rampHeight(along, lat) {
+  if (along < 0 || along > RAMP_LEN || Math.abs(lat) > RAMP_HALF_W) return 0;
+  const u = along / RAMP_LEN;
+  return RAMP_H * u * u * (1.6 - 0.6 * u);
+}
+// First candidate (fixed order) whose run-in, flight and landing are clear
+// of every static collider and stay on the piste.
+function placeKicker(nominalS, i) {
+  const side = i % 2 ? 1 : -1;
+  for (const ds of [0, 15, -15, 30, -30]) {
+    for (const lat of [2 * side, 0, -2 * side, 5 * side, -5 * side, 9 * side, -9 * side]) {
+      const c = sampleCourseAtS(nominalS + ds);
+      const k = { s: nominalS + ds, lat, x: c.x + c.rx * lat, z: c.z + c.rz * lat, tx: c.tx, tz: c.tz, rx: c.rx, rz: c.rz };
+      const end = sampleCourseAtS(k.s + RAMP_LEN + 42);
+      const [ex, ez] = kickerPoint(k, RAMP_LEN + 42, 0);
+      if (Math.abs((ex - end.x) * end.rx + (ez - end.z) * end.rz) > 14) continue;
+      let clear = true;
+      for (let a = -20; a < RAMP_LEN + 42 && clear; a += 10) {
+        const [x0, z0] = kickerPoint(k, a, 0), [x1, z1] = kickerPoint(k, a + 10, 0);
+        clear = !sweepWorldColliders(x0, z0, x1, z1, RAMP_HALF_W + 0.6);
+      }
+      if (clear) return k;
+    }
+  }
+  return null;
+}
+function buildFreestyleRamps(kickers) {
+  const NU = 10, NV = 6;
+  const pos = [], col = [], idx = [];
+  const white = [0.95, 0.98, 1.0], blue = [0.10, 0.36, 0.85], orange = [1.0, 0.36, 0.10], side = [0.70, 0.79, 0.88];
+  const quad = (a, b, c, d, rgb) => {
+    const n = pos.length / 3;
+    for (const p of [a, b, c, d]) { pos.push(...p); col.push(...rgb); }
+    idx.push(n, n + 1, n + 2, n, n + 2, n + 3);
+  };
+  for (const k of kickers) {
+    const pt = (i, j, top) => {
+      const along = RAMP_LEN * i / NU, lat = RAMP_HALF_W * (2 * j / NV - 1);
+      const [x, z] = kickerPoint(k, along, lat);
+      return [x, terrainMeshHeightAt(x, z) + (top ? 0.03 + rampHeight(along, lat) : -0.3), z];
+    };
+    for (let i = 0; i < NU; i++) {
+      for (let j = 0; j < NV; j++) {
+        const rgb = i === NU - 1 ? orange : (j === 0 || j === NV - 1 ? blue : white);
+        quad(pt(i, j, true), pt(i, j + 1, true), pt(i + 1, j + 1, true), pt(i + 1, j, true), rgb);
+      }
+      for (const j of [0, NV]) quad(pt(i, j, false), pt(i, j, true), pt(i + 1, j, true), pt(i + 1, j, false), side);
+    }
+    for (let j = 0; j < NV; j++) quad(pt(NU, j, true), pt(NU, j + 1, true), pt(NU, j + 1, false), pt(NU, j, false), side);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  geo.setIndex(idx);
+  geo.computeVertexNormals();
+  const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8, side: THREE.DoubleSide }));
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  return mesh;
+}
+function placeCrystals(kickers) {
+  const list = [];
+  const put = (x, z, h) => list.push({ x, y: terrainMeshHeightAt(x, z) + h, z, got: false });
+  // Three per kicker: run-in, flight, landing.
+  for (const k of kickers) {
+    for (const [along, h] of [[-10, 1.0], [RAMP_LEN + 9, 2.2], [RAMP_LEN + 32, 1.0]]) put(...kickerPoint(k, along, 0), h);
+  }
+  // The rest on the skied line (the embedded master patrol's record), which
+  // runs beside the course centre: before the first kicker, then midway between kickers.
+  const line = PATROL_RUNS.summit_full.master.samples;
+  const lineS = [130, 230];
+  for (let i = 0; i + 1 < kickers.length; i++) lineS.push((kickers[i].s + kickers[i + 1].s) / 2);
+  for (const s of lineS.slice(0, FREESTYLE_CRYSTALS - list.length)) {
+    const c = sampleCourseAtS(s);
+    let best = line[0], bestD = Infinity;
+    for (const p of line) {
+      const d = Math.hypot(p[0] - c.x, p[2] - c.z);
+      if (d < bestD) { bestD = d; best = p; }
+    }
+    put(best[0], best[2], 1.0);
+  }
+  return list;
+}
+function buildFreestyleWorld() {
+  if (freestyleWorld.group) return;
+  const w = freestyleWorld;
+  w.kickers = FREESTYLE_KICKER_S.map(placeKicker).filter(Boolean);
+  w.crystals = placeCrystals(w.kickers);
+  const geo = new THREE.OctahedronGeometry(0.55, 0);
+  geo.scale(0.72, 1.2, 0.72);
+  w.crystalMesh = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({
+    color: 0x8fe4ff, emissive: 0x1c9fe0, emissiveIntensity: 0.9, roughness: 0.15, flatShading: true
+  }), w.crystals.length);
+  w.crystalMesh.frustumCulled = false; // instances span the whole course
+  w.group = new THREE.Group();
+  w.group.visible = false;
+  w.group.add(buildFreestyleRamps(w.kickers), w.crystalMesh);
+  scene.add(w.group);
+}
+// Once per rendered frame while active: spin from simTime, collected ones at scale 0.
+const _fsObj = new THREE.Object3D();
+function syncFreestyleCrystals() {
+  const { crystals, crystalMesh } = freestyleWorld;
+  crystals.forEach((c, i) => {
+    _fsObj.position.set(c.x, c.y + 0.10 * Math.sin(simTime * 2.0 + i), c.z);
+    _fsObj.rotation.y = simTime * 1.8 + i * 0.7;
+    _fsObj.scale.setScalar(c.got ? 0 : 1);
+    _fsObj.updateMatrix();
+    crystalMesh.setMatrixAt(i, _fsObj.matrix);
+  });
+  crystalMesh.instanceMatrix.needsUpdate = true;
+}
+
+function hideFreestyleCard() {
+  const el = document.getElementById('freestyle-result');
+  if (el) el.classList.remove('visible');
+}
+function setFreestyleShown(on) {
+  if (freestyleWorld.group) freestyleWorld.group.visible = on;
+  const hud = document.getElementById('freestyle-hud');
+  if (hud) hud.classList.toggle('visible', on && !isCleanMode);
+}
+function startFreestyle() {
+  if (lessonModeOn) return null;
+  clearActiveChallenge();
+  clearActiveDayLeg();
+  clearPracticeRun();
+  buildFreestyleWorld();
+  activeDropId = 'summit_full';
+  syncDropButtonsUI();
+  freestyle.active = true;
+  setFreestyleShown(true);
+  restartManualRun(); // -> startManualRunTelemetry -> resetFreestyleRun
+  return freestyleState();
+}
+function clearFreestyleRun() {
+  if (!freestyle.active) return;
+  freestyle.active = false;
+  freestyle.rampLift = 0;
+  setFreestyleShown(false);
+  hideFreestyleCard();
+}
+// A session survives a reset only when the reset is its own restart (or
+// testRun). DEMO, __seek, other drops, lessons and tape replays end it.
+function endFreestyleIfForeignReset() {
+  if (demoMode || lessonModeOn || activeDropId !== 'summit_full' || (isReplayingGhost && !freestyle.testing)) clearFreestyleRun();
+}
+function resetFreestyleRun() {
+  Object.assign(freestyle, {
+    finished: false, score: 0, combo: 0, maxCombo: 0, crystalsGot: 0, tricks: 0, launches: 0, lastTrick: null,
+    inAir: false, airSec: 0, spin: 0, prevHeading: skier.heading, rampLift: 0
+  });
+  for (const c of freestyleWorld.crystals) c.got = false;
+  hideFreestyleCard();
+}
+
+// x1 for the first 3 links, then +1 every 3, up to x5.
+function comboMultiplier(combo) { return Math.min(5, 1 + Math.floor(combo / 3)); }
+function addFreestyleScore(base) {
+  const points = base * comboMultiplier(freestyle.combo);
+  freestyle.score += points;
+  freestyle.combo += 1;
+  freestyle.maxCombo = Math.max(freestyle.maxCombo, freestyle.combo);
+  return points;
+}
+function trickFor(airSec, spinRad) {
+  const spinDeg = Math.abs(spinRad) * 180 / Math.PI;
+  const spinStep = Math.min(720, Math.floor(spinDeg / 180) * 180);
+  return { airSec: Number(airSec.toFixed(3)), spinDeg: Number(spinDeg.toFixed(1)), spinStep, base: Math.round(airSec * 200) + SPIN_POINTS[spinStep] };
+}
+function landFreestyleTrick() {
+  if (freestyle.airSec < TRICK_MIN_AIR) return;
+  const trick = trickFor(freestyle.airSec, freestyle.spin);
+  trick.points = addFreestyleScore(trick.base);
+  freestyle.lastTrick = trick;
+  freestyle.tricks += 1;
+  airToastText = `${trick.spinStep ? `スピン${trick.spinStep}・` : ''}エア ${trick.airSec.toFixed(2)} 秒  +${trick.points}`;
+  airToastTimer = 1.8;
+}
+function launchFromKicker(speed) {
+  const [dhdx, dhdz] = gradientAt(skier.x, skier.z, 6.0);
+  skier.airborne = true;
+  skier.airTime = 0;
+  skier.y += RAMP_H; // leaves from the lip, not from the snow under it
+  skier.vy = dhdx * skier.vx + dhdz * skier.vz + lerp(2.6, 4.4, clamp(speed / 22, 0, 1));
+  camState.prevSkierY += RAMP_H; // the body was already drawn at lip height
+  freestyle.launches += 1;
+}
+// Called at the end of the position update of every skiing step of a session.
+function freestyleStep(dt, fromX, fromZ) {
+  const fs = freestyle;
+  fs.rampLift = 0;
+  if (skier.phase !== 'skiing') { // fell in this step: the trick is void
+    fs.combo = 0;
+    fs.inAir = false;
+    return;
+  }
+  if (fs.inAir) {
+    fs.spin += wrapAngle(skier.heading - fs.prevHeading);
+    fs.airSec += dt;
+    if (!skier.airborne) { fs.inAir = false; landFreestyleTrick(); }
+  } else if (!skier.airborne) {
+    for (const k of freestyleWorld.kickers) {
+      const dx = skier.x - k.x, dz = skier.z - k.z;
+      const along = dx * k.tx + dz * k.tz, lat = dx * k.rx + dz * k.rz;
+      if (along < 0 || along > RAMP_LEN + 3 || Math.abs(lat) > RAMP_HALF_W) continue;
+      const prevAlong = (fromX - k.x) * k.tx + (fromZ - k.z) * k.tz;
+      const speed = skier.vx * k.tx + skier.vz * k.tz;
+      if (prevAlong < RAMP_LEN && along >= RAMP_LEN && speed > 5) launchFromKicker(speed);
+      else fs.rampLift = rampHeight(along, lat);
+      break;
+    }
+  }
+  if (skier.airborne && !fs.inAir) { fs.inAir = true; fs.airSec = 0; fs.spin = 0; }
+  fs.prevHeading = skier.heading;
+
+  for (const c of freestyleWorld.crystals) {
+    if (c.got || Math.hypot(c.x - skier.x, c.z - skier.z) > 2.0 || Math.abs(c.y - (skier.y + 0.9)) > 1.9) continue;
+    c.got = true;
+    fs.crystalsGot += 1;
+    addFreestyleScore(100);
+  }
+}
+
+function loadFreestyleStore() {
+  try {
+    const parsed = JSON.parse(window.localStorage.getItem(FREESTYLE_STORE_KEY));
+    if (parsed && typeof parsed.bestScore === 'number') return parsed;
+  } catch (_) {}
+  return { version: 1, bestScore: null };
+}
+// Called from the step loop INSTEAD of completeManualRun during a session.
+function finishFreestyleRun() {
+  if (manualRun.finished) return;
+  manualRun.active = false;
+  manualRun.finished = true;
+  freestyle.finished = true;
+  freestyle.inAir = false;
+  freestyle.rampLift = 0;
+  skier.phase = 'finished';
+  skier.holdTimer = 0;
+  skier.stallTimer = 0;
+  skier.stallHintVisible = false;
+  skier.poling = 0;
+  skier.autoPoling = false;
+  skier.airborne = false;
+  skier.vy = 0;
+  let status = '';
+  if (!isReplayingGhost && !patrolGenParams) { // testRun and autopilot runs are not recorded
+    const prevBest = loadFreestyleStore().bestScore;
+    if (prevBest === null || freestyle.score > prevBest) {
+      status = prevBest === null ? '初記録' : `ハイスコア更新！（前回 ${prevBest}）`;
+      try { window.localStorage.setItem(FREESTYLE_STORE_KEY, JSON.stringify({ version: 1, bestScore: freestyle.score })); } catch (_) {}
+    } else {
+      status = `ハイスコア ${prevBest}`;
+    }
+  }
+  const set = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = value; };
+  set('fr-score', freestyle.score);
+  set('fr-crystals', `${freestyle.crystalsGot}/${freestyleWorld.crystals.length}`);
+  set('fr-tricks', freestyle.tricks);
+  set('fr-combo', freestyle.maxCombo);
+  set('fr-air', manualRun.maxAirSec >= TRICK_MIN_AIR ? `${manualRun.maxAirSec.toFixed(2)} 秒` : '—');
+  set('fr-time', formatRunTimeMs(manualRun.elapsedMs));
+  set('fr-crashes', `${manualRun.crashes}回`);
+  set('fr-status', status);
+  const card = document.getElementById('freestyle-result');
+  if (card && !isCleanMode) card.classList.add('visible');
+}
+function syncFreestyleHud() {
+  const set = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = value; };
+  const mult = comboMultiplier(freestyle.combo);
+  set('fs-score', freestyle.score);
+  set('fs-crystals', `${freestyle.crystalsGot}/${freestyleWorld.crystals.length}`);
+  set('fs-combo', mult > 1 ? `${freestyle.combo} (×${mult})` : freestyle.combo);
+}
+for (const [btnId, fn] of [
+  ['btn-freestyle', () => startFreestyle()],
+  ['btn-freestyle-retry', () => restartManualRun()],
+  ['btn-freestyle-title', () => returnToTitle()]
+]) {
+  const btn = document.getElementById(btnId);
+  if (btn) {
+    btn.addEventListener('pointerdown', (e) => { e.stopPropagation(); });
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      unlockAudioOnGesture(e);
+      fn();
+    });
+  }
+}
+
+// ---------- test hook (window.__lesson / __practice precedent) ----------
+function freestyleState() {
+  return {
+    active: freestyle.active,
+    built: !!freestyleWorld.group,
+    kickers: freestyleWorld.kickers.length,
+    crystalsTotal: freestyleWorld.crystals.length,
+    crystalsGot: freestyle.crystalsGot,
+    score: freestyle.score,
+    combo: freestyle.combo,
+    airborne: freestyle.active && skier.airborne,
+    lastTrick: freestyle.lastTrick ? { ...freestyle.lastTrick } : null,
+    finished: freestyle.finished
+  };
+}
+window.__freestyle = {
+  start: startFreestyle,
+  state: freestyleState,
+  // Verification only: replays a summit_full tape inside a session. The
+  // steering is open loop, so the line leaves the taped one after a jump.
+  testRun(rle) {
+    if (!startFreestyle()) return null;
+    freestyle.testing = true;
+    try {
+      const replay = replayRecordedInputs(rle, 'summit_full');
+      return { replay, launches: freestyle.launches, tricks: freestyle.tricks, maxAirSec: manualRun.maxAirSec, state: freestyleState() };
+    } finally {
+      freestyle.testing = false;
+    }
+  }
 };
 
 // ============================================================
@@ -70500,7 +71163,7 @@ function startManualRunTelemetry() {
   activeBestRun = isReplayingGhost ? null : loadBestRun(activeDropId);
   prevBestBeforeFinish = activeBestRun;
   sgActive = null;
-  if (isReplayingGhost || patrolGenParams || practiceState) {
+  if (isReplayingGhost || patrolGenParams || practiceState || freestyle.active) {
     activeGhostRun = null;
     activeGhostMeta = null;
   } else if (!lessonModeOn && sgArm && sgArm.dropId === activeDropId) {
@@ -70518,7 +71181,9 @@ function startManualRunTelemetry() {
   manualRun.ghostLabel = activeGhostMeta ? activeGhostMeta.label : '';
   applyGhostAppearance();
   hideResultCard();
+  if (freestyle.active) resetFreestyleRun();
   if (lessonModeOn) lessonOnRunStart();
+  if (freestyle.active) { funnel2Run = null; return; } // v69: not a summit_full run in the local stats
   if (!isReplayingGhost && !suppressBestSave) bumpFunnel('run_start');
   funnel2OnRunStart();
 }
@@ -70594,6 +71259,7 @@ function restartManualRun() {
 
 function selectDropPoint(dropId) {
   if (!DROP_POINTS[dropId]) return;
+  clearFreestyleRun();
   clearPracticeRun(); // v49: choosing a drop manually disarms section practice
   activeDropId = dropId;
   syncDropButtonsUI();
@@ -70616,6 +71282,7 @@ function returnToTitle() {
   pointerActive = false; pointerSteer = 0; steerPointerId = null;
   touchAccelHeld = false; touchBrakeHeld = false;
   hideResultCard();
+  clearFreestyleRun();
   clearPracticeRun();
   resetSkier(true);
   updateLightingArc(0);
@@ -70731,6 +71398,7 @@ function computePatrolInput(p) {
 function generatePatrolRun(tierId, dropId = 'summit_full') {
   const params = PATROL_PARAMS[tierId];
   if (!params || !DROP_POINTS[dropId] || DROP_POINTS[dropId].freeRoam) return null;
+  clearFreestyleRun();
   const prevDrop = activeDropId;
   const prevDemo = demoMode;
   isReplayingGhost = false;
@@ -72354,6 +73022,7 @@ function cycleCameraMode() {
 }
 
 function resetSkier(snapCamera = false) {
+  if (freestyle.active) endFreestyleIfForeignReset();
   // Start/respawn at active drop point (DEMO always starts at summit START_ARC_S = 18m clear of Powder Express OBB)
   const dp = demoMode ? DROP_POINTS.summit_full : getActiveDrop();
   // v49 (BACKLOG #19): section-practice spawn override — the
@@ -72445,6 +73114,7 @@ function resetSkier(snapCamera = false) {
   updateTrackGeometry();
   for (const p of sprayPool) { p.age = p.life; p.settled = false; p.settleAge = 0; }
   sprayRng = makeRng(90125);
+  sprayCursor = 0; // v67: same slots (= seeds) after every reset
   impactRng = makeRng(42025);
   sprayAccCarve = 0; sprayAccSkid = 0; sprayAccBrake = 0; sprayAccSheen = 0;
   sprayPrevHeading = null; sprayPrevEdge = 0; sprayPrevSpeed = 0;
@@ -72492,8 +73162,8 @@ function wrapAngle(a) {
 
 function emitImpactSpray(x, y, z, nx, nz, count, spread, sizeScale = 1.15, lifeScale = 1.0) {
   for (let i = 0; i < count; i++) {
-    const p = sprayPool[sprayCursor];
-    sprayCursor = (sprayCursor + 1) % MAX_SPRAY;
+    const p = nextSprayParticle();
+    p.plume = false;
     p.x = x + (impactRng() - 0.5) * 0.6;
     p.y = y + 0.18 + impactRng() * 0.45;
     p.z = z + (impactRng() - 0.5) * 0.6;
@@ -72508,6 +73178,7 @@ function emitImpactSpray(x, y, z, nx, nz, count, spread, sizeScale = 1.15, lifeS
     p.size0 = p.size;
     p.settled = false; p.settleAge = 0;
     p.clump = p.seed > 0.72;
+    p.drawSeed = p.seed;
     p.alphaPeak = p.clump ? 1.0 : 0.62;
   }
 }
@@ -72605,22 +73276,32 @@ function computeSafeRecoveryPose() {
         const alongA = -(agx * cand.tx + agz * cand.tz) / Math.sqrt(1 + agx * agx + agz * agz);
         if (!(alongA > 0.06)) return null;
         if (sweepWorldColliders(gx, gz, gx + 0.001, gz + 0.001, 1.55, true)) return null;
-        // Path check, with two documented tolerances: the recovery
-        // interpolation is a non-colliding glide in every version
-        // (the conventional pose included), so the path is NOT
-        // held to a full clearance standard — but a solid obstacle
-        // (tree / pole / rock / building) in the middle of the path
-        // still rejects the candidate. Tolerances: (a) hits within
-        // the first 8% are the obstacle the fall itself deposited
-        // the skier against (the fall slide stops the skier at the
-        // collider surface, inside body-radius sweep range);
-        // (b) safety-net crossings are accepted — the skier fell
-        // over the net to get here, and the glide back across the
-        // net line is the same visual class as the base recovery.
-        // The measured hit is recorded in the debug global either
-        // way, so the acceptance is auditable, not silent.
-        const pathHit = sweepWorldColliders(skier.x, skier.z, gx, gz, SKIER_COLLIDER_R, true);
-        if (pathHit && pathHit.t >= 0.08 && !(pathHit.obj && pathHit.obj.kind === 'net')) return null;
+        // v66 path check (M1 root fix, owner decision 2026-12-22):
+        // the recovery interpolation is a non-colliding glide, so
+        // EVERY hit on the path is inspected, not just the first
+        // (v65 stopped at the first hit; a tolerated one hid any
+        // solid beyond it). Rules, in t order:
+        // (a) safety-net crossings are always accepted — the skier
+        //     fell over the net to get here;
+        // (b) ONE solid is tolerated, only if it is the first solid
+        //     hit and lies within the first 8%: the obstacle the
+        //     fall itself deposited the skier against;
+        // (c) any other solid hit rejects the candidate;
+        // (d) penetration guard: the path may not run more than
+        //     0.25 m inside the tolerated solid's own footprint
+        //     (e.g. a fall against a wall, target behind the
+        //     building).
+        // The earliest hit is still recorded in the debug global.
+        const pathHits = sweepWorldCollidersAll(skier.x, skier.z, gx, gz, SKIER_COLLIDER_R, true);
+        let toleratedSolid = null;
+        for (const h of pathHits) {
+          if (h.obj.kind === 'net') continue;
+          if (!toleratedSolid && h.t < 0.08) { toleratedSolid = h.obj; continue; }
+          if (h.obj === toleratedSolid) continue;
+          return null;
+        }
+        if (toleratedSolid && segmentInsideSolidLength(skier.x, skier.z, gx, gz, toleratedSolid) > 0.25) return null;
+        const pathHit = pathHits.length ? pathHits[0] : null;
         return { cand, gx, gz, dFull, pathHitT: pathHit ? +pathHit.t.toFixed(3) : null, pathHitKind: pathHit && pathHit.obj ? pathHit.obj.kind : null };
       };
       for (let ahead = 10; ahead <= 90 && !v64Pick; ahead += 5) {
@@ -73043,7 +73724,10 @@ function stepSimulation(dt) {
         skier.fallSprayAccum += dt;
         if (skier.speed > 1.0 && skier.fallSprayAccum >= 0.08) {
           skier.fallSprayAccum = 0;
-          emitImpactSpray(skier.x, skier.y, skier.z, -skier.fallVx / Math.max(0.5, skier.speed), -skier.fallVz / Math.max(0.5, skier.speed), 5, 2.1, 0.85, 0.75);
+          // v67: 5..14 particles, larger with slide speed (2 -> 14 m/s)
+          const slideP = clamp((skier.speed - 2) / 12, 0, 1);
+          const slideN = Math.max(1, Math.round((5 + 9 * slideP) * sprayBudgetNow()));
+          emitImpactSpray(skier.x, skier.y, skier.z, -skier.fallVx / Math.max(0.5, skier.speed), -skier.fallVz / Math.max(0.5, skier.speed), slideN, 2.1, 0.85 + 0.35 * slideP, 0.75);
         }
       } else {
         skier.fallVx = 0; skier.fallVz = 0; skier.vx = 0; skier.vz = 0; skier.speed = 0;
@@ -73545,6 +74229,7 @@ function stepSimulation(dt) {
     } else {
       skier.y = groundY;
     }
+    if (freestyle.active) freestyleStep(dt, startX, startZ);
 
     // Manual run timer, splits, 1km funnel milestone & finish-line crossing trigger (35m before Resort Centre OBB, or drop goal)
     if (!demoMode && (skier.phase === 'skiing' || skier.phase === 'fallen')) {
@@ -73561,7 +74246,7 @@ function stepSimulation(dt) {
       dayCheckNightArrival(postSample.s);
       if (!manualRun.passed1km && (manualRun.distM >= 1000 || postSample.s >= 1000)) {
         manualRun.passed1km = true;
-        if (!isReplayingGhost) bumpFunnel('passed_1km');
+        if (!isReplayingGhost && !freestyle.active) bumpFunnel('passed_1km');
         funnel2OnKm1();
       }
       const activeDp = getActiveDrop();
@@ -73571,7 +74256,8 @@ function stepSimulation(dt) {
       // drop goal there and this routes exactly as before.
       const finishS = practiceState ? practiceState.endS : getActiveDropGoalS();
       if (!activeDp.freeRoam && skier.phase === 'skiing' && postSample.s >= finishS) {
-        if (practiceState) finishPracticeRun(); else completeManualRun();
+        if (freestyle.active) finishFreestyleRun();
+        else if (practiceState) finishPracticeRun(); else completeManualRun();
       }
     }
   }
@@ -73703,69 +74389,84 @@ function stepSimulation(dt) {
     const latVel = skier.speed * Math.sin(skier.slipAngle || 0); // lateral slip velocity along the r axis
     const hvx = hx * skier.speed + rx * latVel;
     const hvz = hz * skier.speed + rz * latVel;
-    sprayAccCarve += carveP * (120 + 20 * skier.speed) * surfMul * dt;
-    sprayAccSkid += skidP * 520 * surfMul * dt;
-    sprayAccBrake += brakeP * 700 * surfMul * dt;
-    sprayAccSheen += sheenP * 30 * dt;
+    // v67: the carve boost needs speed AND a real edge, so slow turns
+    // and straight glides stay at or below the v66 rate.
+    const budget = sprayBudgetNow();
+    const deepEdge = smoothstep(0.52, 0.80, effEdgeAmt);
+    const carveBoost = 0.9 + 1.6 * smoothstep(7, 15, skier.speed) * deepEdge;
+    sprayAccCarve += carveP * (120 + 20 * skier.speed) * carveBoost * surfMul * budget * dt;
+    sprayAccSkid += skidP * 800 * surfMul * budget * dt;
+    sprayAccBrake += brakeP * 1050 * surfMul * budget * dt;
+    sprayAccSheen += sheenP * 30 * budget * dt;
     const nCarve = Math.floor(sprayAccCarve); sprayAccCarve -= nCarve;
     const nSkid = Math.floor(sprayAccSkid); sprayAccSkid -= nSkid;
     const nBrake = Math.floor(sprayAccBrake); sprayAccBrake -= nBrake;
     const nSheen = Math.floor(sprayAccSheen); sprayAccSheen -= nSheen;
     const edgeSide = -Math.sign(effEdge || skier.carve || 1); // outside of the turn (same side convention as v36)
-    const emitEdge = (count, ejBase, upBase, sizeS, lifeS) => {
+    // v68: in fp the spray leaves from the drawn skis (updateFpSkis);
+    // under the real skis it would be behind the frame.
+    const fpFwd = fpSkisActive() ? FP_SPRAY_FWD : 0;
+    const sprX = skier.x + hx * fpFwd, sprZ = skier.z + hz * fpFwd;
+    const sprY = fpFwd > 0
+      ? skier.y + FP_SPRAY_UP + terrainMeshHeightAt(sprX, sprZ) - terrainMeshHeightAt(skier.x, skier.z)
+      : skier.y;
+    const emitEdge = (count, ejBase, upBase, sizeS, lifeS, plumeShare, grainShare = 0) => {
       for (let k = 0; k < count; k++) {
         const along = 0.35 - Math.pow(sprayRng(), 0.8) * 1.20;   // +0.35 tip .. -0.85 tail, denser underfoot/tail
         const lat = edgeSide * (0.17 + (sprayRng() - 0.5) * 0.05); // just outside the outside ski's edge
         const ej = ejBase * (0.7 + sprayRng() * 0.6);
-        emitSprayParticle(
-          skier.x + hx * along + rx * lat,
-          skier.y + 0.03 + sprayRng() * 0.05,
-          skier.z + hz * along + rz * lat,
+        const emit = sprayRng() < plumeShare ? emitSprayPlume : emitSprayParticle;
+        emit(
+          sprX + hx * along + rx * lat,
+          sprY + 0.03 + sprayRng() * 0.05,
+          sprZ + hz * along + rz * lat,
           hvx * 0.30 + rx * edgeSide * ej - hx * ej * 0.45,
           upBase * surfLoft,
           hvz * 0.30 + rz * edgeSide * ej - hz * ej * 0.45,
-          sizeS, lifeS
+          sizeS, lifeS, grainShare
         );
       }
     };
-    emitEdge(Math.min(nCarve, 30), 1.1 + 4.3 * carveP, 0.25 + 1.85 * carveP, surfSize * (1 - 0.18 * cleanCarveP), surfLife);
-    emitEdge(Math.min(nSheen, 6), 0.9, 0.30, 0.70, 0.70);
+    emitEdge(Math.min(nCarve, Math.ceil(56 * budget)), 1.1 + 4.3 * carveP, 0.25 + 1.85 * carveP, surfSize * (1 - 0.18 * cleanCarveP), surfLife, 0.10 * deepEdge, 0.60); // v68: plume 25% -> 10%, 60% of clumps -> grains
+    emitEdge(Math.min(nSheen, 6), 0.9, 0.30, 0.70, 0.70, 0);
     if (nSkid > 0) {
       // Skid: snow leaves the downhill edges in the slip direction.
       const skidSide = Math.abs(skier.slipAngle || 0) > 0.12 ? Math.sign(skier.slipAngle) : edgeSide;
-      const nS = Math.min(nSkid, 30);
+      const nS = Math.min(nSkid, Math.ceil(48 * budget));
       for (let k = 0; k < nS; k++) {
         const along = 0.30 - Math.pow(sprayRng(), 0.8) * 1.10;
         const lat = skidSide * (0.17 + (sprayRng() - 0.5) * 0.05);
         const ej = (1.4 + 3.6 * skidP) * (0.7 + sprayRng() * 0.6);
-        emitSprayParticle(
-          skier.x + hx * along + rx * lat,
-          skier.y + 0.03 + sprayRng() * 0.05,
-          skier.z + hz * along + rz * lat,
+        const emit = sprayRng() < 0.10 ? emitSprayPlume : emitSprayParticle;
+        emit(
+          sprX + hx * along + rx * lat,
+          sprY + 0.03 + sprayRng() * 0.05,
+          sprZ + hz * along + rz * lat,
           hvx * 0.35 + rx * skidSide * ej - hx * ej * 0.30,
           (0.30 + 1.50 * skidP) * surfLoft,
           hvz * 0.35 + rz * skidSide * ej - hz * ej * 0.30,
-          surfSize, surfLife
+          surfSize, surfLife, 0.40
         );
       }
     }
     if (nBrake > 0) {
       // Braking / hockey stop: both skis skid sideways; the snow keeps
       // the skier's forward momentum and piles off both edges.
-      const nB = Math.min(nBrake, 34);
+      const nB = Math.min(nBrake, Math.ceil(56 * budget));
       for (let k = 0; k < nB; k++) {
         const side = sprayRng() < 0.5 ? -1 : 1;
         const along = -0.70 + sprayRng() * 1.40;
         const lat = side * (0.14 + (sprayRng() - 0.5) * 0.05);
         const ejSide = side * (0.8 + 1.6 * brakeP) * (0.6 + sprayRng() * 0.7);
-        emitSprayParticle(
-          skier.x + hx * along + rx * lat,
-          skier.y + 0.03 + sprayRng() * 0.05,
-          skier.z + hz * along + rz * lat,
+        const emit = sprayRng() < 0.12 ? emitSprayPlume : emitSprayParticle;
+        emit(
+          sprX + hx * along + rx * lat,
+          sprY + 0.03 + sprayRng() * 0.05,
+          sprZ + hz * along + rz * lat,
           hvx * 0.55 + rx * ejSide,
           (0.30 + 1.10 * brakeP) * surfLoft,
           hvz * 0.55 + rz * ejSide,
-          surfSize * 1.05, surfLife
+          surfSize * 1.05, surfLife, 0.40
         );
       }
     }
@@ -73880,6 +74581,47 @@ function seatSingleSkiOnMesh(skiMesh, xOff, zOff, hx, hz, rx, rz, avgPitch, edge
   skiMesh.updateMatrixWorld(true);
 }
 
+// v68: first-person skis. The real skis sit ~67 deg below the gaze and
+// never reach the frame, so fp draws a second copy that takes the real
+// skis' matrices (position, pitch, edge roll, yaw) shifted along the
+// slope into view. Reads camera / ski state only.
+const FP_SKI_FWD = 1.0, FP_SKI_UP = 0.55;
+const FP_SPRAY_FWD = 1.9, FP_SPRAY_UP = 0.45;
+let fpSkiL = null, fpSkiR = null;
+function buildFpSkis() {
+  fpSkiL = leftSkiMesh.clone();
+  fpSkiR = rightSkiMesh.clone();
+  for (const s of [fpSkiL, fpSkiR]) {
+    s.traverse((o) => { o.castShadow = false; }); // the real skis cast it
+    s.matrixAutoUpdate = false;
+    s.visible = false;
+    scene.add(s);
+  }
+}
+function fpSkisActive() {
+  return cameraMode === 'fp' && skier.phase !== 'fallen' && skier.phase !== 'recovering'
+    && !replayState.active && !tourState.active;
+}
+function updateFpSkis() {
+  if (!fpSkiL || !fpSkisActive()) return;
+  const e = skisGroup.matrixWorld.elements; // column 1 = slope up, column 2 = forward
+  const ox = e[8] * FP_SKI_FWD + e[4] * FP_SKI_UP;
+  const oy = e[9] * FP_SKI_FWD + e[5] * FP_SKI_UP;
+  const oz = e[10] * FP_SKI_FWD + e[6] * FP_SKI_UP;
+  for (const [s, real] of [[fpSkiL, leftSkiMesh], [fpSkiR, rightSkiMesh]]) {
+    s.matrix.copy(real.matrixWorld);
+    s.matrix.elements[12] += ox; s.matrix.elements[13] += oy; s.matrix.elements[14] += oz;
+    s.matrixWorldNeedsUpdate = true;
+  }
+}
+// Called once per rendered frame: photo mode and the gondola intro move
+// the camera away from the eye without changing cameraMode.
+function syncFpPresentation() {
+  const eye = fpSkisActive() && !photoState.active && introDiveTimer <= 0;
+  if (fpSkiL) { fpSkiL.visible = eye; fpSkiR.visible = eye; }
+  if (sprayUniforms) sprayUniforms.uPlumeNear.value.set(eye ? 0.8 : 1.5, eye ? 3.0 : 5.0);
+}
+
 function updateCameraAndSkis(dt, advancePose = true) {
   const hx = Math.sin(skier.heading);
   const hz = Math.cos(skier.heading);
@@ -73948,6 +74690,12 @@ function updateCameraAndSkis(dt, advancePose = true) {
   // Articulated skier figure: closed-chain leg IK, turn-phase lean/angulation & gripped poles
   updateSkierFigure(edgeRoll, advancePose ? dt : 0);
   applySkierFirstPersonVisibility(cameraMode === 'fp');
+  if (freestyle.active && freestyle.rampLift > 0) {
+    skisGroup.position.y += freestyle.rampLift; // v69: drawn on the ramp; set afresh every call above
+    skisGroup.updateMatrixWorld(true);
+  }
+  updateFpSkis();
+  updateBlobShadow();
 
   // Decay impact camera impulses (shake, FOV kick, landing dip)
   if (dt > 0) {
@@ -74071,16 +74819,41 @@ function updateCameraAndSkis(dt, advancePose = true) {
     posLerpRate = 20.0;
     lookLerpRate = 14.0;
   } else if (cameraMode === 'drone') {
-    const orbitAng = skier.heading + Math.PI + 0.52 + simTime * 0.22;
-    const radius = 25.0;
-    const camX = skier.x + Math.sin(orbitAng) * radius;
-    const camZ = skier.z + Math.cos(orbitAng) * radius;
+    // v68: rear quarter (0.35 rad off the tail) swaying out to a full side
+    // view (1.55 rad) and back, instead of a full orbit. It flies on the
+    // uphill side of the course, so it looks out over the valley and not
+    // into the slope; the side changes slowly, passing behind the skier.
+    const cs = courseSamples[skier.courseIdx];
+    const hL = terrainMeshHeightAt(skier.x + cs.tz * 20, skier.z - cs.tx * 20);
+    const hR = terrainMeshHeightAt(skier.x - cs.tz * 20, skier.z + cs.tx * 20);
+    const sideTgt = clamp((hL - hR) / 3.0, -1, 1);
+    camState.droneSide = camState.initialized && camState.droneSide !== undefined
+      ? lerp(camState.droneSide, sideTgt, 1 - Math.exp(-dt * 0.5)) : sideTgt;
+    const orbitAng = skier.heading + Math.PI - camState.droneSide * (0.95 + 0.60 * Math.sin(simTime * 0.16));
+    const dirX = Math.sin(orbitAng), dirZ = Math.cos(orbitAng);
+    let radius = 23.0;
+    // Stay on the skier's side of trees and buildings (nets and lift
+    // poles are ignored). The position lerp below smooths the change.
+    for (const hit of sweepWorldCollidersAll(skier.x, skier.z, skier.x + dirX * radius, skier.z + dirZ * radius, 2.0, true)) {
+      if (hit.obj.kind !== 'tree' && hit.obj.kind !== 'building' && hit.obj.hx === undefined) continue;
+      radius = Math.max(11.0, radius * hit.t - 0.5);
+      break;
+    }
+    const camX = skier.x + dirX * radius;
+    const camZ = skier.z + dirZ * radius;
     const camGround = terrainMeshHeightAt(camX, camZ);
-    const camY = Math.max(camGround + 5.2, skier.y + 11.8);
+    const camY = Math.max(camGround + 4.8, skier.y + 8.0);
     desiredPos.set(camX, camY, camZ);
-    desiredLook.set(skier.x + hx * 6.0, skier.y + 1.2, skier.z + hz * 6.0);
+    // Pitch: at most 13 deg down, so the horizon stays in the upper frame;
+    // steeper only as far as needed to keep the skier within 17 deg of
+    // the centre.
+    const aimX = skier.x + hx * 4.0, aimZ = skier.z + hz * 4.0;
+    const aimDist = Math.hypot(aimX - camX, aimZ - camZ);
+    const toSkier = Math.atan2(skier.y + 1.0 - camY, radius);
+    const pitchDown = Math.min(Math.max(toSkier, -0.227), toSkier + 0.297);
+    desiredLook.set(aimX, camY + Math.tan(pitchDown) * aimDist, aimZ);
     desiredRoll = 0;
-    desiredFov = 54;
+    desiredFov = 54 + 3.0 * smoothstep(0.35, 1.0, speedNorm); // v68 (P8): +3 deg at speed
     posLerpRate = 6.5;
     lookLerpRate = 8.0;
   } else {
@@ -74532,6 +75305,7 @@ function updateHUD() {
     if (showAir) elAirToast.textContent = airToastText;
     elAirToast.classList.toggle('visible', showAir);
   }
+  if (freestyle.active) syncFreestyleHud();
   if (isDebugMode) renderDebugOverlay();
 }
 
@@ -74598,6 +75372,7 @@ window.addEventListener('keydown', (e) => {
       enterManualMode();
     } else {
       demoMode = true;
+      clearFreestyleRun();
       manualRun.active = false;
       manualRun.finished = false;
       hideResultCard();
@@ -75207,6 +75982,8 @@ async function init() {
   buildSkierFigure();
   buildGhostSkier();
   skisGroup.traverse((o) => { if (o.isMesh) o.castShadow = true; });
+  buildFpSkis();
+  buildBlobShadow();
   buildTrackRibbons();
   buildSpray();
   buildAvalanche();
@@ -75426,6 +76203,7 @@ async function init() {
   function animate(now) {
     requestAnimationFrame(animate);
     const frameDt = Math.min((now - lastTs) / 1000, 0.12);
+    const rawFrameMs = now - lastTs; // v67: spray budget input only
     lastTs = now;
     if (photoState.active) {
       // v54 (BACKLOG #21 remainder): photo mode — the run is
@@ -75442,10 +76220,13 @@ async function init() {
       return;
     }
     simAccum = Math.min(simAccum + frameDt, 0.15);
+    updateSprayBudget(rawFrameMs);
+    sprayLiveStep = true;
     while (simAccum >= FIXED_DT - 1e-9) {
       stepSimulation(FIXED_DT);
       simAccum -= FIXED_DT;
     }
+    sprayLiveStep = false;
     updateHUD();
     updateAudio();
     renderFrame();
