@@ -997,6 +997,99 @@
     background: rgba(14, 24, 44, 0.48);
   }
 
+  /* v70: visible steering pad. v71: only .steer-hit takes touches */
+  #steer-pad {
+    position: fixed; left: 50%; bottom: 204px; transform: translateX(-50%);
+    width: min(460px, calc(100vw - 28px)); height: 64px;
+    display: none; pointer-events: none;
+    border-radius: 18px; overflow: hidden;
+    background: rgba(14, 24, 44, 0.46);
+    border: 1.5px solid rgba(255, 255, 255, 0.5);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.24);
+    color: #f6faff; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+  }
+  #steer-pad.visible { display: flex; }
+  .steer-zone { position: relative; flex: 1; display: flex; align-items: center; }
+  #steer-left { padding-left: 16px; }
+  #steer-right { padding-right: 16px; justify-content: flex-end; text-align: right; }
+  .steer-zone.on { background: rgba(68, 168, 255, 0.24); }
+  /* v71: press-and-hold area; the gap around the stick stays touch-through */
+  .steer-hit { position: absolute; inset: 0; pointer-events: auto; touch-action: none; }
+  #steer-left .steer-hit { right: 30px; }
+  #steer-right .steer-hit { left: 30px; }
+  .steer-label { position: relative; font-size: 20px; font-weight: 800; line-height: 1.15; }
+  .steer-label small { display: block; font-size: 11px; font-weight: 600; letter-spacing: 0.04em; }
+  .steer-fill {
+    position: absolute; inset: 0; transform: scaleX(0);
+    background: rgba(68, 178, 255, 0.72);
+  }
+  #steer-left .steer-fill { transform-origin: right; }
+  #steer-right .steer-fill { transform-origin: left; }
+  /* The resting stick: where to put the thumb, before any touch */
+  #steer-home {
+    position: absolute; left: 50%; top: 50%; width: 52px; height: 52px; margin: -26px 0 0 -26px;
+    box-sizing: border-box; border-radius: 50%;
+    background: rgba(10, 20, 38, 0.5); border: 2px solid rgba(255, 255, 255, 0.85);
+  }
+  #steer-home::after {
+    content: ''; position: absolute; inset: 9px; border-radius: 50%;
+    background: rgba(68, 168, 255, 0.85); border: 2px solid #ffffff;
+  }
+  #steer-pad.dragging #steer-home { display: none; }
+  #steer-anchor { position: fixed; left: 0; top: 0; display: none; pointer-events: none; }
+  #steer-anchor.visible { display: block; }
+  #steer-anchor > div { position: absolute; box-sizing: border-box; }
+  #steer-track {
+    height: 8px; top: -4px; border-radius: 4px;
+    background: rgba(14, 24, 44, 0.5); border: 1px solid rgba(255, 255, 255, 0.6);
+  }
+  #steer-ring {
+    left: -56px; top: -56px; width: 112px; height: 112px; border-radius: 50%;
+    background: rgba(14, 24, 44, 0.20);
+    border: 2px solid rgba(255, 255, 255, 0.78);
+    box-shadow: 0 0 0 1px rgba(14, 24, 44, 0.4);
+  }
+  #steer-knob {
+    left: -25px; top: -25px; width: 50px; height: 50px; border-radius: 50%;
+    background: rgba(68, 168, 255, 0.78);
+    border: 2px solid #ffffff;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.4);
+  }
+  /* First-time hint: same slot and look as the touch stall hint */
+  #steer-hint {
+    position: fixed; bottom: 162px; left: 50%; transform: translateX(-50%);
+    display: none; pointer-events: none;
+    padding: 6px 14px; border-radius: 999px;
+    background: rgba(12, 22, 40, 0.78);
+    border: 1px solid rgba(164, 220, 255, 0.6);
+    color: #f4faff; font-size: 12px; font-weight: 600; letter-spacing: 0.04em;
+    white-space: nowrap;
+  }
+  #steer-hint.visible { display: block; }
+  @media (min-height: 501px) {
+    #steer-pad.in-lesson { bottom: 236px; } /* clears #lesson-hud */
+  }
+  @media (max-height: 500px) { /* phone held sideways: between brake and accel */
+    #steer-pad { bottom: 40px; width: min(460px, calc(100vw - 296px)); }
+  }
+
+  /* v70: live minimap (display only) */
+  #minimap {
+    position: fixed; top: 190px; right: 10px; z-index: 10;
+    width: 104px; height: 84px;
+    display: none; pointer-events: none;
+    border-radius: 10px;
+    background: rgba(12, 20, 36, 0.5);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+  }
+  #minimap.visible { display: block; }
+  @media (max-height: 500px) {
+    #minimap { top: 72px; }
+    #freestyle-hud.visible ~ #minimap { right: 180px; }
+  }
+  body.hud-hidden #minimap, body.photo-on #minimap, body.zen-on #minimap,
+  body.tour-on #minimap, body.replay-on #minimap { display: none !important; }
+
   /* v69: freestyle session — HUD panel and result card */
   #freestyle-hud {
     position: fixed; top: 60px; right: 16px; z-index: 24; display: none;
@@ -54451,6 +54544,13 @@ window.__bootWatchdog = setInterval(function () {
     </div>
     <button id="touch-brake" class="touch-btn" type="button">ブレーキ</button>
     <button id="touch-accel" class="touch-btn" type="button"><span>加速・漕ぐ</span><span class="touch-sub">長押し</span></button>
+    <div id="steer-pad">
+      <div id="steer-left" class="steer-zone"><div class="steer-fill"></div><div class="steer-label">◀ 左<small>長押し・ずらす</small></div><div class="steer-hit"></div></div>
+      <div id="steer-right" class="steer-zone"><div class="steer-fill"></div><div class="steer-label">右 ▶<small>長押し・ずらす</small></div><div class="steer-hit"></div></div>
+      <div id="steer-home"></div>
+    </div>
+    <div id="steer-hint">左右を長押し、または指をずらすと曲がります</div>
+    <div id="steer-anchor"><div id="steer-track"></div><div id="steer-ring"></div><div id="steer-knob"></div></div>
   </div>
 
   <div id="result-card" role="dialog" aria-modal="false" aria-label="完走リザルト">
@@ -54569,6 +54669,7 @@ window.__bootWatchdog = setInterval(function () {
     <div class="fs-row"><span class="fs-lbl">Crystals</span><span id="fs-crystals">0/0</span></div>
     <div class="fs-row"><span class="fs-lbl">Combo</span><span id="fs-combo">0</span></div>
   </div>
+  <canvas id="minimap" width="208" height="168" aria-hidden="true"></canvas>
   <div id="freestyle-result" role="dialog" aria-modal="false" aria-label="フリースタイルリザルト">
     <div class="fr-head">フリースタイル</div>
     <h2 id="fr-score">0</h2>
@@ -70295,6 +70396,7 @@ function enterPhotoMode() {
   resetPhotoOrbit();
   // Input reset, mirroring the window-blur handler exactly.
   keys.clear();
+  clearSteerHold();
   pointerActive = false; pointerSteer = 0; steerPointerId = null; steerStartX = 0;
   touchAccelIds.clear(); touchBrakeIds.clear();
   touchAccelHeld = false; touchBrakeHeld = false;
@@ -75129,6 +75231,265 @@ function getNextLandmarkCue() {
   return `ゴール: リゾートセンター ${remEnd}m`;
 }
 
+// ============================================================
+// v70: steering pad, drag anchor and live minimap. Display only (the v71
+// hold input further down aside): it never writes steering, and nothing is
+// called from stepSimulation.
+// ============================================================
+const elSteerPad = document.getElementById('steer-pad');
+const elSteerAnchor = document.getElementById('steer-anchor');
+const elSteerTrack = document.getElementById('steer-track');
+const elSteerKnob = document.getElementById('steer-knob');
+const elSteerHint = document.getElementById('steer-hint');
+const steerZones = ['steer-left', 'steer-right'].map((id) => {
+  const zone = document.getElementById(id);
+  return { zone, fill: zone.querySelector('.steer-fill') };
+});
+const STEER_HINT_KEY = 'tomamu_steer_hint_v1';
+const STEER_HINT_SEC = 8, STEER_HINT_RUNS = 3;
+const steerHint = { runs: 0, learned: false, counted: false, shownSec: 0, dragSec: 0, stillSec: 0, lastSimTime: 0, lastMs: 0 };
+try {
+  const rec = JSON.parse(window.localStorage.getItem(STEER_HINT_KEY));
+  if (rec) { steerHint.runs = Number(rec.runs) || 0; steerHint.learned = !!rec.learned; }
+} catch (_) {}
+function saveSteerHint() {
+  try { window.localStorage.setItem(STEER_HINT_KEY, JSON.stringify({ runs: steerHint.runs, learned: steerHint.learned })); } catch (_) {}
+}
+// Registered before the steering handler, so a null steerPointerId means
+// this touch is the one that handler is about to take as the anchor.
+let steerAnchorY = 0;
+window.addEventListener('pointerdown', (e) => {
+  if (steerPointerId === null) steerAnchorY = e.clientY;
+});
+
+function playerIsSkiing() {
+  return !isCleanMode && !demoMode && !isReplayingGhost && introDiveTimer <= 0 && skier.phase !== 'finished' &&
+    !(lessonModeOn && lessonState.phase !== 'run');
+}
+// Shown for the first 8 s of a run, and again while a finger rests without
+// moving; over for good after 0.5 s of real steering, or after 3 runs.
+function steerHintWanted(steer) {
+  const h = steerHint;
+  const now = performance.now();
+  const dt = Math.min(0.1, (now - h.lastMs) / 1000);
+  h.lastMs = now;
+  if (simTime < h.lastSimTime) { h.counted = false; h.shownSec = 0; }
+  h.lastSimTime = simTime;
+  if (h.learned) return false;
+  if (Math.abs(steer) > 0.3) h.dragSec += dt;
+  if (h.dragSec >= 0.5) { h.learned = true; saveSteerHint(); return false; }
+  if (!h.counted) {
+    if (h.runs >= STEER_HINT_RUNS) return false;
+    h.counted = true;
+    h.runs += 1;
+    saveSteerHint();
+  }
+  h.stillSec = pointerActive && Math.abs(steer) <= 0.05 ? h.stillSec + dt : 0;
+  h.shownSec += dt;
+  return (h.shownSec < STEER_HINT_SEC || h.stillSec > 0.7) && !skier.stallHintVisible;
+}
+function updateSteerPad() {
+  const on = isCoarsePointer() && playerIsSkiing();
+  elSteerPad.classList.toggle('visible', on);
+  const dragging = on && pointerActive;
+  elSteerAnchor.classList.toggle('visible', dragging);
+  if (!on) { elSteerHint.classList.remove('visible'); return; }
+  elSteerPad.classList.toggle('in-lesson', lessonModeOn);
+  elSteerPad.classList.toggle('dragging', dragging);
+  const steer = dragging ? pointerSteer : 0;
+  const shown = mergedSteer(); // v71: what the steps get, drag and hold together
+  steerZones.forEach(({ zone, fill }, i) => {
+    const amount = Math.max(0, i === 0 ? -shown : shown);
+    zone.classList.toggle('on', amount > 0.05 || steerHoldPressed(i)); // the step loop's own dead zone
+    fill.style.transform = `scaleX(${amount.toFixed(3)})`;
+  });
+  if (dragging) {
+    const fullDragPx = clamp(window.innerWidth * 0.22, 75, 140); // as in the pointermove handler
+    elSteerAnchor.style.transform = `translate(${steerStartX}px, ${steerAnchorY}px)`;
+    elSteerTrack.style.left = `${-fullDragPx}px`;
+    elSteerTrack.style.width = `${2 * fullDragPx}px`;
+    elSteerKnob.style.transform = `translateX(${(steer * fullDragPx).toFixed(1)}px)`;
+  }
+  elSteerHint.classList.toggle('visible', steerHintWanted(shown));
+}
+
+// ============================================================
+// v71: press-and-hold steering on the pad zones, beside the relative drag.
+// Signs follow pointerSteer: negative = left. The drag's own variables are
+// only borrowed while the frame loop steps (beginSteerHold / endSteerHold),
+// so the drag handlers never see a held value.
+// ============================================================
+const STEER_HOLD_RISE_MS = 500;    // rest to full lock, ease-out: v = 1 - (1 - t/T)^2
+const STEER_HOLD_RELEASE_MS = 200; // full lock to neutral, linear
+const STEER_HOLD_SLIDE_PX = 12;    // slide against the zone's side that turns the hold into a drag
+// touches: pointerId -> { side: 0 left / 1 right, startX, x, originX: null while holding }
+// level: [left, right] envelopes 0..1 as of `ms`
+const steerHold = { touches: new Map(), level: [0, 0], ms: 0 };
+
+// Same direction: the larger one, never the sum. Opposite: they cancel.
+function combineSteer(a, b) {
+  if (a * b < 0) return a + b;
+  return Math.abs(a) > Math.abs(b) ? a : b;
+}
+function steerHoldFraction(dx) {
+  return clamp(dx / clamp(window.innerWidth * 0.22, 75, 140), -1, 1); // as in the pointermove handler
+}
+function steerHoldPressed(side) {
+  for (const t of steerHold.touches.values()) if (t.side === side && t.originX === null) return true;
+  return false;
+}
+// Closed form in elapsed time, so the frame rate does not matter.
+function steerHoldLevels(now) {
+  const dt = Math.max(0, now - steerHold.ms);
+  return steerHold.level.map((v, side) => {
+    if (!steerHoldPressed(side)) return Math.max(0, v - dt / STEER_HOLD_RELEASE_MS);
+    const left = Math.max(0, Math.sqrt(1 - v) - dt / STEER_HOLD_RISE_MS);
+    return 1 - left * left;
+  });
+}
+function advanceSteerHold() {
+  const now = performance.now();
+  steerHold.level = steerHoldLevels(now);
+  steerHold.ms = now;
+}
+function steerHoldValue() {
+  const [left, right] = steerHoldLevels(performance.now());
+  let slide = 0;
+  for (const t of steerHold.touches.values()) {
+    if (t.originX !== null) slide = combineSteer(slide, steerHoldFraction(t.x - t.originX));
+  }
+  return combineSteer(right - left, slide);
+}
+function clearSteerHold() {
+  steerHold.touches.clear();
+  steerHold.level = [0, 0];
+}
+function mergedSteer() {
+  return combineSteer(pointerActive ? pointerSteer : 0, steerHoldValue());
+}
+function beginSteerHold() {
+  if (!steerHold.touches.size && !steerHold.level[0] && !steerHold.level[1]) return null;
+  // The pad is gone (finish, title, HUD off, zen...): so is the hold.
+  if (!playerIsSkiing() || !elSteerPad.getClientRects().length) { clearSteerHold(); return null; }
+  advanceSteerHold();
+  const saved = { active: pointerActive, steer: pointerSteer, merged: mergedSteer() };
+  pointerActive = true;
+  pointerSteer = saved.merged;
+  return saved;
+}
+function endSteerHold(saved) {
+  // If something reset the input during a step, that reset stands.
+  if (!saved || !pointerActive || pointerSteer !== saved.merged) return;
+  pointerActive = saved.active;
+  pointerSteer = saved.steer;
+}
+function bindSteerZone(id, side) {
+  const el = document.getElementById(id);
+  const release = (e) => {
+    if (!steerHold.touches.has(e.pointerId)) return;
+    advanceSteerHold();
+    steerHold.touches.delete(e.pointerId);
+  };
+  el.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    // Same guards and preparation as the drag's pointerdown.
+    if (lessonModeOn && lessonState.phase !== 'run' && lessonState.phase !== 'demo') return;
+    if (photoState.active || tourState.active) return;
+    skipGondolaIntro();
+    dismissTitleOverlay();
+    if (demoMode) enterManualMode();
+    unlockAudioOnGesture();
+    advanceSteerHold();
+    steerHold.touches.set(e.pointerId, { side, startX: e.clientX, x: e.clientX, originX: null });
+    try { el.setPointerCapture(e.pointerId); } catch (_) {}
+  });
+  el.addEventListener('pointermove', (e) => {
+    const t = steerHold.touches.get(e.pointerId);
+    if (!t) return;
+    t.x = e.clientX;
+    if (t.originX !== null) return;
+    const outward = side === 0 ? -1 : 1;
+    const dx = (t.x - t.startX) * outward;
+    advanceSteerHold();
+    if (dx > 0) {
+      // Sliding further the same way: at least what a drag would give.
+      steerHold.level[side] = Math.max(steerHold.level[side], steerHoldFraction(dx));
+    } else if (dx <= -STEER_HOLD_SLIDE_PX) {
+      // Sliding back across: the hold eases out while the drag starts at 0.
+      t.originX = t.startX - outward * STEER_HOLD_SLIDE_PX;
+    }
+  });
+  el.addEventListener('pointerup', release);
+  el.addEventListener('pointercancel', release);
+  el.addEventListener('lostpointercapture', release);
+}
+bindSteerZone('steer-left', 0);
+bindSteerZone('steer-right', 1);
+
+// Read-only view for verification. Values use pointerSteer's sign.
+window.__steerInput = {
+  hold: () => {
+    const sides = [...steerHold.touches.values()].map((t) => (t.side === 0 ? 'left' : 'right'));
+    return { active: sides.length > 0, side: new Set(sides).size > 1 ? 'both' : sides[0] || null, value: steerHoldValue() };
+  },
+  drag: () => ({ pointerActive, pointerSteer }),
+  merged: () => mergedSteer(),
+};
+
+const elMinimap = document.getElementById('minimap');
+const MINIMAP_W = 104, MINIMAP_H = 84, MINIMAP_PAD = 11, MINIMAP_MS = 250; // canvas is 2x
+const minimap = { dropId: null, base: null, X: null, Y: null, lastMs: -Infinity, draws: 0 };
+// Course line of the active drop, same orientation as the result line map.
+function buildMinimapBase() {
+  const startS = getActiveDrop().startS, goalS = getActiveDropGoalS();
+  const line = courseSamples.filter((cs) => cs.s >= startS && cs.s <= goalS);
+  let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
+  for (const cs of line) {
+    minX = Math.min(minX, cs.x); maxX = Math.max(maxX, cs.x);
+    minZ = Math.min(minZ, cs.z); maxZ = Math.max(maxZ, cs.z);
+  }
+  const sc = Math.min((MINIMAP_W - 2 * MINIMAP_PAD) / Math.max(1, maxX - minX), (MINIMAP_H - 2 * MINIMAP_PAD) / Math.max(1, maxZ - minZ));
+  const X = (x) => MINIMAP_W / 2 + (x - (minX + maxX) / 2) * sc;
+  const Y = (z) => MINIMAP_H / 2 + (z - (minZ + maxZ) / 2) * sc;
+  const base = document.createElement('canvas');
+  base.width = elMinimap.width; base.height = elMinimap.height;
+  const ctx = base.getContext('2d');
+  ctx.scale(2, 2);
+  ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  ctx.beginPath();
+  line.forEach((cs, i) => { if (i === 0) ctx.moveTo(X(cs.x), Y(cs.z)); else ctx.lineTo(X(cs.x), Y(cs.z)); });
+  ctx.strokeStyle = 'rgba(10, 20, 38, 0.7)'; ctx.lineWidth = 5; ctx.stroke();
+  ctx.strokeStyle = 'rgba(232, 244, 255, 0.92)'; ctx.lineWidth = 2.4; ctx.stroke();
+  const goal = sampleCourseAtS(goalS);
+  ctx.fillStyle = '#ffd76a';
+  ctx.strokeStyle = 'rgba(10, 20, 38, 0.9)'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.rect(X(goal.x) - 3.5, Y(goal.z) - 3.5, 7, 7); ctx.fill(); ctx.stroke();
+  Object.assign(minimap, { dropId: activeDropId, base, X, Y });
+}
+function updateMinimap() {
+  const on = playerIsSkiing();
+  elMinimap.classList.toggle('visible', on);
+  if (!on) { minimap.lastMs = -Infinity; return; }
+  const now = performance.now();
+  if (now - minimap.lastMs < MINIMAP_MS) return;
+  minimap.lastMs = now;
+  minimap.draws += 1;
+  if (minimap.dropId !== activeDropId) buildMinimapBase();
+  const ctx = elMinimap.getContext('2d');
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, elMinimap.width, elMinimap.height);
+  ctx.drawImage(minimap.base, 0, 0);
+  // Skier: arrow along the heading, held at the edge when far off the line.
+  ctx.setTransform(2, 0, 0, 2,
+    2 * clamp(minimap.X(skier.x), 7, MINIMAP_W - 7), 2 * clamp(minimap.Y(skier.z), 7, MINIMAP_H - 7));
+  ctx.rotate(Math.atan2(Math.cos(skier.heading), Math.sin(skier.heading)));
+  ctx.beginPath();
+  ctx.moveTo(6.5, 0); ctx.lineTo(-4.5, 4.5); ctx.lineTo(-2.2, 0); ctx.lineTo(-4.5, -4.5); ctx.closePath();
+  ctx.fillStyle = '#ff5a3c'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.4;
+  ctx.fill(); ctx.stroke();
+}
+
 // v63 P1: course-return guide. Active only while the skier is off
 // the course line (|lat| > 30 m), stalled on it (> 1.6 s under
 // 1.6 m/s), or lost in the final 500 m; hides again on rejoin. The
@@ -75306,6 +75667,8 @@ function updateHUD() {
     elAirToast.classList.toggle('visible', showAir);
   }
   if (freestyle.active) syncFreestyleHud();
+  updateSteerPad();
+  updateMinimap();
   if (isDebugMode) renderDebugOverlay();
 }
 
@@ -75404,6 +75767,7 @@ window.addEventListener('keyup', (e) => {
 
 window.addEventListener('blur', () => {
   keys.clear();
+  clearSteerHold();
   pointerActive = false;
   pointerSteer = 0;
   steerPointerId = null;
@@ -76222,10 +76586,12 @@ async function init() {
     simAccum = Math.min(simAccum + frameDt, 0.15);
     updateSprayBudget(rawFrameMs);
     sprayLiveStep = true;
+    const heldSteer = beginSteerHold(); // v71
     while (simAccum >= FIXED_DT - 1e-9) {
       stepSimulation(FIXED_DT);
       simAccum -= FIXED_DT;
     }
+    endSteerHold(heldSteer);
     sprayLiveStep = false;
     updateHUD();
     updateAudio();
