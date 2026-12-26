@@ -98,6 +98,47 @@
     border-radius: 6px; padding: 3px 7px;
   }
   #hud-return.visible { display: block; }
+  /* v73: edge-of-screen return indicator (BACKLOG #41) */
+  #hud-edge {
+    display: none; position: fixed; z-index: 26; pointer-events: none;
+    transform: translate(-50%, -50%);
+    font-size: 15px; font-weight: 800; letter-spacing: 0.03em;
+    color: #ffd97d; white-space: nowrap;
+    background: rgba(122, 74, 0, 0.55);
+    border: 1px solid rgba(255, 201, 92, 0.85);
+    border-radius: 999px; padding: 5px 11px;
+    text-shadow: 0 1px 4px rgba(0,0,0,0.6);
+  }
+  #hud-edge.visible { display: block; }
+  /* v73: run progress bar */
+  #hud-progress { display: none; position: relative; margin-top: 5px; height: 15px; }
+  #hud-progress.visible { display: block; }
+  #hud-progress::before {
+    content: ''; position: absolute; left: 0; right: 0; top: 2px; height: 4px;
+    background: rgba(184, 226, 255, 0.25); border-radius: 2px;
+  }
+  #hud-progress-fill {
+    position: absolute; left: 0; top: 2px; height: 4px; width: 0%;
+    background: linear-gradient(90deg, #7ce4ff, #ffd97d); border-radius: 2px;
+  }
+  #hud-progress-label {
+    position: absolute; left: 0; top: 7px;
+    font-size: 9.5px; font-weight: 700; letter-spacing: 0.04em; color: #ffe7b8;
+    white-space: nowrap;
+  }
+  /* v73: next-junction emphasis within 150 m (BACKLOG #42 lite) */
+  #hud-next.near { color: #ffd97d; font-size: 12.5px; font-weight: 800; }
+  /* v73: title primary CTA */
+  #btn-first-run {
+    pointer-events: auto; display: block; margin: 10px auto 2px;
+    max-width: 92vw; white-space: normal;
+    padding: 12px 26px; border-radius: 999px; cursor: pointer;
+    font: inherit; font-size: 16.5px; font-weight: 800; letter-spacing: 0.03em;
+    color: #12233a; background: linear-gradient(180deg, #ffd97d, #ffb52e);
+    border: 1px solid #ffe2a8; box-shadow: 0 4px 18px rgba(255, 181, 46, 0.45);
+  }
+  #btn-first-run:hover { filter: brightness(1.07); }
+  #first-run-note { font-size: 11px; color: #ffe7b8; margin-bottom: 6px; }
   .hud-row { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; }
   .hud-label { font-size: 11px; letter-spacing: 0.08em; color: rgba(236, 244, 255, 0.78); }
   .hud-val { font-variant-numeric: tabular-nums; font-weight: 700; }
@@ -163,7 +204,8 @@
   body.hud-hidden #hud-br,
   body.hud-hidden #touch-controls,
   body.hud-hidden #debug-overlay,
-  body.hud-hidden #title-card { display: none !important; }
+  body.hud-hidden #title-card,
+  body.hud-hidden #hud-edge { display: none !important; }
   /* v54 (BACKLOG #21 remainder): photo mode — every HUD
      element hides so the frame is clean; only the photo bar
      remains. The selector list mirrors body.hud-hidden plus
@@ -182,7 +224,8 @@
   body.photo-on #touch-controls,
   body.photo-on #debug-overlay,
   body.photo-on #title-card,
-  body.photo-on #top-controls { display: none !important; }
+  body.photo-on #top-controls,
+  body.photo-on #hud-edge { display: none !important; }
   #photo-bar {
     position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%);
     z-index: 40; display: none; align-items: center; gap: 8px;
@@ -238,7 +281,8 @@
   body.zen-on #gondola-intro-pill, body.zen-on #challenge-pill, body.zen-on #night-pill,
   body.zen-on #photo-bar, body.zen-on #hud-bottom, body.zen-on #hud-bl, body.zen-on #hud-br,
   body.zen-on #touch-controls, body.zen-on #debug-overlay, body.zen-on #title-card,
-  body.zen-on #top-controls { display: none !important; }
+  body.zen-on #top-controls,
+  body.zen-on #hud-edge { display: none !important; }
   #night-rally { margin: 2px 0 10px; font-size: 11.5px; line-height: 1.65; color: rgba(214, 228, 255, 0.88); }
   #night-rally .nr-head { font-weight: 800; color: rgba(235, 242, 255, 0.95); letter-spacing: 0.03em; }
   #night-rally .nr-row { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -317,6 +361,7 @@
 #mode-segment button.active { background: rgba(124, 228, 255, 0.24); border-color: rgba(124, 228, 255, 0.85); color: #ffffff; }
 #title-card.lesson-on { max-width: 560px; white-space: normal; text-align: left; max-height: calc(100vh - 48px); overflow-y: auto; }
 #title-card.lesson-on #drop-select-row, #title-card.lesson-on #drop-medal-info, #title-card.lesson-on #btn-keyvisual { display: none; }
+#title-card.lesson-on #btn-first-run, #title-card.lesson-on #first-run-note { display: none; }
 #lesson-panel { display: none; }
 #title-card.lesson-on #lesson-panel { display: block; }
 #lesson-drop-row { display: flex; gap: 8px; margin-bottom: 8px; }
@@ -382,7 +427,8 @@
     backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
     border: 1px solid rgba(255, 224, 178, 0.50);
     color: #fff6e6; font-size: 12.5px; font-weight: 600; letter-spacing: 0.06em;
-    white-space: nowrap;
+    white-space: normal; text-align: center;
+    max-width: 92vw; box-sizing: border-box;
     display: none;
   }
   #gondola-intro-pill.visible { display: block; }
@@ -550,7 +596,8 @@
   body.tour-on #gondola-intro-pill, body.tour-on #challenge-pill,
   body.tour-on #night-pill, body.tour-on #day-pill, body.tour-on #air-toast,
   body.tour-on #split-toast, body.tour-on #impact-toast,
-  body.tour-on #photo-bar, body.tour-on #zen-chip { display: none !important; }
+  body.tour-on #photo-bar, body.tour-on #zen-chip,
+  body.tour-on #hud-edge { display: none !important; }
   #tour-hud {
     display: none; position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%);
     z-index: 60; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center;
@@ -54390,6 +54437,7 @@ window.__bootWatchdog = setInterval(function () {
     <div id="hud-course">シルバーベル（山頂）</div>
     <div id="hud-next">次: 霧氷テラス分岐 185m</div>
     <div id="hud-return"></div>
+    <div id="hud-progress"><div id="hud-progress-fill"></div><span id="hud-progress-label"></span></div>
     <div class="hud-row">
       <span class="hud-label">速度</span>
       <div><span id="hud-speed" class="hud-val">0</span><span class="hud-unit">km/h</span></div>
@@ -54416,6 +54464,8 @@ window.__bootWatchdog = setInterval(function () {
     <div class="unofficial-badge">非公式ファンメイド作品</div>
     <h1>トマム スキーシミュレーター</h1>
     <p>実地形データ（国土地理院DEM）× 北海道トマム</p>
+    <button id="btn-first-run" type="button">▶ まず1本滑る（霧氷テラス60秒）</button>
+    <div id="first-run-note">初めての方はこちら ― 約60秒でゴールできます</div>
     <div id="drop-select-row" role="group" aria-label="スタート地点選択">
       <button class="drop-btn active" data-drop="summit_full" type="button">山頂フル</button>
       <button class="drop-btn" data-drop="muhyo_60s" type="button">霧氷テラス60秒</button>
@@ -54526,6 +54576,7 @@ window.__bootWatchdog = setInterval(function () {
 </div>
   </div>
 
+  <div id="hud-edge" aria-hidden="true"></div>
   <div id="impact-toast" aria-live="polite"></div>
   <div id="split-toast" aria-live="polite"></div>
   <div id="air-toast" aria-live="polite"></div>
@@ -76482,7 +76533,14 @@ function ensureReturnMarker() {
 }
 const RETURN_ARROWS = ['↑', '↗', '→', '↘', '↓', '↙', '←', '↖'];
 function returnArrowFor(relDeg) {
-  const idx = ((Math.round(relDeg / 45) % 8) + 8) % 8;
+  // v73 BUG FIX: relDeg > 0 = target on the heading-increase side.
+  // Heading increase is what ArrowLeft produces, and that side is
+  // screen LEFT (the heading vector rotates toward (cos h, -sin h)).
+  // The v63..v72 table mapped positive relDeg to right-pointing
+  // arrows, i.e. the pill sent lost skiers the wrong way; the 3D
+  // marker position was always correct. Verified by math, code
+  // reading and harness/probe_v73_arrow.js behaviour trials.
+  const idx = ((Math.round(-relDeg / 45) % 8) + 8) % 8;
   return RETURN_ARROWS[idx];
 }
 function updateReturnGuide() {
@@ -76535,11 +76593,85 @@ function updateReturnGuide() {
   return st;
 }
 
+// ===== v73: guidance & progress display (display layer only) =====
+// Nothing here writes physics state, consumes shared randomness, or is
+// called from stepSimulation; it only reads returnGuide / course data
+// and writes DOM. Called once per updateHUD, after elNext is set.
+const elEdge73 = document.getElementById('hud-edge');
+const elProg73 = document.getElementById('hud-progress');
+const elProgFill73 = document.getElementById('hud-progress-fill');
+const elProgLabel73 = document.getElementById('hud-progress-label');
+function updateV73Hud() {
+  // (1b) BACKLOG #41: edge-of-screen return indicator.
+  if (elEdge73) {
+    const st = returnGuide;
+    const showEdge = st.active && !isCleanMode;
+    elEdge73.classList.toggle('visible', showEdge);
+    if (showEdge) {
+      const rad = st.relDeg * Math.PI / 180;
+      // relDeg > 0 is screen-left (see returnArrowFor note): x = -sin.
+      // CSS clamp keeps the whole label on screen on narrow phones
+      // (Codex audit P2: at 390 px wide the label would clip).
+      elEdge73.style.left = 'clamp(72px, ' + (50 - Math.sin(rad) * 43) + '%, calc(100% - 72px))';
+      elEdge73.style.top = 'clamp(42px, ' + (50 - Math.cos(rad) * 40) + '%, calc(100% - 42px))';
+      elEdge73.textContent = returnArrowFor(st.relDeg) + ' あと' + Math.round(st.dist) + 'm';
+    }
+  }
+  // (3) Progress bar over the active drop segment.
+  if (elProg73 && elProgFill73 && elProgLabel73) {
+    const cs = courseSamples[skier.courseIdx];
+    let showP = false, pct = 0, rem = 0;
+    if (!demoMode && !practiceState && !(typeof freestyle !== 'undefined' && freestyle.active)
+        && skier.phase === 'skiing' && cs) {
+      const dp = getActiveDrop();
+      const goalS = getActiveDropGoalS();
+      // freeRoam drops (base_night) have no goal by design (Codex P1-3).
+      if (!dp.freeRoam && goalS > dp.startS + 50) {
+        pct = clamp((cs.s - dp.startS) / (goalS - dp.startS), 0, 1);
+        rem = Math.max(0, Math.round(goalS - cs.s));
+        showP = true;
+      }
+    }
+    elProg73.classList.toggle('visible', showP);
+    if (showP) {
+      elProgFill73.style.width = (pct * 100).toFixed(1) + '%';
+      elProgLabel73.textContent = 'ゴールまで あと ' + rem + 'm';
+    }
+  }
+  // (4) BACKLOG #42 lite: emphasise the next cue within 150 m and add
+  // the course's real bend direction from its tangents.
+  if (elNext) {
+    const cs2 = courseSamples[skier.courseIdx];
+    let near = false, bendTxt = '';
+    if (cs2 && skier.phase !== 'finished') {
+      for (let i = 0; i < COURSE_JUNCTIONS.length; i++) {
+        const j = COURSE_JUNCTIONS[i];
+        const r = j.s - cs2.s;
+        if (r > -8) {
+          if (r <= 150) {
+            near = true;
+            const pa = sampleCourseAtS(j.s);
+            const pb = sampleCourseAtS(Math.min(j.s + 120, goalArcS));
+            const dh = wrapAngle(Math.atan2(pb.tx, pb.tz) - Math.atan2(pa.tx, pa.tz)) * 180 / Math.PI;
+            // Heading increase ahead = course bends screen-left.
+            if (dh > 6) bendTxt = '（左カーブ）';
+            else if (dh < -6) bendTxt = '（右カーブ）';
+          }
+          break;
+        }
+      }
+    }
+    elNext.classList.toggle('near', near);
+    if (near && bendTxt && elNext.textContent.indexOf('左カーブ') < 0 && elNext.textContent.indexOf('右カーブ') < 0) elNext.textContent += bendTxt;
+  }
+}
+
 function updateHUD() {
   updateReturnGuide();
   syncStallHintCopy();
   if (elCourse) elCourse.textContent = getActiveCourseLabel();
   if (elNext) elNext.textContent = getNextLandmarkCue();
+  updateV73Hud();
   elSpeed.textContent = Math.round(skier.speed * 3.6);
   elAlt.textContent = Math.round(skier.y);
   if (elSurface) elSurface.textContent = skier.surfaceLabel || '圧雪コーデュロイ';
@@ -76848,6 +76980,18 @@ document.querySelectorAll('.drop-btn').forEach((btn) => {
     selectDropPoint(btn.dataset.drop);
   });
 });
+// v73: title primary CTA — one tap starts the 60-second course.
+const btnFirstRunEl = document.getElementById('btn-first-run');
+if (btnFirstRunEl) {
+  btnFirstRunEl.addEventListener('pointerdown', (e) => { e.stopPropagation(); });
+  btnFirstRunEl.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (lessonModeOn) return; // Codex audit P1-1: never start a normal run inside lesson state
+    unlockAudioOnGesture(e);
+    clearActiveChallenge();
+    selectDropPoint('muhyo_60s');
+  });
+}
 const btnKeyVisualEl = document.getElementById('btn-keyvisual');
 if (btnKeyVisualEl) {
   btnKeyVisualEl.addEventListener('pointerdown', (e) => { e.stopPropagation(); });
@@ -77561,6 +77705,10 @@ async function init() {
 // 10. LAYERED SYNTHESIZED WEBAUDIO (M20b: zero external files, gesture-only, conservative levels)
 // ============================================================
 let actx = null, aMaster = null, audioMuted = false;
+// v73: persist the explicit mute choice (audio itself already
+// auto-starts on the first gesture; a stored OFF must stay OFF).
+try { audioMuted = window.localStorage.getItem('tomamu_audio_muted_v1') === '1'; } catch (_) {}
+function saveAudioMutedPref() { try { window.localStorage.setItem('tomamu_audio_muted_v1', audioMuted ? '1' : '0'); } catch (_) {} }
 let aWindGain = null, aWindFilter = null;
 let aGlideGain = null, aGlideBP = null, aGlideHP = null;
 let aCarveGain = null, aCarveBP = null;
@@ -77912,10 +78060,12 @@ document.getElementById('btn-audio').addEventListener('click', (e) => {
   const wasRunning = !!(actx && actx.state === 'running' && !audioMuted);
   if (wasRunning) {
     audioMuted = true;
+    saveAudioMutedPref();
     updateAudio();
     syncAudioButton();
   } else {
     audioMuted = false;
+    saveAudioMutedPref();
     initAudio();
     if (actx) {
       const p = actx.resume();
